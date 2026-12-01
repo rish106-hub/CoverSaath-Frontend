@@ -1,21 +1,5 @@
 [
   {
-    "file": "src/components/help/Assistant.module.css",
-    "rules": [
-      "legacy-token",
-      "type-size"
-    ]
-  },
-  {
-    "file": "src/components/help/AssistantView.tsx",
-    "rules": [
-      "legacy-token",
-      "ai-icon",
-      "glyph-icon",
-      "type-size"
-    ]
-  },
-  {
     "file": "src/components/ui/AskCard.tsx",
     "rules": [
       "ai-icon"
