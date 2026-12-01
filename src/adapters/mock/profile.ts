@@ -1,8 +1,10 @@
-import type { ProfileAdapter } from "../types";
+import type { CoverProfileAdapter, ProfileAdapter } from "../types";
 import { AdapterError } from "../types";
 import { addressSchema, currentLocationSchema, mobileSchema, placeAddressSchema, type Address, type Profile, type SavedPlace } from "../schemas";
 import { roundCoarse } from "@/lib/india";
+import { coverProfileIn } from "../setup-contract";
 import { delay } from "./delay";
+import coverProfileFixture from "./fixtures/cover-profile/v1/two-holdings.json";
 
 // Mock mode only (NEXT_PUBLIC_ADAPTERS=mock, tests). In memory for the session; the real implementation is ../user-data.ts.
 // The Rao family address is synthetic.
@@ -69,3 +71,13 @@ export function resetMockProfile() {
   state = { mobile: null, address: null, addressSource: null, permissions: {}, currentLocation: null, places: [] };
   placeSeq = 0;
 }
+
+// The "Your cover" profile (contract cover-profile/v1). Not the contact profile above: this one is the fixture under
+// ./fixtures/cover-profile, parsed with the same contract as the real path. Contract-derived until the backend writes its own fixture.
+export const mockCoverProfile: CoverProfileAdapter = {
+  async get() {
+    const r = coverProfileIn.safeParse(structuredClone(coverProfileFixture.body));
+    if (!r.success) throw new AdapterError("BACKEND_BAD_RESPONSE");
+    return delay(r.data);
+  },
+};
