@@ -198,7 +198,8 @@ const answersByStep = {
 } as const;
 /** `ready` takes no answer (a POST there is SETUP_STEP_INVALID), so it is not an input step. */
 export const ANSWER_STEPS = Object.keys(answersByStep) as Array<keyof typeof answersByStep>;
-const envelope = { inputKind: z.enum(INPUT_KINDS), ifMatch: z.number().int().min(0).max(1_000_000_000), consentGrantId: z.string().min(1).max(128).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/).optional() };
+const envelope = { inputKind: z.enum(INPUT_KINDS), ifMatch: z.number().int().min(0).max(1_000_000_000) };
+// No consentGrantId from the browser: the backend looks up the acting adult's own grant (review of #136).
 export const answerIn = z.discriminatedUnion("step", [
   z.object({ step: z.literal("confirm_policy"), answers: answersByStep.confirm_policy, ...envelope }).strict(),
   z.object({ step: z.literal("confirm_people"), answers: answersByStep.confirm_people, ...envelope }).strict(),
@@ -220,7 +221,8 @@ export const PROFILE_SETUP_STEPS = ["confirm_policy", "confirm_people", "declare
 export const profileFact = z.object({
   factKey: z.enum(PROFILE_FACT_KEYS),
   status: z.enum(RESOLVED_STATUSES),
-  value: z.unknown().optional(),
+  // Fact registry typed values only (CoverSaath src/contracts/policy-facts.js): money as { amountMinor, currency } (chat-v1-service.js:355), ISO dates, enum strings. No nested objects reach the browser.
+  value: z.union([z.object({ amountMinor: z.number().int(), currency: z.string().regex(/^[A-Z]{3}$/) }), z.number(), z.string().max(200), z.boolean()]).nullable().optional(),
   sourceTier: z.enum(["own_pdf", "ida_wording", "user_declaration"]).nullable().optional(),
   page: page.optional(),
   addable: z.boolean().optional(),

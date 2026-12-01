@@ -176,3 +176,18 @@ describe("answer body (POST)", () => {
     for (const body of bad) expect(answerIn.safeParse(body).success, JSON.stringify(body)).toBe(false);
   });
 });
+
+describe("review of #136", () => {
+  it("profile fact values are registry-typed only; a nested object is refused", async () => {
+    const { profileFact } = await import("@/adapters/setup-contract");
+    expect(profileFact.safeParse({ factKey: "sum_insured", status: "user_confirmed", value: { amountMinor: 50000000, currency: "INR" } }).success).toBe(true);
+    expect(profileFact.safeParse({ factKey: "sum_insured", status: "user_confirmed", value: { amountMinor: 1, currency: "INR", note: { secret: "x" } } }).data?.value).toEqual({ amountMinor: 1, currency: "INR" });
+    expect(profileFact.safeParse({ factKey: "start_date", status: "user_confirmed", value: { arbitrary: { deep: true } } }).success).toBe(false);
+  });
+  it("the browser cannot send a consentGrantId with a setup answer", async () => {
+    const { answerIn } = await import("@/adapters/setup-contract");
+    const r = answerIn.safeParse({ step: "check_declared", answers: { items: [] }, inputKind: "tap", ifMatch: 1, consentGrantId: "grant-of-someone-else" });
+    expect(r.success).toBe(false);
+    expect(answerIn.safeParse({ step: "check_declared", answers: { items: [] }, inputKind: "tap", ifMatch: 1 }).success).toBe(true);
+  });
+});
