@@ -129,16 +129,19 @@ function Citations({ a }: { a: TurnAnswer }) {
 
 /** The insurer helpline or e-mail the backend guard attached. The BFF contract already refused anything but a toll-free number or an e-mail; the link is a plain tel: or mailto:, no call button. */
 export function contactHref(c: { kind: "phone" | "email"; value: string }): string {
-  return c.kind === "phone" ? `tel:${c.value.replace(/\D/g, "")}` : `mailto:${c.value}`;
+  return c.kind === "phone" ? `tel:${c.value.replace(/\D/g, "")}` : `mailto:${encodeURIComponent(c.value)}`;
 }
 
+// FOR LEGAL REVIEW: grievance rows use fixed labels here, not the backend's "Call your insurer" wording, so no row reads as a call button.
+const GRIEVANCE_LABELS = { phone: "Grievance helpline", email: "Grievance e-mail" } as const;
+
 function ContactActions({ a }: { a: TurnAnswer }) {
-  const rows = (a.card?.actions ?? []).flatMap((x) => (x.contact ? [{ label: x.label, contact: x.contact }] : []));
+  const rows = (a.card?.actions ?? []).flatMap((x) => (x.contact ? [{ kind: x.kind, contactId: x.contactId, label: x.kind === "grievance_path" ? GRIEVANCE_LABELS[x.contact.kind] : x.label, contact: x.contact }] : []));
   if (rows.length === 0) return null;
   return (
     <ul className={s.contacts} aria-label="Insurer contact">
-      {rows.map((r) => (
-        <li key={`${r.contact.kind}:${r.contact.value}`}>
+      {rows.map((r, i) => (
+        <li key={`${r.kind}-${r.contactId ?? ""}-${i}`}>
           <span>{r.label}</span>
           <a href={contactHref(r.contact)}>{r.contact.value}</a>
         </li>

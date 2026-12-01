@@ -48,6 +48,28 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ChatView", () => {
+  it("shows grievance contacts under fixed labels with no call wording", async () => {
+    const card = { conditions: [], sources: [], followups: [], actions: [
+      { kind: "grievance_path", label: "Call your insurer", contactId: "g-1", contact: { kind: "phone", value: "1860 000 0002" } },
+      { kind: "grievance_path", label: "Write to your insurer", contactId: "g-2", contact: { kind: "email", value: "care@example.test" } },
+    ] };
+    turn.mockReset().mockImplementation(async (_id: string, _in: unknown, on: (e: TurnEvent) => void) => {
+      on(answer({ card }));
+      on({ type: "done", data: {} });
+    });
+    render(<ChatView />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Ask" })).toBeDefined());
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "How do I complain?" } });
+    await waitFor(() => expect((screen.getByRole("button", { name: "Ask" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    expect(within(rows).getByText("Grievance helpline")).toBeDefined();
+    expect(within(rows).getByText("Grievance e-mail")).toBeDefined();
+    expect(within(rows).getByRole("link", { name: "1860 000 0002" }).getAttribute("href")).toBe("tel:18600000002");
+    expect(decodeURIComponent(within(rows).getByRole("link", { name: "care@example.test" }).getAttribute("href")!)).toBe("mailto:care@example.test");
+    expect(within(rows).queryByText(/call/i)).toBeNull();
+  });
+
   it("shows the insurer helpline and e-mail the guard attached as tel: and mailto: links", async () => {
     const card = { conditions: [], sources: [], followups: [], actions: [
       { kind: "show_contact", label: "Claims helpline", contact: { kind: "phone", value: "1800-000-0001" } },
@@ -65,7 +87,7 @@ describe("ChatView", () => {
     const rows = await screen.findByRole("list", { name: "Insurer contact" });
     expect(within(rows).getByText("Claims helpline")).toBeDefined();
     expect(within(rows).getByRole("link", { name: "1800-000-0001" }).getAttribute("href")).toBe("tel:18000000001");
-    expect(within(rows).getByRole("link", { name: "claims@insurer.example" }).getAttribute("href")).toBe("mailto:claims@insurer.example");
+    expect(within(rows).getByRole("link", { name: "claims@insurer.example" }).getAttribute("href")).toBe(`mailto:${encodeURIComponent("claims@insurer.example")}`);
     expect(within(rows).queryByText(/call/i)).toBeNull();
     expect(within(rows).queryByRole("button")).toBeNull();
   });
