@@ -19,3 +19,6 @@ export { Ring } from "./Ring";
 export { Bar } from "./Bar";
 export { InlineStatus } from "./InlineStatus";
 export { Tabs } from "./Tabs";
+export { Icon, ICON_NAMES } from "./Icon";
+export type { IconName } from "./Icon";
+export { AskMark } from "./AskMark";

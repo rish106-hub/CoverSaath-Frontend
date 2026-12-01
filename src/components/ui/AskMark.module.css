@@ -1,0 +1,17 @@
+/* Flat Ask mark: replaces the gradient AI orb. Solid mist circle; solid harbour when live. No gradient, halo or shadow. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--mist);
+  color: var(--harbour);
+}
+
+.live {
+  background: var(--harbour);
+  color: var(--on-harbour);
+}
