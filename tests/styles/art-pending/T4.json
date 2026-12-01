@@ -1,0 +1,35 @@
+[
+  {
+    "file": "src/components/cover-real/MemoryDocument.tsx",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/RealHome.module.css",
+    "rules": [
+      "type-size",
+      "type-weight"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/policies.module.css",
+    "rules": [
+      "type-size",
+      "type-weight"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/real.module.css",
+    "rules": [
+      "legacy-token",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/tools.module.css",
+    "rules": [
+      "type-size"
+    ]
+  }
+]

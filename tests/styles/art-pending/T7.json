@@ -1,0 +1,42 @@
+[
+  {
+    "file": "src/components/family/family.module.css",
+    "rules": [
+      "shadow",
+      "blur",
+      "tint",
+      "legacy-token",
+      "mono",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/money/money.module.css",
+    "rules": [
+      "shadow",
+      "tint",
+      "legacy-token",
+      "mono",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/tools/ToolsPage.tsx",
+    "rules": [
+      "glyph-icon",
+      "mono",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/tools/tools.module.css",
+    "rules": [
+      "shadow",
+      "tint",
+      "legacy-token",
+      "mono",
+      "type-size",
+      "type-weight"
+    ]
+  }
+]
