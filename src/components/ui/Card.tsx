@@ -11,8 +11,9 @@ type CardProps =
 export function Card(props: CardProps) {
   const { as = "div", tone = "plain", className, ...rest } = props;
   const clickable = as !== "div";
-  const classes = [s.card, tone === "plain" ? "" : s[tone], clickable ? `${s.clickable} ${s.pressable} ${s.focusable}` : "", className ?? ""].filter(Boolean).join(" ");
-  if (as === "a") return <a {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)} className={classes} />;
-  if (as === "button") return <button type="button" {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} className={classes} />;
+  const classes = [s.card, tone === "plain" ? "" : s[tone], clickable ? s.clickable : "", className ?? ""].filter(Boolean).join(" ");
+  // data-ctl lets the app theme layer lift a link card and recolour it on hover; data-tone picks the inverse card its own hover colour.
+  if (as === "a") return <a {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)} className={classes} data-ctl="card" data-tone={tone} />;
+  if (as === "button") return <button type="button" {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)} className={classes} data-ctl="card" data-tone={tone} />;
   return <div {...(rest as HTMLAttributes<HTMLDivElement>)} className={classes} />;
 }

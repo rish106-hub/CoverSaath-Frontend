@@ -75,7 +75,7 @@ export function PeopleStep({ onDone }: { onDone: () => void }) {
                   {RELATIONS.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
               </Field>
-              <Button variant="outline" size="lg" state={adding ? "busy" : "idle"} busyLabel="Adding" disabled={!name.trim()} onClick={() => void addPerson()}>Add person</Button>
+              <div className={s.formAction}><Button variant="outline" size="lg" state={adding ? "busy" : "idle"} busyLabel="Adding" disabled={!name.trim()} onClick={() => void addPerson()}>Add person</Button></div>
             </div>
             {addFailed ? <InlineStatus kind="error">We could not save that. Try again.</InlineStatus> : null}
           </div>

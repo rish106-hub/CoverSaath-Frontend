@@ -150,7 +150,7 @@ export function AccessCard() {
           <span className={styles.tick} aria-hidden>✓</span>
           <div className={styles.doneT}>You’re in, {state.name}.</div>
           <div className={styles.doneD}>Next, add your policy.</div>
-          <Link href={dest} className={styles.cta}>Open Knowvia</Link>
+          <Link href={dest} className={styles.cta} data-ctl="primary">Open Knowvia</Link>
         </div>
       </div>
     );
@@ -169,7 +169,7 @@ export function AccessCard() {
     <form className={styles.card} onSubmit={onSubmit} noValidate aria-label="Sign in">
       {usingBackend && googleSignIn ? (
         <>
-      <a className={styles.ghost} href={returnTo ? `/api/app/auth/google?next=${encodeURIComponent(returnTo)}` : "/api/app/auth/google"}>
+      <a className={styles.ghost} data-ctl="outline" href={returnTo ? `/api/app/auth/google?next=${encodeURIComponent(returnTo)}` : "/api/app/auth/google"}>
         <BrandLogo id="google" size={24} />Continue with Google
       </a>
       <div className={styles.or} aria-hidden><span />or<span /></div>
@@ -177,7 +177,7 @@ export function AccessCard() {
       ) : null}
       {usingBackend ? null : (
         <>
-      <button type="button" className={styles.ghost} onClick={withGoogle} disabled={busy}>
+      <button type="button" className={styles.ghost} data-ctl="outline" onClick={withGoogle} disabled={busy}>
         <BrandLogo id="google" size={24} />Continue with Google
       </button>
       <div className={styles.or} aria-hidden><span />or<span /></div>
@@ -199,7 +199,7 @@ export function AccessCard() {
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         </label>
       ) : null}
-      <button type="submit" className={styles.btn} disabled={busy}>{busy ? "Signing you in…" : "Sign in"}</button>
+      <button type="submit" className={styles.btn} data-ctl="primary" disabled={busy}>{busy ? "Signing you in…" : "Sign in"}</button>
       {state.kind === "error" ? <p className={styles.err} role="alert">{state.message}</p> : urlMessage ? <p className={styles.err} role="alert">{urlMessage}</p> : null}
     </form>
   );

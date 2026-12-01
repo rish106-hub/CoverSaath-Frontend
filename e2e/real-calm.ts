@@ -139,7 +139,7 @@ export async function settle(page: Page): Promise<void> {
  * link has the same height and vertical centre. 4 page edges: a block that is a direct child of a screen root and spans 90% of its width shares
  * the root's left and right edge; a full-width row of controls is never centred (its ends sit on the block's edges); the rail bottom, the ask bar
  * bottom and the page's bottom padding agree. 5 even padding: a box with a border or its own background has equal left and right padding and equal
- * top and bottom inset around its content (not a flex column that is space-between or centred). 6 text columns: in a list or table each column's cells
+ * top and bottom inset around its content (not a flex column that is space-between or centred; a box has a border on all four sides or its own background). 6 text columns: in a list or table each column's cells
  * share a left edge (right edge when right-aligned) and a right-aligned cell is one line. Widths are never compared. With a `sink` the findings are
  * collected under `label`; without one they fail the test at once.
  */
@@ -271,7 +271,8 @@ export async function expectAligned(page: Page, label: string, sink?: Sink): Pro
 
       // Rule 5: even padding on a box that draws itself.
       if (el !== main) {
-        const bordered = ["Top", "Right", "Bottom", "Left"].some((s) => num(css[`border${s}Width` as "borderTopWidth"]) > 0 && css[`border${s}Style` as "borderTopStyle"] !== "none" && alpha(css[`border${s}Color` as "borderTopColor"]) > 0);
+        // A box is drawn on all four sides or has its own background; a rule on one side (a divider, a quote bar) is a line, not a box.
+        const bordered = ["Top", "Right", "Bottom", "Left"].every((s) => num(css[`border${s}Width` as "borderTopWidth"]) > 0 && css[`border${s}Style` as "borderTopStyle"] !== "none" && alpha(css[`border${s}Color` as "borderTopColor"]) > 0);
         if ((bordered || alpha(css.backgroundColor) > 0) && !["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) {
           const l = num(css.paddingLeft);
           const r = num(css.paddingRight);
@@ -460,16 +461,19 @@ export async function expectMoves(page: Page, label: string, sink?: Sink): Promi
       }
       // Keyboard focus: one key press first, so the browser treats the next focus as a keyboard focus (focus-visible).
       await page.keyboard.press("Shift");
+      await page.evaluate((s) => document.querySelector<HTMLElement>(s)?.focus(), sel);
+      await settleElement(sel);
       const outline = await page.evaluate((s) => {
         const el = document.querySelector<HTMLElement>(s);
         if (!el) return null;
-        el.focus();
         const c = getComputedStyle(el);
-        const result = { visible: el.matches(":focus-visible"), style: c.outlineStyle, width: parseFloat(c.outlineWidth) || 0 };
+        const colour = /rgba?\(([^)]+)\)/.exec(c.outlineColor)?.[1].split(/[ ,/]+/).filter(Boolean);
+        const alpha = colour && colour.length > 3 ? parseFloat(colour[3]) : 1;
+        const result = { visible: el.matches(":focus-visible"), style: c.outlineStyle, width: parseFloat(c.outlineWidth) || 0, alpha };
         el.blur();
         return result;
       }, sel);
-      if (outline && (outline.style === "none" || outline.width < 2)) report("moves: focus", item, `keyboard focus draws outline ${outline.style} ${outline.width}px (needs at least 2px)${outline.visible ? "" : " (focus-visible did not match)"}`);
+      if (outline && (outline.style === "none" || outline.width < 2 || outline.alpha === 0)) report("moves: focus", item, `keyboard focus draws outline ${outline.style} ${outline.width}px (needs a visible one of at least 2px)${outline.visible ? "" : " (focus-visible did not match)"}`);
     }
   } finally {
     await page.mouse.move(0, 0);

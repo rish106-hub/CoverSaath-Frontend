@@ -61,7 +61,7 @@ function Ready({ policies }: { policies: PolicyView[] }) {
     return (
       <>
         <PageTitle>You have one policy. Add another to see them side by side.</PageTitle>
-        <div><Link className={t.cta} href="/covers/add">Add a policy</Link></div>
+        <div><Link className={t.cta} data-ctl="primary" href="/covers/add">Add a policy</Link></div>
       </>
     );
   }
@@ -100,23 +100,26 @@ function SideBySide({ readable }: { readable: PolicyView[] }) {
         </div>
         <div ref={bodyRef} className={t.body}>
           {visible.length === 0 ? <p className={t.line}>These policies match on everything Knowvia read.</p> : null}
-          {visible.slice(at * perPage, at * perPage + perPage).map(({ row, same }) => (
-            <div key={row.key} className={`${t.trow} ${t.brow}`} role="row" data-same={same}>
-              <span className={t.rowLabel} role="rowheader">{row.label}</span>
-              {row.cells.map((c, i) => (
-                <span key={i} className={t.cell} role="cell" data-open={c.open}>{c.open ? <Signal kind="warn">{c.value}</Signal> : c.value}</span>
-              ))}
-            </div>
-          ))}
+          {/* Keyed by the switch and the page, so a change replays the enter of the rows only, never the header. */}
+          <div key={`${onlyDiff}-${at}`} data-enter>
+            {visible.slice(at * perPage, at * perPage + perPage).map(({ row, same }) => (
+              <div key={row.key} className={`${t.trow} ${t.brow}`} role="row" data-row data-same={same}>
+                <span className={t.rowLabel} role="rowheader">{row.label}</span>
+                {row.cells.map((c, i) => (
+                  <span key={i} className={t.cell} role="cell" data-open={c.open}>{c.open ? <Signal kind="warn">{c.value}</Signal> : c.value}</span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       <div className={t.foot}>
-        <Link className={t.textLink} href="/stress-test">Run a hospital bill through them</Link>
+        <Link className={t.textLink} data-ctl="text" href="/stress-test">Run a hospital bill through them</Link>
         {visible.length > perPage ? (
           <div className={t.pager}>
-            <button type="button" className={t.outline} disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+            <button type="button" className={t.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
             <p className={t.pageText} role="status">Page {at + 1} of {pages}</p>
-            <button type="button" className={t.outline} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+            <button type="button" className={t.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
           </div>
         ) : null}
       </div>

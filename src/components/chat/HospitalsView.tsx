@@ -91,7 +91,7 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
             {hospitals.slice(at * perPage, at * perPage + perPage).map((h) => {
               const address = [h.address, h.city, h.pincode].filter(Boolean).join(", ");
               return (
-                <li key={h.id} className={t.hrow}>
+                <li key={h.id} className={t.hrow} data-row data-enter>
                   <b className={t.hname} data-truncate title={h.name}>{h.name}</b>
                   <span className={t.haddress} data-truncate title={address}>{address}</span>
                   <span data-cashless={h.cashless}>{h.cashless ? <Signal kind="ok">Cashless</Signal> : <Signal kind="warn">Cashless not listed</Signal>}</span>
@@ -101,9 +101,9 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
           </ul>
           {hospitals.length > perPage ? (
             <div className={`${t.pager} ${t.pagerEnd}`}>
-              <button type="button" className={t.outline} disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+              <button type="button" className={t.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
               <p className={t.pageText} role="status">Page {at + 1} of {pages}</p>
-              <button type="button" className={t.outline} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+              <button type="button" className={t.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
             </div>
           ) : null}
         </>

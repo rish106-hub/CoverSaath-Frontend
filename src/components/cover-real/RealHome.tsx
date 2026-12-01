@@ -21,15 +21,18 @@ function HomePolicyCard({ policy, more }: { policy: PolicyView; more?: number })
   const sumInsured = policy.headlines.find((h) => h.key === "sum_insured" && (h.tone === "read" || h.tone === "confirmed"));
   return (
     <Card as="a" href={`/policies/${encodeURIComponent(policy.id)}`} aria-label={policy.title} data-testid="home-policy" className={`${rows.tile} ${rows.policy}`}>
-      <div className={rows.top}>
-        <span className={rows.badge} aria-hidden>{initial}</span>
-        <div className={rows.names}>
-          {/* Long names end in an ellipsis with the full text in the title; the card never grows or hides them. */}
-          <p className={`${rows.name} ${rows.clip}`} data-truncate title={policy.title}>{policy.title}</p>
-          {policy.insurer ? <p className={`${rows.insurer} ${rows.clip}`} data-truncate title={policy.insurer}>{policy.insurer}</p> : null}
+      {/* The card is two blocks, what it is and what it shows at the top, the state and the arrow at the bottom, so the gap between them is the only free space. */}
+      <div className={rows.group}>
+        <div className={rows.top}>
+          <span className={rows.badge} aria-hidden>{initial}</span>
+          <div className={rows.names}>
+            {/* Long names end in an ellipsis with the full text in the title; the card never grows or hides them. */}
+            <p className={`${rows.name} ${rows.clip}`} data-truncate title={policy.title}>{policy.title}</p>
+            {policy.insurer ? <p className={`${rows.insurer} ${rows.clip}`} data-truncate title={policy.insurer}>{policy.insurer}</p> : null}
+          </div>
         </div>
+        <p className={rows.amount}>{sumInsured ? sumInsured.value : "Not found yet"}</p>
       </div>
-      <p className={rows.amount}>{sumInsured ? sumInsured.value : "Not found yet"}</p>
       <div className={rows.foot}>
         <div className={rows.footText}>
           {more && more > 0 ? <p className={rows.more}>and {more} more</p> : null}
@@ -96,15 +99,17 @@ export function RealHome() {
           <Card className={`${rows.tile} ${rows.ask}`}>
             <p className={rows.label}>Ask about your cover</p>
             <div className={rows.asks}>
-              {ASK_PROMPTS.map((q) => <Link key={q} href={`/chat?q=${encodeURIComponent(q)}`} className={rows.prompt}>{q}</Link>)}
+              {ASK_PROMPTS.map((q) => <Link key={q} href={`/chat?q=${encodeURIComponent(q)}`} className={rows.prompt} data-ctl="outline">{q}</Link>)}
             </div>
           </Card>
         )}
         <Card tone="next" className={`${rows.tile} ${rows.nextCard}`}>
-          <p className={rows.label}>Your next step</p>
-          <p className={rows.step}>{next.label}</p>
-          <p className={rows.detail}>{next.detail}</p>
-          <Link href={next.href} className={rows.cta} data-testid="home-next">{nextButtonText(next.href)}</Link>
+          <div className={rows.group}>
+            <p className={rows.label}>Your next step</p>
+            <p className={rows.step}>{next.label}</p>
+            <p className={rows.detail}>{next.detail}</p>
+          </div>
+          <Link href={next.href} className={rows.cta} data-ctl="primary" data-testid="home-next">{nextButtonText(next.href)}</Link>
         </Card>
       </div>
     </div>

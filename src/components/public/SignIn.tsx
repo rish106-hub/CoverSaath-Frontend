@@ -70,8 +70,8 @@ export function SignIn() {
         {step === "start" && !usingBackend ? (
           <form className={styles.form} onSubmit={(e) => { e.preventDefault(); void send(); }} noValidate>
             <h1 className={styles.punch}>{PUNCH_LINE}</h1>
-            <button type="button" className={styles.prov} disabled={busy} onClick={() => run(() => adapters.auth.signInWithProvider("google"), "done")}><BrandLogo id="google" size={24} />Continue with Google</button>
-            <button type="button" className={styles.prov} disabled={busy} onClick={() => run(() => adapters.auth.signInWithProvider("apple"), "done")}><BrandLogo id="apple" size={24} />Continue with Apple</button>
+            <button type="button" className={styles.prov} data-ctl="outline" disabled={busy} onClick={() => run(() => adapters.auth.signInWithProvider("google"), "done")}><BrandLogo id="google" size={24} />Continue with Google</button>
+            <button type="button" className={styles.prov} data-ctl="outline" disabled={busy} onClick={() => run(() => adapters.auth.signInWithProvider("apple"), "done")}><BrandLogo id="apple" size={24} />Continue with Apple</button>
             <div className={styles.or} aria-hidden><span />or<span /></div>
             <div className={styles.seg} role="tablist" aria-label="Sign in with">
               <button type="button" role="tab" aria-selected={via === "phone"} className={`${styles.tab} ${via === "phone" ? styles.tabOn : ""}`} onClick={() => { setVia("phone"); setError(""); }}>Phone</button>
@@ -88,7 +88,7 @@ export function SignIn() {
               </label>
             )}
             {error ? <p className={styles.err} role="alert">{error}</p> : null}
-            <button type="submit" className={styles.cta} disabled={busy}>{via === "phone" ? "Send code" : "Email me a link"}</button>
+            <button type="submit" className={styles.cta} data-ctl="primary" disabled={busy}>{via === "phone" ? "Send code" : "Email me a link"}</button>
           </form>
         ) : null}
 
@@ -96,10 +96,10 @@ export function SignIn() {
           <div className={styles.form}>
             <div>
               <h1 className={styles.h1}>Enter the code</h1>
-              <p className={styles.sub}>Sent to +91 {phone}. <button type="button" className={styles.link} onClick={() => setStep("start")}>Change</button></p>
+              <p className={styles.sub}>Sent to +91 {phone}. <button type="button" className={styles.link} data-ctl="text" onClick={() => setStep("start")}>Change</button></p>
             </div>
             <OtpBoxes busy={busy} error={error} onComplete={(code) => run(() => adapters.auth.verifyOtp(`+91${digitsOnly(phone)}`, code), "done")} />
-            <div className={styles.small}>Didn’t get it? <button type="button" className={styles.link} onClick={() => run(() => adapters.auth.sendOtp(`+91${digitsOnly(phone)}`), "otp")}>Send again</button></div>
+            <div className={styles.small}>Didn’t get it? <button type="button" className={styles.link} data-ctl="text" onClick={() => run(() => adapters.auth.sendOtp(`+91${digitsOnly(phone)}`), "otp")}>Send again</button></div>
           </div>
         ) : null}
 
@@ -107,8 +107,8 @@ export function SignIn() {
           <div className={styles.form}>
             <h1 className={styles.h1}>Check your inbox</h1>
             <p className={styles.sub}>A sign-in link was sent to {email}.</p>
-            <button type="button" className={styles.prov} onClick={() => setStep("done")}>I opened the link</button>
-            <button type="button" className={styles.prov} onClick={() => setStep("start")}>Use another email</button>
+            <button type="button" className={styles.prov} data-ctl="outline" onClick={() => setStep("done")}>I opened the link</button>
+            <button type="button" className={styles.prov} data-ctl="outline" onClick={() => setStep("start")}>Use another email</button>
           </div>
         ) : null}
 
@@ -117,14 +117,14 @@ export function SignIn() {
             <div className={styles.tickBig} aria-hidden>✓</div>
             <h1 className={styles.h1}>You’re in.</h1>
             <p className={styles.sub}>{returnTo ? "Taking you back." : "Next, add your policy."}</p>
-            <Link href={returnTo ?? "/covers/add"} className={styles.cta}>{returnTo ? "Continue" : "Add my policy"}</Link>
+            <Link href={returnTo ?? "/covers/add"} className={styles.cta} data-ctl="primary">{returnTo ? "Continue" : "Add my policy"}</Link>
           </div>
         ) : null}
 
         </div>
         <div className={styles.footer}>
-          <Link href="/terms">Terms</Link>
-          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms" data-ctl="text">Terms</Link>
+          <Link href="/privacy" data-ctl="text">Privacy</Link>
         </div>
       </main>
       <div className={styles.photo} aria-hidden="true">
@@ -163,7 +163,7 @@ function DemoCard({ returnTo }: { returnTo: string | null }) {
         <p className={styles.small} style={{ margin: "4px 0 0" }}>Look around the app.</p>
       </div>
       {error ? <p className={styles.err} role="alert">{error}</p> : null}
-      <button type="submit" className={styles.cta} disabled={busy}>Look around</button>
+      <button type="submit" className={styles.cta} data-ctl="primary" disabled={busy}>Look around</button>
     </form>
   );
 }
@@ -213,7 +213,7 @@ function OtpBoxes({ busy, error, onComplete }: { busy: boolean; error: string; o
         ))}
       </div>
       {error ? <p className={styles.err} role="alert">{error}</p> : null}
-      <button type="button" className={styles.cta} disabled={busy || !otpComplete(boxes)} onClick={() => onComplete(boxes.join(""))}>Verify</button>
+      <button type="button" className={styles.cta} data-ctl="primary" disabled={busy || !otpComplete(boxes)} onClick={() => onComplete(boxes.join(""))}>Verify</button>
     </>
   );
 }
