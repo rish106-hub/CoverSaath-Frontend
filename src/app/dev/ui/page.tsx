@@ -3,7 +3,7 @@
 // Development-only gallery of the shared UI primitives in every tone. Returns 404 in production
 // so it can be used to eyeball spacing and motion without shipping a public page.
 import { notFound } from "next/navigation";
-import { AskCard, BarList, BentoGrid, CountUp, MissingTile, Meter, Reveal, RetryTile, SoonButton, SoonTile, Tile } from "@/components/ui";
+import { BarList, BentoGrid, CountUp, MissingTile, Meter, Reveal, RetryTile, SoonButton, SoonTile, Tile } from "@/components/ui";
 import type { TileProps } from "@/components/ui/Tile";
 
 const TONES: NonNullable<TileProps["tone"]>[] = ["plain", "ink", "marker", "signal", "mist", "ochre", "violet", "dark"];
@@ -29,7 +29,6 @@ export default function UiGalleryPage() {
       </BentoGrid>
       <BentoGrid split>
         <BarList rows={[{ label: "Room", pct: 80, value: "₹8L" }, { label: "ICU", pct: 45, value: "₹4.5L", tone: "ink" }, { label: "Day care", pct: 20, value: "₹2L", tone: "marker" }, { label: "Ambulance", pct: 10, value: "₹1L", tone: "signal" }]} />
-        <AskCard prompts={["What is not covered?", "Can I claim for dental?"]} />
       </BentoGrid>
       <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
         <SoonButton>Add a policy</SoonButton>
