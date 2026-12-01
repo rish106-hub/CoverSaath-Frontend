@@ -1,0 +1,178 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { answerIn, containsUinOutsideConfirmItem, coverProfileIn, grantRequest, setupConsentBody, setupView } from "@/adapters/setup-contract";
+import { UIN_ID, containsUin } from "@/adapters/covers-contract";
+
+// Fixture folders: v1 is copied unchanged from CoverSaath tests/fixtures/fe-contract/holding-setup/v1 (backend commit ca327b1, written by
+// the backend from real producers: src/features/holding-setup/index.js describeStep, src/backend/services/holding-setup-service.js
+// buildView). v2 adds only the contract NEW fields; declared/other/ready and cover-profile are contract-derived (see fixtures/README.md).
+const ROOT = join(__dirname, "../../src/adapters/mock/fixtures");
+const load = (dir: string) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(".json")).sort().map((f) => ({ name: f, ...(JSON.parse(readFileSync(join(ROOT, dir, f), "utf8")) as { status: number; body: any }) }));
+const one = (dir: string, name: string) => load(dir).find((f) => f.name === `${name}.json`)!.body;
+
+const V1 = load("holding-setup/v1");
+const V2 = load("holding-setup/v2");
+
+describe("one parse test per fixture: the parsed view equals the source bytes", () => {
+  for (const f of V1.filter((x) => x.status === 200)) it(`v1 ${f.name}`, () => expect(setupView.parse(f.body)).toEqual(f.body));
+  for (const f of V2) it(`v2 ${f.name}`, () => expect(setupView.parse(f.body)).toEqual(f.body));
+  it("cover-profile two-holdings", () => {
+    const f = load("cover-profile/v1")[0]!;
+    expect(coverProfileIn.parse(f.body)).toEqual(f.body);
+  });
+});
+
+describe("every step shape parses under its own variant", () => {
+  const stepOf = (name: string) => setupView.parse(one("holding-setup/v2", name));
+  it("wait (queued and running) is tried first and has no names or buttons", () => {
+    for (const n of ["wait-queued", "wait-running"]) {
+      const v = stepOf(n);
+      expect(v).toMatchObject({ step: "confirm_people", items: [], members: [] });
+      expect("reading" in v && v.reading).toBe(n === "wait-queued" ? "queued" : "running");
+      expect(v).not.toHaveProperty("buttons");
+    }
+  });
+  it("confirm_policy keeps edgeOptions and the item uin and slug", () => {
+    expect(stepOf("confirm-policy-with-uin")).toMatchObject({ step: "confirm_policy", edgeOptions: [{ value: "something_else" }], items: [{ uin: "SYNTHHLIP00001V012526", insurerSlug: "synthetic-insurer" }] });
+    expect(stepOf("confirm-policy-null-uin")).toMatchObject({ items: [{ uin: null }] });
+    expect(stepOf("confirm-policy-no-candidate")).toMatchObject({ items: [] });
+  });
+  it("confirm_people carries the NEW item fields as given", () => {
+    const v = stepOf("confirm-people");
+    expect(v).toMatchObject({ step: "confirm_people", items: [{ page: 1, suggestedRelation: "self", ageBand: null, selfQuestion: "Is Ravi Verma you?" }, { suggestedRelation: "spouse" }, { page: 2, suggestedRelation: "son" }, { page: null, suggestedRelation: null, selfQuestion: null }] });
+  });
+  it("confirm_people fallback keeps householdMembers and each householdMembersReason", () => {
+    for (const reason of ["none_found", "not_read", "read_failed"]) {
+      const v = stepOf(`confirm-people-fallback-${reason.replace("_", "-")}`);
+      expect(v).toMatchObject({ step: "confirm_people", items: [], householdMembersReason: reason, householdMembers: [{ memberId: "member-owner", displayName: "Ravi Verma" }] });
+    }
+  });
+  it("declared_conditions, other_conditions and ready", () => {
+    expect(stepOf("declared-conditions")).toMatchObject({ step: "declared_conditions", items: [{ listed: [{ conditionId: "diabetes", page: 2 }] }, { listed: [] }] });
+    expect(stepOf("other-conditions")).toMatchObject({ step: "other_conditions", buttons: [{ value: "save" }, { value: "skip" }] });
+    expect(stepOf("ready")).toMatchObject({ step: "ready", summary: { suggestedQuestions: expect.any(Array), people: [{ conditions: [{ ped: { waitingDays: 1096 } }] }, { conditions: [] }] } });
+  });
+  it("drops ped.inputs and unknown keys", () => {
+    const body = structuredClone(one("holding-setup/v2", "ready"));
+    body.summary.people[0].conditions[0].ped.inputs = { secret: "x" };
+    body.extra = "dropped";
+    const v = setupView.parse(body);
+    expect(JSON.stringify(v)).not.toContain("secret");
+    expect(v).not.toHaveProperty("extra");
+  });
+  it("reads the v1 steps the live backend still serves (declare_conditions, check_declared) and refuses them under v2", () => {
+    const base = { revision: 2, legalReview: "pending", jobs: { reading: "done", wording: "done" }, members: [], prompt: "p", why: "w" };
+    const declare = { ...base, version: "holding-setup/v1", step: "declare_conditions", items: [{ rowId: "r1", displayName: "A", question: "q", kind: "choose_many", buttons: [{ value: "diabetes", label: "Diabetes" }], listed: ["Listed in your policy: Diabetes"], edgeOptions: [{ value: "other", label: "Other", typedInput: "other_condition_label" }] }] };
+    expect(setupView.safeParse(declare).success).toBe(true);
+    expect(setupView.safeParse({ ...declare, version: "holding-setup/v2" }).success).toBe(false);
+    const check = { ...base, version: "holding-setup/v1", step: "check_declared", items: [{ rowId: "r1", memberId: "m1", declarationId: "d1", conditionId: "diabetes", question: "q", kind: "yes_no_unsure", buttons: [{ value: "yes", label: "Yes" }] }] };
+    expect(setupView.safeParse(check).success).toBe(true);
+  });
+  it("an unknown version or step is a failed parse (the page shows a reload state)", () => {
+    const people = one("holding-setup/v2", "confirm-people");
+    expect(setupView.safeParse({ ...people, version: "holding-setup/v3" }).success).toBe(false);
+    expect(setupView.safeParse({ ...people, step: "something_new" }).success).toBe(false);
+    expect(setupView.safeParse({ ...people, jobs: { reading: "paused", wording: "done" } }).success).toBe(false);
+  });
+});
+
+describe("UIN: allowed on the confirm item only", () => {
+  const withUin = () => structuredClone(one("holding-setup/v2", "confirm-policy-with-uin"));
+  it("the shared format is 8-24 upper-case letters and digits", () => {
+    for (const ok of ["ABCD1234", "SYNTHHLIP00001V012526", "A".repeat(24)]) expect(UIN_ID.test(ok)).toBe(true);
+    for (const bad of ["ABC123", "A".repeat(25), "abcd1234", "ABCD-1234", "", "ABCD 1234"]) expect(UIN_ID.test(bad)).toBe(false);
+  });
+  it("is allowed on items[0].uin and is not a refusal for the setup view", () => {
+    const v = setupView.parse(withUin());
+    expect(containsUin(v)).toBe(true); // the app-wide detector sees it ...
+    expect(containsUinOutsideConfirmItem(v)).toBe(false); // ... and the setup exception covers that one field only
+  });
+  it("a malformed uin on the confirm item fails the parse", () => {
+    for (const uin of ["short", "lower1234case", "SYNTH-HLIP-00001"]) {
+      const body = withUin();
+      body.items[0].uin = uin;
+      expect(setupView.safeParse(body).success).toBe(false);
+    }
+  });
+  it("is refused in productName, insurerName and on every other item or step", () => {
+    const uin = "SYNTHHLIP00001V012526";
+    for (const key of ["productName", "insurerName"]) {
+      const body = withUin();
+      body.items[0][key] = uin;
+      expect(containsUinOutsideConfirmItem(setupView.parse(body))).toBe(true);
+    }
+    const prompt = withUin();
+    prompt.prompt = `Plan ${uin}`;
+    expect(containsUinOutsideConfirmItem(setupView.parse(prompt))).toBe(true);
+    const people = structuredClone(one("holding-setup/v2", "confirm-people"));
+    people.items[0].question = `Is ${uin} you?`;
+    expect(containsUinOutsideConfirmItem(setupView.parse(people))).toBe(true);
+    const ready = structuredClone(one("holding-setup/v2", "ready"));
+    ready.summary.lines[0] = uin;
+    expect(containsUinOutsideConfirmItem(setupView.parse(ready))).toBe(true);
+  });
+  it("a uin key on a people item is not in the contract, so it is dropped", () => {
+    const people = structuredClone(one("holding-setup/v2", "confirm-people"));
+    people.items[0].uin = "SYNTHHLIP00001V012526";
+    const v = setupView.parse(people);
+    expect(JSON.stringify(v)).not.toContain("SYNTHHLIP");
+  });
+  it("a second policy item is not a valid view", () => {
+    const body = withUin();
+    body.items.push({ ...body.items[0], candidateId: "cand-2" });
+    expect(setupView.safeParse(body).success).toBe(false);
+  });
+  it("the cover profile has no UIN exception", () => {
+    const profile = structuredClone(load("cover-profile/v1")[0]!.body);
+    profile.holdings[0].productName = "SYNTHHLIP00001V012526";
+    expect(containsUin(coverProfileIn.parse(profile))).toBe(true);
+  });
+});
+
+describe("consent grant request", () => {
+  const served = one("holding-setup/v2", "confirm-people-consent-needed").consent;
+  it("parses the served request and the not-needed form", () => {
+    expect(grantRequest.safeParse(served.grantRequest).success).toBe(true);
+    expect(setupView.parse(one("holding-setup/v2", "confirm-people")).consent).toEqual({ needed: false, purpose: "profile_intake", grantRequest: null });
+  });
+  it("an empty scopes array is refused (the backend fails it with an uncoded error)", () => {
+    expect(grantRequest.safeParse({ ...served.grantRequest, scopes: [] }).success).toBe(false);
+  });
+  it("the POST /consents body is householdId + subjectAdultId + the served request, unchanged", () => {
+    expect(setupConsentBody("h1", "adult1", served.grantRequest)).toEqual({
+      householdId: "h1", subjectAdultId: "adult1", purpose: "profile_intake", noticeVersion: served.grantRequest.noticeVersion, evidenceMethod: "typed",
+      scopes: [{ resourceType: "profile_field", action: "collect", dataCategory: "health_or_policy_content", recipient: null }],
+    });
+  });
+});
+
+describe("answer body (POST)", () => {
+  const env = { inputKind: "tap", ifMatch: 0 } as const;
+  it("accepts the documented answer of each step", () => {
+    const ok: unknown[] = [
+      { step: "confirm_policy", answers: { choice: "confirm", candidateId: "cand-1" }, ...env },
+      { step: "confirm_people", answers: { members: [{ rowId: "r1", action: "confirm", relationToOwner: "self" }, { rowId: "r2", action: "not_on_policy" }], added: [{ name: "Meera", relationToOwner: "mother" }] }, ...env },
+      { step: "confirm_people", answers: { members: [{ rowId: "r1", action: "confirm", relationToOwner: "son", nameFix: "Kabir Verma" }] }, inputKind: "typed", ifMatch: 2 },
+      { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: ["diabetes"], added: ["asthma", "other"], otherLabel: "Migraine" }, { rowId: "r2", keptListed: [], added: ["none"] }, { rowId: "r3", keptListed: [], added: ["thyroid"], notSure: true }] }, ...env },
+      { step: "other_conditions", answers: { choice: "skip" }, ...env },
+      { step: "other_conditions", answers: { choice: "save", members: [{ rowId: "r1", conditions: [] }, { rowId: "r2", conditions: ["asthma", "other"], otherLabel: "Gout" }] }, ...env },
+      { step: "declare_conditions", answers: { members: [{ rowId: "r1", conditions: ["none"] }] }, ...env },
+      { step: "check_declared", answers: { items: [{ declarationId: "d1", answer: "unsure" }] }, ...env },
+    ];
+    for (const body of ok) expect(answerIn.safeParse(body).success, JSON.stringify(body)).toBe(true);
+  });
+  it("refuses a stray key, a missing ifMatch, ready, a bad relation and a short other label", () => {
+    const bad: unknown[] = [
+      { step: "confirm_policy", answers: { choice: "confirm", candidateId: "c" }, ...env, extra: 1 },
+      { step: "confirm_policy", answers: { choice: "confirm", candidateId: "c", uin: "X" }, ...env },
+      { step: "confirm_policy", answers: { choice: "confirm", candidateId: "c" }, inputKind: "tap" },
+      { step: "confirm_policy", answers: { choice: "confirm", candidateId: "c" }, inputKind: "tap", ifMatch: 1.5 },
+      { step: "ready", answers: {}, ...env },
+      { step: "confirm_people", answers: { members: [{ rowId: "r1", action: "confirm", relationToOwner: "cousin" }] }, ...env },
+      { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: [], added: [], otherLabel: "ab" }] }, ...env },
+      { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: [], added: ["other"], otherLabel: "x" }] }, ...env },
+    ];
+    for (const body of bad) expect(answerIn.safeParse(body).success, JSON.stringify(body)).toBe(false);
+  });
+});

@@ -1,7 +1,8 @@
 import type { Adapters } from "../types";
 import { detectWalletPlatform } from "@/lib/wallet-detect";
 import { delay } from "./delay";
-import { mockProfile } from "./profile";
+import { mockCoverProfile, mockProfile } from "./profile";
+import { mockSetup } from "./setup";
 import { mockPreferences, mockOnboarding } from "./user-data";
 import { mockReference } from "./reference";
 import { mockEvidence } from "./evidence";
@@ -93,5 +94,7 @@ export const mockAdapters: Adapters = {
   reference: mockReference,
   evidence: mockEvidence,
   covers: mockCovers,
+  setup: mockSetup,
+  coverProfile: mockCoverProfile,
   chat: mockChat,
 };

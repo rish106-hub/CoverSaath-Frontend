@@ -15,7 +15,13 @@ export const RESOLVED_STATUSES = ["extracted_unverified", "conflicting", "unknow
 export type ResolvedStatus = (typeof RESOLVED_STATUSES)[number];
 export const FACT_GROUPS = ["limits", "waiting", "exclusions", "cashless", "money"] as const;
 
-/** A UIN is service-only. If one ever appears in a body the BFF is about to forward, the body is refused. */
+/**
+ * The backend's registry id format (CoverSaath ADR 0024 D2, `^[A-Z0-9]{8,24}$`). One constant for the whole app. The only body that may
+ * carry one is the setup `confirm_policy` item (`items[0].uin`, owner decision D1); see `setup-contract.ts`.
+ */
+export const UIN_ID = /^[A-Z0-9]{8,24}$/;
+
+/** A UIN is service-only except on that one setup item. If one appears anywhere else in a body the BFF is about to forward, the body is refused. */
 const UIN_SHAPE = /\b[A-Z]{3,8}[A-Z]{1,2}\d{2,6}V\d{6}\b/;
 export const containsUin = (body: unknown): boolean => UIN_SHAPE.test(JSON.stringify(body) ?? "");
 
@@ -70,7 +76,7 @@ export const holdingsIn = z.object({
 });
 export type HoldingsView = { holdings: HoldingView[]; creationIssues: CreationIssue[] };
 
-/** Insurer and product name only. Never a UIN. */
+/** Insurer and product name only. Never a UIN (the setup confirm item is the one exception, see `setup-contract.ts`). */
 export const candidateView = z.object({ candidateId: id, insurerName: z.string().max(200), productName: z.string().max(200), rank: z.number().int().min(0).max(100) });
 export type CandidateView = z.infer<typeof candidateView>;
 export const candidatesIn = z.object({ holdingId: id, profileVersion: z.number().int().min(0), candidates: z.array(candidateView).max(10) });

@@ -1,0 +1,181 @@
+{
+  "status": 200,
+  "body": {
+    "version": "cover-profile/v1",
+    "householdId": "household-1",
+    "holdings": [
+      {
+        "holdingId": "holding-1",
+        "status": "ready",
+        "insurerName": "Synthetic Insurer",
+        "productName": "Synthetic Plan",
+        "insurerSlug": "synthetic-insurer",
+        "setupStep": "ready",
+        "facts": [
+          {
+            "factKey": "sum_insured",
+            "status": "extracted_unverified",
+            "value": {
+              "amountMinor": 50000000,
+              "currency": "INR"
+            },
+            "sourceTier": "own_pdf",
+            "page": 1,
+            "addable": false
+          },
+          {
+            "factKey": "premium_total",
+            "status": "extracted_unverified",
+            "value": {
+              "amountMinor": 1850000,
+              "currency": "INR"
+            },
+            "sourceTier": "own_pdf",
+            "page": 1,
+            "addable": false
+          },
+          {
+            "factKey": "start_date",
+            "status": "extracted_unverified",
+            "value": "2026-04-01",
+            "sourceTier": "own_pdf",
+            "page": 1,
+            "addable": false
+          },
+          {
+            "factKey": "end_date",
+            "status": "extracted_unverified",
+            "value": "2027-03-31",
+            "sourceTier": "own_pdf",
+            "page": 1,
+            "addable": false
+          },
+          {
+            "factKey": "renewal_date",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "seller_type",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "purchase_channel",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": true
+          }
+        ],
+        "people": [
+          {
+            "rowId": "row-r1",
+            "memberId": "member-owner",
+            "displayName": "Ravi Verma",
+            "relationToOwner": "self",
+            "conditions": [
+              {
+                "conditionId": "diabetes",
+                "label": "Diabetes",
+                "listedInPolicy": true,
+                "declaredToInsurer": null,
+                "ped": {
+                  "ruleResultId": "rule-result-1",
+                  "state": "waiting",
+                  "verdict": "waiting_period_applies",
+                  "coveredFrom": "2029-04-01",
+                  "waitingDays": 1096
+                },
+                "line": "Diabetes - listed in your policy - PED wait 1096 days, covered from 1 Apr 2029"
+              }
+            ],
+            "line": "Me (Ravi Verma) - Diabetes - listed in your policy - PED wait 1096 days, covered from 1 Apr 2029"
+          },
+          {
+            "rowId": "row-r2",
+            "memberId": "member-r2",
+            "displayName": "Asha Verma",
+            "relationToOwner": "spouse",
+            "conditions": [],
+            "line": "Spouse (Asha Verma) - no conditions declared"
+          }
+        ]
+      },
+      {
+        "holdingId": "holding-2",
+        "status": "parsed",
+        "insurerName": "Synthetic Insurer",
+        "productName": "Synthetic Family Plan",
+        "insurerSlug": "synthetic-insurer",
+        "setupStep": "confirm_people",
+        "facts": [
+          {
+            "factKey": "sum_insured",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "premium_total",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "start_date",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "end_date",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "renewal_date",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "seller_type",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": false
+          },
+          {
+            "factKey": "purchase_channel",
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
+            "addable": true
+          }
+        ],
+        "people": []
+      }
+    ]
+  }
+}

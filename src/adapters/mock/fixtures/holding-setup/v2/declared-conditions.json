@@ -1,0 +1,167 @@
+{
+  "status": 200,
+  "body": {
+    "version": "holding-setup/v2",
+    "step": "declared_conditions",
+    "holdingId": "holding-1",
+    "revision": 3,
+    "legalReview": "pending",
+    "jobs": {
+      "reading": "done",
+      "wording": "done"
+    },
+    "consent": {
+      "needed": false,
+      "purpose": "profile_intake",
+      "grantRequest": null
+    },
+    "members": [
+      {
+        "rowId": "row-r1",
+        "memberId": "member-owner",
+        "displayName": "Ravi Verma",
+        "relationToOwner": "self"
+      },
+      {
+        "rowId": "row-r2",
+        "memberId": "member-r2",
+        "displayName": "Asha Verma",
+        "relationToOwner": "spouse"
+      }
+    ],
+    "prompt": "Does Ravi Verma have any health conditions?",
+    "why": "Pick all that apply. This helps us check waiting periods. We do not diagnose anything.",
+    "items": [
+      {
+        "rowId": "row-r1",
+        "memberId": "member-owner",
+        "displayName": "Ravi Verma",
+        "relationToOwner": "self",
+        "question": "Does Ravi Verma have any health conditions?",
+        "kind": "choose_many",
+        "listed": [
+          {
+            "conditionId": "diabetes",
+            "label": "Diabetes",
+            "page": 2
+          }
+        ],
+        "buttons": [
+          {
+            "value": "diabetes",
+            "label": "Diabetes"
+          },
+          {
+            "value": "hypertension",
+            "label": "Hypertension"
+          },
+          {
+            "value": "asthma",
+            "label": "Asthma"
+          },
+          {
+            "value": "heart_disease",
+            "label": "Heart disease"
+          },
+          {
+            "value": "thyroid",
+            "label": "Thyroid"
+          },
+          {
+            "value": "kidney",
+            "label": "Kidney disease"
+          },
+          {
+            "value": "cancer_history",
+            "label": "Cancer history"
+          },
+          {
+            "value": "mental_health",
+            "label": "Mental health"
+          },
+          {
+            "value": "other",
+            "label": "Other"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
+        ],
+        "edgeOptions": [
+          {
+            "value": "other",
+            "label": "Other condition",
+            "typedInput": "other_condition_label"
+          },
+          {
+            "value": "not_sure",
+            "label": "Not sure"
+          }
+        ]
+      },
+      {
+        "rowId": "row-r2",
+        "memberId": "member-r2",
+        "displayName": "Asha Verma",
+        "relationToOwner": "spouse",
+        "question": "Did you tell the insurer about any health conditions of Asha Verma?",
+        "kind": "choose_many",
+        "listed": [],
+        "buttons": [
+          {
+            "value": "diabetes",
+            "label": "Diabetes"
+          },
+          {
+            "value": "hypertension",
+            "label": "Hypertension"
+          },
+          {
+            "value": "asthma",
+            "label": "Asthma"
+          },
+          {
+            "value": "heart_disease",
+            "label": "Heart disease"
+          },
+          {
+            "value": "thyroid",
+            "label": "Thyroid"
+          },
+          {
+            "value": "kidney",
+            "label": "Kidney disease"
+          },
+          {
+            "value": "cancer_history",
+            "label": "Cancer history"
+          },
+          {
+            "value": "mental_health",
+            "label": "Mental health"
+          },
+          {
+            "value": "other",
+            "label": "Other"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
+        ],
+        "edgeOptions": [
+          {
+            "value": "other",
+            "label": "Other condition",
+            "typedInput": "other_condition_label"
+          },
+          {
+            "value": "not_sure",
+            "label": "Not sure"
+          }
+        ]
+      }
+    ]
+  }
+}
