@@ -11,6 +11,7 @@ import { adapters } from "@/adapters";
 import { useAgent } from "./AgentProvider";
 import { KeyHint } from "./KeyHint";
 import { SourceLine } from "./SourceLine";
+import { Icon } from "@/components/ui/Icon";
 import styles from "./AskPanel.module.css";
 
 // The thread and input load the first time chat is opened; voice never waits for them.
@@ -82,7 +83,7 @@ export function AskPanel() {
           <ol className={styles.steps}>
             {steps.map((s, i) => (
               <li key={s} className={`${styles.step} ${i < done ? styles.stepDone : ""}`}>
-                <i aria-hidden>{i < done ? "✓" : i + 1}</i>
+                <i aria-hidden>{i < done ? <Icon name="check" size={16} /> : i + 1}</i>
                 {s}
               </li>
             ))}

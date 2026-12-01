@@ -9,12 +9,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* data-free: 56px, not the 52px control height, because a stressed user needs the larger tap target. */
   min-height: 56px;
   padding: 0 var(--tile-pad);
-  font-weight: 600;
+  font: var(--type-button);
   text-align: center;
   text-decoration: none;
-  border-radius: 12px;
+  border-radius: var(--ctl-r, 14px);
 }
 
 .call {
@@ -25,5 +26,5 @@
 .find {
   background: var(--sheet);
   color: inherit;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
 }

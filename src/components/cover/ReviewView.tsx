@@ -6,6 +6,9 @@ import { Kicker, PageTitle, Recommended, SectionHeading } from "@/components/typ
 import { decisions, lookItems, reviewTotal } from "@/data/mock/review";
 import { accept, acceptAll, emptyReview, flag, nextLook, pick, summarize, tick, type ReviewState } from "./review-logic";
 import { SaveState } from "@/components/ui/SaveState";
+import { AskMark } from "@/components/ui/AskMark";
+import { Icon } from "@/components/ui/Icon";
+import { Ring } from "@/components/ui/Ring";
 import { useScenario } from "@/lib/use-scenario";
 import { reviewCodec, type ReviewCodec } from "@/lib/scenario-codecs";
 import s from "./ReviewView.module.css";
@@ -49,12 +52,7 @@ export function ReviewView() {
           <SaveState status={status} onRetry={retry} />
         </div>
         <div className={s.panel}>
-          <div className={s.ring} style={{ background: `conic-gradient(var(--marker) 0 ${sum.pct}%, color-mix(in srgb, var(--paper-fixed) 16%, transparent) ${sum.pct}% 100%)` }}>
-            <div className={s.ringIn}>
-              <span>{sum.done}</span>
-              <small>of {reviewTotal}</small>
-            </div>
-          </div>
+          <Ring value={sum.pct} label={String(sum.done)} />
           <div className={s.panelText}>
             <b>Knowvia handled {sum.done} of {reviewTotal} requests.</b>
           </div>
@@ -73,7 +71,7 @@ export function ReviewView() {
               const card = (
                 <>
                   <div className={s.head}>
-                    <span className={`${s.mark} ${has ? s.markDone : ""}`} aria-hidden>{has ? "✓" : i + 1}</span>
+                    <span className={`${s.mark} ${has ? s.markDone : ""}`} aria-hidden>{has ? <Icon name="check" size={16} /> : i + 1}</span>
                     <span className={s.q}>
                       <b>{d.q}</b>
                       <span className={s.cur}>{has ? "Chosen: " : "Recommended: "}{d.options[chosen]}</span>
@@ -117,7 +115,7 @@ export function ReviewView() {
                 const isNext = i === sum.next;
                 return (
                   <div key={l.t} className={`${s.look} ${isNext ? s.lookNext : ""} ${ok ? s.lookOk : ""} ${ch ? s.lookCh : ""}`}>
-                    <span className={`${s.mark} ${ok ? s.markDone : ch ? s.markCh : isNext ? s.markNext : ""}`} aria-hidden>{ok ? "✓" : ch ? "!" : i + 1}</span>
+                    <span className={`${s.mark} ${ok ? s.markDone : ch ? s.markCh : isNext ? s.markNext : ""}`} aria-hidden>{ok ? <Icon name="check" size={16} /> : ch ? "!" : i + 1}</span>
                     <span className={s.q}>
                       <b>{l.t}</b>
                       <span className={s.where}>{l.where}</span>
@@ -131,7 +129,7 @@ export function ReviewView() {
                 );
               })}
               <div className={s.go}>
-                <span className={s.orb} aria-hidden />
+                <AskMark />
                 <span className={s.goText}>Everything checked? Continue.</span>
                 <button type="button" className="k-btn k-btn--primary" onClick={() => setWent(true)}>{went ? "Confirmed" : "Continue"}</button>
               </div>
