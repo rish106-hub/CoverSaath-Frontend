@@ -117,3 +117,13 @@ describe("answer card schema", () => {
     expect(cardView.safeParse({ status: "unknown", headline: "Not stated" }).success).toBe(true);
   });
 });
+
+describe("answer sources", () => {
+  it("never forwards a document id on an insurer_wording source (chat-v1-service.js:694)", async () => {
+    const { sourceView } = await import("@/adapters/chat-contract");
+    const insurer = sourceView.parse({ kind: "insurer_wording", documentId: "ref-doc-1", page: null, tier: "insurer_wording", quote: "Pre-hospitalisation up to 60 days." });
+    expect(insurer.documentId).toBeNull();
+    const own = sourceView.parse({ kind: "wording", documentId: "doc-own-1", page: 4 });
+    expect(own.documentId).toBe("doc-own-1");
+  });
+});

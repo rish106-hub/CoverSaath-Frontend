@@ -52,7 +52,7 @@ function scriptFor(message: string): Script {
     const quote = "Medical expenses incurred for up to 60 days before the date of admission are covered.";
     return {
       status: "evidence_found", intent: "clause_lookup", retrieval: "facts_only",
-      answer: `The documents you uploaded don't say. ${INSURER_UNCHECKED_LABEL}: expenses up to 60 days before admission are covered. Check with the insurer.`,
+      answer: `The documents you uploaded don't say. ${INSURER_UNCHECKED_LABEL}: expenses up to 60 days before admission are covered.`,
       factsUsed: [], computed: null, openConflicts: [],
       sources: [{ kind: INSURER_SOURCE, tier: INSURER_SOURCE, page: 9, quote, ref: "insurer:mock" }],
       card: { status: "evidence_found", headline: "Not stated in your documents", conditions: [], actions: [], followups: [], sources: [{ factIds: [], tier: "ida_wording", status: "extracted_unverified", page: 9, quote }] },

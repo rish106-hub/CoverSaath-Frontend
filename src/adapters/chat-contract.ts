@@ -42,7 +42,7 @@ export type Citation = z.infer<typeof citationView>;
 
 /**
  * Backend answer sources (CoverSaath chat-v1-service.js:483,686-696,1207-1217), three kinds: `fact`, `wording`, `insurer_wording`.
- * `ref` is the clause reference; the page is 1-based and null for an insurer line. `holdingId` is null when a line cannot be tied to one holding.
+ * `ref` is the clause reference; the page is 1-based and null for an insurer line. An insurer line never carries a document id to the browser (it would be an internal reference-document id). `holdingId` is null when a line cannot be tied to one holding.
  */
 export const sourceView = z.object({
   kind: z.string().max(40),
@@ -54,7 +54,7 @@ export const sourceView = z.object({
   quote: z.string().max(400).nullish(),
   label: z.string().max(200).nullish(),
   holdingId: z.string().max(128).nullish(),
-});
+}).transform((source) => (source.kind === "insurer_wording" ? { ...source, documentId: null } : source));
 export type AnswerSource = z.infer<typeof sourceView>;
 
 export const factUsed = z.object({
@@ -89,7 +89,7 @@ export const cardConditionView = z.object({ kind: z.string().max(40), text: z.st
 /** `call_insurer` is never shown (backend rule, RM4.5); any kind this app does not know is dropped with it. */
 export const CARD_ACTION_KINDS = ["answer_question", "find_hospital", "upload_document", "ask_followup", "grievance_path"] as const;
 const CARD_ACTION_ALLOWED: ReadonlySet<string> = new Set(CARD_ACTION_KINDS);
-// A trusted contact (`contact`) is deliberately not allow-listed: the page has no use for a phone number or address from this event.
+// The `contact` key nested inside an action (answer-card.js:91) is deliberately not allow-listed: the page has no use for a phone number or address from this event.
 export const cardActionView = z.object({ kind: z.string().max(40), label: z.string().max(120), contactId: z.string().max(128).nullish() });
 /** Only what the page shows. Anything the backend adds is dropped; a card that does not fit is left out, not an error. */
 export const cardView = z.object({
