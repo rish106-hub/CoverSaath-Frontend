@@ -60,7 +60,10 @@ test("nothing replays in session", async ({ page }) => {
   await page.goto("/home");
   await page.waitForTimeout(100);
   const list = await anims(page);
-  expect(moving(list.filter((a) => a.state === "running"))).toEqual([]);
+  // R7 (docs/build/spec/R7.md:52, owner rule "every click, every move shows visual movement"): the screen root plays the short
+  // kv-rise enter on every page change. Only that enter may run; the long hero animations (760/700 ms) still never replay.
+  expect(moving(list.filter((a) => a.state === "running" && a.name !== "kv-rise"))).toEqual([]);
+  expect(list.filter((a) => a.name === "kv-rise").every((a) => a.dur <= 300)).toBe(true);
   expect(list.filter((a) => a.dur === 760 || a.dur === 700)).toEqual([]);
 });
 
