@@ -78,12 +78,20 @@ describe("chat BFF stream guard", () => {
     expect(a.card.choices).toEqual([{ conflictId: "c1", factId: "f1", label: "1% per day", page: 3 }]);
   });
 
-  it("strips call_insurer (and any action kind it does not know) from the card, keeps ask_followup and grievance_path, and never forwards a contact", async () => {
+  it("strips call_insurer (and any action kind it does not know) from the card, keeps ask_followup and grievance_path, and forwards only a valid contact on grievance_path", async () => {
     const { events, text } = await pipe([frame("answer", ANSWER), frame("done", {})]);
-    const actions = (events[0]!.data as Record<string, any>).card.actions as Array<{ kind: string }>;
+    const actions = (events[0]!.data as Record<string, any>).card.actions as Array<{ kind: string; contact?: unknown }>;
     expect(actions.map((x) => x.kind)).toEqual(["ask_followup", "grievance_path"]);
+    expect(actions[1]!.contact).toEqual({ kind: "email", value: "x@example.test" });
     expect(text).not.toContain("call_insurer");
-    expect(text).not.toContain("x@example.test");
+    expect(text).not.toContain('"value":"000"');
+  });
+
+  it("never lets a contact on an unknown action kind reach the view", async () => {
+    const card = { ...CARD, actions: [{ kind: "brand_new_kind", label: "x", contact: { kind: "phone", value: "1800-000-0001" } }, { kind: "ask_followup", label: "Ask", contact: { kind: "phone", value: "1800-000-0002" } }] };
+    const { text } = await pipe([frame("answer", { ...ANSWER, card }), frame("done", {})]);
+    expect(text).not.toContain("1800-000-0001");
+    expect(text).not.toContain("1800-000-0002");
     expect(text).not.toContain('"contact"');
   });
 

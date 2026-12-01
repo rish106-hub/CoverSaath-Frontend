@@ -86,11 +86,20 @@ export const cardSourceView = z.object({
   holdingId: z.string().max(128).nullish(),
 });
 export const cardConditionView = z.object({ kind: z.string().max(40), text: z.string().max(600), sourceIds: z.array(z.string().max(128)).max(20).default([]) });
-/** `call_insurer` is never shown (backend rule, RM4.5); any kind this app does not know is dropped with it. */
-export const CARD_ACTION_KINDS = ["answer_question", "find_hospital", "upload_document", "ask_followup", "grievance_path"] as const;
+/** `call_insurer` is never shown (backend rule, RM4.5); any kind this app does not know is dropped with it. `show_contact` carries the insurer helpline the backend guard attached (CoverSaath PR #364). */
+export const CARD_ACTION_KINDS = ["answer_question", "find_hospital", "upload_document", "ask_followup", "grievance_path", "show_contact"] as const;
 const CARD_ACTION_ALLOWED: ReadonlySet<string> = new Set(CARD_ACTION_KINDS);
-// The `contact` key nested inside an action (answer-card.js:91) is deliberately not allow-listed: the page has no use for a phone number or address from this event.
-export const cardActionView = z.object({ kind: z.string().max(40), label: z.string().max(120), contactId: z.string().max(128).nullish() });
+/** Only these two kinds may carry a contact (answer-card.js: contactId and contact are allowed on grievance_path and show_contact only). */
+const CONTACT_ACTION_KINDS: ReadonlySet<string> = new Set(["show_contact", "grievance_path"]);
+// Same patterns as the backend's isValidContact (answer-card.js), re-checked here as defence in depth: a phone is an Indian toll-free number only
+// (a mobile or landline is never shown as the insurer's line), an e-mail is plain address syntax. Anything else is dropped, never shown.
+const TOLL_FREE_PHONE = /^18(?:00|60)(?:[\s-]?\d){6,7}$/;
+const CONTACT_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+export const contactView = z.object({ kind: z.enum(["phone", "email"]), value: z.string().max(254) })
+  .refine((c) => (c.kind === "phone" ? TOLL_FREE_PHONE.test(c.value) : CONTACT_EMAIL.test(c.value)));
+export type ContactView = z.infer<typeof contactView>;
+export const cardActionView = z.object({ kind: z.string().max(40), label: z.string().max(120), contactId: z.string().max(128).nullish(), contact: contactView.optional().catch(undefined) });
+export type CardActionView = z.infer<typeof cardActionView>;
 /** Only what the page shows. Anything the backend adds is dropped; a card that does not fit is left out, not an error. */
 export const cardView = z.object({
   status: z.string().max(40).nullish(),
@@ -101,7 +110,12 @@ export const cardView = z.object({
   sources: z.array(cardSourceView).max(8).default([]),
   actions: z.array(z.unknown()).max(10).default([]).transform((list) => list.flatMap((item) => {
     const r = cardActionView.safeParse(item);
-    return r.success && CARD_ACTION_ALLOWED.has(r.data.kind) ? [r.data] : [];
+    if (!r.success || !CARD_ACTION_ALLOWED.has(r.data.kind)) return [];
+    const { contact, ...rest } = r.data;
+    // A show_contact without a valid contact has nothing to show, so it is dropped; a contact on any other kind is never passed on.
+    if (r.data.kind === "show_contact" && !contact) return [];
+    const view: CardActionView = contact && CONTACT_ACTION_KINDS.has(r.data.kind) ? { ...rest, contact } : rest;
+    return [view];
   })),
   followups: z.array(z.string().max(200)).max(3).default([]),
   /** Only with an open conflict: the readings the owner can tap. Exactly what the resolve route takes. */

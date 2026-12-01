@@ -28,6 +28,10 @@
 .chip [data-role="check"] { color: var(--warn-ink); }
 .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font: var(--type-body); }
 .checks li[data-status="attention"] { color: var(--warn-ink); }
+.contacts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font: var(--type-body); }
+.contacts li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.contacts li span { color: var(--graphite); }
+.contacts a { color: var(--ink); font-weight: 600; text-decoration: underline; overflow-wrap: anywhere; }
 .small { margin: 0; font: var(--type-label); color: var(--graphite); }
 
 /* Hospitals */
