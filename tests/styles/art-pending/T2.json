@@ -1,0 +1,91 @@
+[
+  {
+    "file": "src/components/palette/palette.module.css",
+    "rules": [
+      "shadow",
+      "tint",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/AppSidebar.module.css",
+    "rules": [
+      "tint",
+      "hex",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/BackendDown.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/DemoBadge.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/EmptyState.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/ErrorPanel.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/FamilyOwner.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/HomeGreeting.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/PageHeader.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/TrialNotice.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/UserChip.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/ViewportGate.module.css",
+    "rules": [
+      "type-weight"
+    ]
+  },
+  {
+    "file": "src/components/type/type.module.css",
+    "rules": [
+      "type-size",
+      "type-weight"
+    ]
+  },
+  {
+    "file": "src/styles/buttons.css",
+    "rules": [
+      "type-size"
+    ]
+  }
+]

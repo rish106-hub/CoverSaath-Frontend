@@ -1,0 +1,121 @@
+[
+  {
+    "file": "src/components/agent/AskStrip.tsx",
+    "rules": [
+      "ai-icon"
+    ]
+  },
+  {
+    "file": "src/components/cover/AskStrip.module.css",
+    "rules": [
+      "gradient",
+      "shadow",
+      "tint",
+      "legacy-token",
+      "ai-icon",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/Compare.module.css",
+    "rules": [
+      "shadow",
+      "tint",
+      "legacy-token",
+      "mono",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/Compare.tsx",
+    "rules": [
+      "tint"
+    ]
+  },
+  {
+    "file": "src/components/cover/HomeView.module.css",
+    "rules": [
+      "shadow",
+      "tint",
+      "legacy-token",
+      "mono",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/HomeView.tsx",
+    "rules": [
+      "gradient",
+      "tint"
+    ]
+  },
+  {
+    "file": "src/components/cover/PeopleChips.module.css",
+    "rules": [
+      "legacy-token",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/PolicyList.module.css",
+    "rules": [
+      "shadow",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/PolicyReader.module.css",
+    "rules": [
+      "gradient",
+      "shadow",
+      "tint",
+      "legacy-token",
+      "ai-icon",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/PolicyReader.tsx",
+    "rules": [
+      "ai-icon"
+    ]
+  },
+  {
+    "file": "src/components/cover/ReviewView.module.css",
+    "rules": [
+      "gradient",
+      "legacy-token",
+      "ai-icon",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/ReviewView.tsx",
+    "rules": [
+      "gradient",
+      "tint",
+      "ai-icon",
+      "glyph-icon"
+    ]
+  },
+  {
+    "file": "src/components/cover/StressTest.module.css",
+    "rules": [
+      "legacy-token",
+      "mono",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/cover/StressTest.tsx",
+    "rules": [
+      "glyph-icon"
+    ]
+  },
+  {
+    "file": "src/components/cover/slots.tsx",
+    "rules": [
+      "ai-icon"
+    ]
+  }
+]

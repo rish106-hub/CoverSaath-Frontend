@@ -1,0 +1,18 @@
+[
+  {
+    "file": "src/components/covers/covers.module.css",
+    "rules": [
+      "shadow",
+      "tint",
+      "legacy-token",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/covers/wizard.module.css",
+    "rules": [
+      "type-size",
+      "type-weight"
+    ]
+  }
+]
