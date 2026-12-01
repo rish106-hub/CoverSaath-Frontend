@@ -5,6 +5,7 @@ import { adapters } from "@/adapters";
 import type { WalletPlatform } from "@/adapters";
 import { BrandLogo } from "@/components/logos";
 import { WALLET_PASSES, WALLET_PEOPLE, SHARE_CHANNELS } from "@/data/mock";
+import { Icon } from "@/components/ui/Icon";
 import { useSingleFlight } from "@/lib/use-single-flight";
 import { orderWallets } from "@/lib/wallet-detect";
 import { PASS_STYLES, PassCard, useQrClock } from "./PassCard";
@@ -59,7 +60,7 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
           <span className={styles.woptT}>{meta.name}</span>
           <span className={styles.woptD}>{p === "apple" ? "iPhone, Apple Watch, Mac" : p === "google" ? "Android phones" : "Galaxy phones"}</span>
         </span>
-        <span className={styles.woptState}>{added === p ? "Added ✓" : "Add"}</span>
+        <span className={styles.woptState}>{added === p ? <>Added <Icon name="check" size={16} /></> : "Add"}</span>
       </button>
     );
   };
@@ -78,7 +79,7 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
             <summary>Other wallets</summary>
             <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 8 }}>{others.map((p) => option(p, false))}</div>
           </details>
-          {error ? <p role="alert" style={{ color: "var(--signal-ink)", font: "500 var(--fs-14) var(--font-sans)", margin: 0 }}>{error}</p> : null}
+          {error ? <p role="alert" className={styles.error}>{error}</p> : null}
           <div className={styles.block}>
             <div className={styles.blockHead}><span className={styles.blockT}>Share with family</span></div>
             <div className={styles.row}>
