@@ -8,6 +8,8 @@ import { SectionHeading } from "@/components/type";
 import { reconcileReceipts } from "@/lib/reconcile";
 import { formatRs } from "@/lib/inflation";
 import { inbox, expectedRows, months, renewals, byPerson, inFlight, weekLog } from "@/data/mock";
+import { Bar } from "@/components/ui/Bar";
+import type { SignalKind } from "@/components/ui/Signal";
 import { SoonButton } from "@/components/ui/SoonButton";
 import { InflationPlanner } from "./InflationPlanner";
 import { RemindRowSlot } from "./slots";
@@ -16,6 +18,9 @@ import styles from "./money.module.css";
 const TOTAL = inbox.length;
 const MAX_MONTH = Math.max(...months.map((m) => m.amountRs));
 const ONE_LINE = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
+
+// Bar colours by premium share, in the order of the byPerson rows (family, top-up, parents).
+const PREMIUM_SHARE_KINDS: SignalKind[] = ["ok", "warn", "orange"];
 
 export function MoneyDesk() {
   const [scan, setScan] = useState(0);
@@ -93,7 +98,6 @@ export function MoneyDesk() {
     if (target) setManual((m) => [...m, target.id]);
   }
 
-  const donut = `conic-gradient(var(--harbour) 0 38%, var(--sea-glass) 38% 50%, var(--ochre) 50% 100%)`;
   const cur = months[mon]!;
 
   return (
@@ -179,20 +183,20 @@ export function MoneyDesk() {
       <div className={styles.midGrid}>
         <SectionHeading title="By person">
           <div className={styles.card}>
-            <div className={styles.donutRow}>
-              <div className={styles.donut} style={{ background: donut }} role="img" aria-label="Premiums by person: 38% family, 12% top-up, 50% parents"><div className={styles.donutHole}>63.7k</div></div>
-              <div className={styles.legend}>
-                {byPerson.map((p) => (
-                  <span key={p.label}><span className={styles.sw} style={{ background: p.color }} />{p.label} · {formatRs(p.amountRs)}</span>
-                ))}
-              </div>
+            <div className={styles.legend}>
+              {byPerson.map((p, i) => (
+                <div key={p.label}>
+                  <span>{p.label} · {formatRs(p.amountRs)} · {p.pct}%</span>
+                  <Bar value={p.pct / 100} kind={PREMIUM_SHARE_KINDS[i] ?? "ok"} label={`${p.label}: ${p.pct}% of premiums`} />
+                </div>
+              ))}
             </div>
             <span style={{ alignSelf: "flex-start" }}><SoonButton>Download 80D pack</SoonButton></span>
           </div>
         </SectionHeading>
         <SectionHeading title="Bill and amount paid">
           <div className={styles.card}>
-            <b style={{ font: "500 var(--fs-14) var(--font-sans)" }}>Father · Kothrud Care · Aug</b>
+            <b style={{ fontWeight: 500 }}>Father · Kothrud Care · Aug</b>
             <div className={styles.split} role="img" aria-label="Paid 78 percent, gap 22 percent"><span style={{ width: "78%", background: "var(--harbour)" }} /><span style={{ width: "22%", background: "var(--signal)" }} /></div>
             <div className={styles.row2}><span>Paid Rs 1,48,200</span><span>Gap Rs 41,800</span></div>
             <Link href="/desk" className="k-btn k-btn--sm" style={{ alignSelf: "flex-start" }}>Track the gap in Desk</Link>

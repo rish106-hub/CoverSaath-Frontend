@@ -100,7 +100,7 @@ describe("chat insurer sources", () => {
     const answer = events.find((e) => e.type === "answer");
     const data = answer && answer.type === "answer" ? answer.data : null;
     expect(data?.sources?.[0]).toMatchObject({ kind: "insurer_wording", tier: "insurer_wording" });
-    expect(data?.sources?.[0]?.document_id).toBeUndefined();
+    expect(data?.sources?.[0]?.documentId).toBeUndefined();
     expect(data?.card?.sources[0]).toMatchObject({ tier: "ida_wording", status: "extracted_unverified" });
     await mockChat.revokeConsent();
   });

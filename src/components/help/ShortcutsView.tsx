@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SectionHeading, SubHeading } from "@/components/type";
 import { inputPaths, paletteDemo } from "@/data/mock/help-pages";
 import { shortcutGroups } from "@/lib/shortcuts";
+import { Icon } from "@/components/ui/Icon";
 import ui from "./ui.module.css";
 import s from "./Shortcuts.module.css";
 
@@ -59,7 +60,7 @@ export function ShortcutsView() {
         </SectionHeading>
         <div className={s.palette}>
           <div className={s.search}>
-            <span aria-hidden>⌕</span>
+            <Icon name="search" size={20} />
             <span style={{ flex: 1 }}>{query}</span>
             <kbd className={ui.key}>⌘K</kbd>
           </div>

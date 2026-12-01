@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { adapters } from "@/adapters";
 import { usePageContext } from "@/agent/page-context";
+import { AskMark } from "@/components/ui/AskMark";
 import { useAgent } from "./AgentProvider";
 import styles from "./agent.module.css";
 import { voiceOnHold } from "./voice-hold";
 
-/** Home row: orb, invitation, 3 example chips, and what Knowvia is doing for you. Exported for other branches. */
+/** Home row: Ask mark, invitation, 3 example chips, and what Knowvia is doing for you. Exported for other branches. */
 export function AskStrip() {
   const { open, submit } = useAgent();
   const ctx = usePageContext();
@@ -26,7 +27,7 @@ export function AskStrip() {
   return (
     <div className={styles.strip}>
       <button ref={ref} type="button" className={styles.stripMain} aria-label="Ask Knowvia" onClick={() => open(ref.current, { anchor: "strip", mode: "text" })}>
-        <span className={styles.orb} aria-hidden />
+        <AskMark />
         <span className={styles.stripText}>
           <b>Ask Knowvia anything</b>
           <span>It reads your policies and whatever page you are on.</span>

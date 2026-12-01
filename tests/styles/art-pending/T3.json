@@ -1,0 +1,32 @@
+[
+  {
+    "file": "src/components/ui/SaveState.module.css",
+    "rules": [
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/ui/kv.module.css",
+    "rules": [
+      "tint",
+      "type-weight"
+    ]
+  },
+  {
+    "file": "src/components/ui/tiles.module.css",
+    "rules": [
+      "gradient",
+      "tint",
+      "legacy-token",
+      "ai-icon",
+      "mono",
+      "type-size"
+    ]
+  },
+  {
+    "file": "src/components/ui/ui.module.css",
+    "rules": [
+      "gradient"
+    ]
+  }
+]

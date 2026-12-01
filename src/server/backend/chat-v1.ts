@@ -4,7 +4,7 @@ import { AppError } from "./errors";
 import { mapDocFailure, need, type Ctx } from "./documents";
 import { guardedFetch } from "./resilience";
 import { runtime } from "./index";
-import { answerEvent, deltaEvent, errorEvent, hospitalsIn, metaEvent, threadIn, type TurnInput } from "@/adapters/chat-contract";
+import { answerEvent, deltaEvent, errorEvent, hospitalsIn, metaEvent, stageEvent, threadIn, type TurnInput } from "@/adapters/chat-contract";
 import { TURN_IDLE_MS, TURN_TIMEOUT_MS } from "@/adapters/chat-timing";
 import { containsUin } from "@/adapters/covers-contract";
 
@@ -47,12 +47,16 @@ const snake = (o: unknown): unknown => {
   return o;
 };
 
-const SCHEMAS: Record<string, z.ZodType | null> = { meta: metaEvent, delta: deltaEvent, answer: answerEvent, error: errorEvent, done: null };
+const SCHEMAS: Record<string, z.ZodType | null> = { meta: metaEvent, stage: stageEvent, delta: deltaEvent, answer: answerEvent, error: errorEvent, done: null };
+/** Events that only report progress. One that fails its schema (a stage id added later) is dropped, never fatal: the answer does not depend on it. */
+const OPTIONAL_EVENTS: ReadonlySet<string> = new Set(["stage"]);
 
 /** Parses backend SSE frames and re-emits only allow-listed, camelCased events. Exported for tests. */
 export function sanitiseSse(): TransformStream<string, string> {
   let buf = "";
   let ended = false;
+  // An event name this app does not know is skipped, so a backend that adds one never kills a live turn. Logged once per stream, name only.
+  const ignored = new Set<string>();
   const bad = (c: TransformStreamDefaultController<string>) => {
     ended = true;
     c.enqueue(frame("error", { code: "CHAT_STREAM_FAILED" }));
@@ -68,13 +72,20 @@ export function sanitiseSse(): TransformStream<string, string> {
     // A comment line (the backend's `: heartbeat`, written at once and about every 5 s) carries no data. Pass one bare heartbeat on so the browser
     // and any proxy see bytes while the model works; nothing from the comment text itself is forwarded.
     if (!name && data.length === 0) { if (raw.trimStart().startsWith(":")) c.enqueue(": heartbeat\n\n"); return; }
-    if (!(name in SCHEMAS)) return bad(c);
+    if (!Object.hasOwn(SCHEMAS, name)) {
+      if (!ignored.has(name)) {
+        ignored.add(name);
+        console.warn(JSON.stringify({ event: "CHAT_SSE_EVENT_IGNORED", name: name.slice(0, 40).replace(/[^\w.-]/g, "_") }));
+      }
+      return;
+    }
     const schema = SCHEMAS[name];
     let payload: unknown = {};
     if (schema) {
       let parsed: unknown;
-      try { parsed = JSON.parse(data.join("\n")); } catch { return bad(c); }
+      try { parsed = JSON.parse(data.join("\n")); } catch { return OPTIONAL_EVENTS.has(name) ? undefined : bad(c); }
       const r = schema.safeParse(snake(parsed));
+      if (!r.success && OPTIONAL_EVENTS.has(name)) return;
       if (!r.success || containsUin(r.data)) return bad(c);
       payload = r.data;
     }

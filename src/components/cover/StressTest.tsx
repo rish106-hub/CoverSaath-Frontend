@@ -9,15 +9,16 @@ import {
   type Levers, type Person, type Quality, type Scenario,
 } from "@/lib/stress";
 import { SaveState } from "@/components/ui/SaveState";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { useScenario } from "@/lib/use-scenario";
 import { stressCodec, type StressState } from "@/lib/scenario-codecs";
 import styles from "./StressTest.module.css";
 import { usePageShortcuts } from "@/lib/shortcuts";
 
-const LEVER_DEFS: { key: keyof Levers; icon: string; title: string; desc: (parent: boolean) => string }[] = [
-  { key: "top", icon: "↗", title: "Add a Rs 10L top-up", desc: () => "Pays after the base plan" },
-  { key: "net", icon: "✚", title: "Choose a cashless hospital", desc: () => "Fewer bills at the desk" },
-  { key: "room", icon: "▣", title: "Choose a room within the limit", desc: (p) => (p ? "Up to Rs 3,000 a day" : "Up to Rs 5,000 a day") },
+const LEVER_DEFS: { key: keyof Levers; icon: IconName; title: string; desc: (parent: boolean) => string }[] = [
+  { key: "top", icon: "arrow-up-right", title: "Add a Rs 10L top-up", desc: () => "Pays after the base plan" },
+  { key: "net", icon: "hospital", title: "Choose a cashless hospital", desc: () => "Fewer bills at the desk" },
+  { key: "room", icon: "bed", title: "Choose a room within the limit", desc: (p) => (p ? "Up to Rs 3,000 a day" : "Up to Rs 5,000 a day") },
 ];
 
 const BAR_TONE: Record<Quality, string> = { Strong: "var(--harbour)", Okay: "var(--ochre)", Weak: "var(--signal)", None: "var(--signal)" };
@@ -86,7 +87,7 @@ export function StressTest() {
                 <span className={styles.track} aria-hidden>
                   <span className={styles.fill} style={{ left: `${s.x}%`, width: `${s.w}%`, background: STEP_TONE[s.tone] }} />
                 </span>
-                <span className={styles.stepVal} style={{ color: s.zero ? "var(--graphite)" : s.tone === "cut" ? "var(--signal-ink)" : "var(--ink)", fontWeight: s.tone === "bill" || s.tone === "pay" ? 600 : 400 }}>{s.value}</span>
+                <span className={styles.stepVal} style={{ color: s.zero ? "var(--graphite)" : s.tone === "cut" ? "var(--signal-ink)" : "var(--ink)", fontWeight: s.tone === "bill" || s.tone === "pay" ? 600 : 500 }}>{s.value}</span>
               </div>
             ))}
           </div>
@@ -113,7 +114,7 @@ export function StressTest() {
                 const sv = leverSaving(who, sc, levers, l.key);
                 return (
                   <div key={l.key} className={`${styles.lever} ${on ? styles.leverOn : ""}`}>
-                    <span className={styles.ic} aria-hidden>{l.icon}</span>
+                    <span className={styles.ic} aria-hidden><Icon name={l.icon} size={20} /></span>
                     <span className={styles.leverText}>
                       <span className={styles.stepTitle}>{l.title}</span>
                       <span className={styles.stepRef}>{l.desc(r.parent)}</span>
@@ -163,10 +164,10 @@ export function StressTest() {
         </SectionHeading>
         <div className={styles.right}>
           <SectionHeading title="Strengths">
-            <ul className={`${styles.list} ${styles.good}`}>{pros.map((p) => <li key={p}><span className={`${styles.mark} ${styles.markGood}`} aria-hidden>＋</span>{p}</li>)}</ul>
+            <ul className={`${styles.list} ${styles.good}`}>{pros.map((p) => <li key={p}><span className={`${styles.mark} ${styles.markGood}`} aria-hidden><Icon name="plus" size={16} /></span>{p}</li>)}</ul>
           </SectionHeading>
           <SectionHeading title="Things to watch">
-            <ul className={`${styles.list} ${styles.watch}`}>{cons.map((p) => <li key={p}><span className={`${styles.mark} ${styles.markWatch}`} aria-hidden>−</span>{p}</li>)}</ul>
+            <ul className={`${styles.list} ${styles.watch}`}>{cons.map((p) => <li key={p}><span className={`${styles.mark} ${styles.markWatch}`} aria-hidden><Icon name="minus" size={16} /></span>{p}</li>)}</ul>
           </SectionHeading>
         </div>
       </div>

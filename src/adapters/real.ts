@@ -8,6 +8,7 @@ import { realDocuments } from "./real-documents";
 import { backendReference } from "./reference";
 import { backendEvidence } from "./evidence";
 import { backendCovers } from "./covers";
+import { backendCoverProfile, backendSetup } from "./setup";
 import { realPolicy, realReading } from "./real-policy";
 import { backendChat } from "./threads";
 import { backendAssistant } from "./chat";
@@ -69,5 +70,7 @@ export const realAdapters: Adapters = {
   reference: backendReference,
   evidence: backendEvidence,
   covers: backendCovers,
+  setup: backendSetup,
+  coverProfile: backendCoverProfile,
   chat: backendChat,
 };

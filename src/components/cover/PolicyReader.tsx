@@ -6,6 +6,7 @@ import { adapters, type Finding, type Policy } from "@/adapters";
 import { Kicker, PageTitle, SectionHeading } from "@/components/type";
 import { DOCS, PAGES, READING_POLICY_ID, TOPICS, guidesFor, topicPageKey, type DocId, type Topic } from "@/data/mock/policy";
 import { SoonButton } from "@/components/ui/SoonButton";
+import { AskMark } from "@/components/ui/AskMark";
 import styles from "./PolicyReader.module.css";
 
 const WHO = [{ id: "self", label: "You" }, { id: "spouse", label: "Spouse" }, { id: "child", label: "Child" }];
@@ -97,7 +98,7 @@ export function PolicyReader({ id }: { id: string }) {
 
           <div className={styles.extras}>
             <div className={styles.explain}>
-              <span className={styles.orb} aria-hidden />
+              <AskMark />
               <span className={styles.grow}>Hear this clause in plain words</span>
               <Link href="/assistant" className="k-btn k-btn--primary k-btn--sm">Explain it</Link>
               <Link href="/assistant" className="k-btn k-btn--secondary k-btn--sm">Listen</Link>

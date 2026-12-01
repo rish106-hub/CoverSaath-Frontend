@@ -5,6 +5,7 @@ import { useAgent } from "@/components/agent";
 import { RemindRow, nextIso } from "@/components/remind";
 import { usePageContext } from "@/agent/page-context";
 import { yearTiles } from "@/data/mock/home";
+import { AskMark } from "@/components/ui/AskMark";
 import s from "./AskStrip.module.css";
 
 /** Overview: the Ask Knowvia row under the greeting. One invitation, at most two short suggestions. */
@@ -19,7 +20,7 @@ export function AskKnowviaStripSlot() {
   return (
     <div className={s.strip}>
       <button ref={ref} type="button" className={s.main} onClick={() => ask()}>
-        <span className={s.orb} aria-hidden />
+        <AskMark />
         <b>Ask Knowvia anything</b>
       </button>
       <button type="button" className={s.chip} aria-label="Talk to Knowvia" onClick={() => open(ref.current, { anchor: "strip" })}>Talk</button>

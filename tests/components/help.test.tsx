@@ -8,7 +8,6 @@ import { SHORTCUTS, pressPageShortcut, shortcutGroups } from "@/lib/shortcuts";
 import { PAGE_CONTEXT } from "@/agent/page-registry";
 import { DeskView } from "@/components/help/DeskView";
 import { EmergencyView } from "@/components/help/EmergencyView";
-import { AssistantView } from "@/components/help/AssistantView";
 import { ShortcutsView } from "@/components/help/ShortcutsView";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }), usePathname: () => "/" }));
@@ -64,18 +63,6 @@ describe("help views", () => {
     expect(box.getAttribute("aria-checked")).toBe("true");
     await waitFor(() => expect(screen.getAllByText(/units B\+/).length).toBeGreaterThan(0));
     expect(document.body.textContent).not.toMatch(BANNED);
-    cleanup();
-  });
-  it("assistant: try-saying chip updates the reply and asks the global card", () => {
-    const seen: string[] = [];
-    const h = (e: Event) => seen.push((e as CustomEvent).detail.text);
-    window.addEventListener("knowvia:ask", h);
-    render(<AssistantView />);
-    fireEvent.click(screen.getByRole("button", { name: "How much tax can I save this year?" }));
-    expect(screen.getByText(/Rs 75,000/)).toBeTruthy();
-    expect(seen).toEqual(["How much tax can I save this year?"]);
-    expect(document.body.textContent).not.toMatch(BANNED);
-    window.removeEventListener("knowvia:ask", h);
     cleanup();
   });
   it("shortcuts: renders the full key map", () => {

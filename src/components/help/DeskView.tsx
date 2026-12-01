@@ -5,6 +5,8 @@ import { adapters, type DeskBoardCase } from "@/adapters";
 import { SectionHeading, SubHeading } from "@/components/type";
 import { deskSteps, deskLadder, deskContacts, deskLive, deskRaise, deskScore } from "@/data/mock/help-pages";
 import { RemindRowSlot } from "./slots";
+import { AskMark } from "@/components/ui/AskMark";
+import { Icon } from "@/components/ui/Icon";
 import ui from "./ui.module.css";
 import s from "./Desk.module.css";
 import { usePageShortcuts } from "@/lib/shortcuts";
@@ -74,9 +76,9 @@ export function DeskView() {
               </button>
             ))}
             <div className={s.need}>
-              <span className={s.needIcon} aria-hidden>✍</span>
+              <span className={s.needIcon} aria-hidden><Icon name="pen" size={20} /></span>
               <span style={{ flex: 1 }}>
-                <span className={ui.strong} style={{ display: "block", fontSize: "var(--fs-15)" }}>{signed ? "Nothing needs you" : "One thing needs you"}</span>
+                <span className={cx(ui.strong, s.needTitle)}>{signed ? "Nothing needs you" : "One thing needs you"}</span>
                 <span className={ui.small}>{signed ? "Father’s claim form is signed." : "Sign Father’s claim form."}</span>
               </span>
               <button type="button" className="k-btn k-btn--primary k-btn--sm" onClick={() => setSigned(true)} disabled={signed}>
@@ -87,7 +89,7 @@ export function DeskView() {
               <SubHeading>Raise something new</SubHeading>
                             {deskRaise.map((r, k) => (
                 <button key={r.say} type="button" className={cx(s.say, k === raise && s.sayOn)} onClick={() => setRaise(k)}>
-                  <span className={s.orb} aria-hidden />“{r.say}”
+                  <AskMark />“{r.say}”
                 </button>
               ))}
               <div className={s.reply} role="status">{deskRaise[raise].reply}</div>
@@ -108,7 +110,7 @@ export function DeskView() {
             <ol className={s.steps} aria-label="Case steps">
               {deskSteps.map((st, i) => (
                 <li key={st.name} className={cx(s.step, i === c.stage && s.stepOn)} aria-current={i === c.stage ? "step" : undefined}>
-                  <span className={cx(s.dot, i <= c.stage && s.dotOn)}>{i < c.stage || c.stage === 3 ? "✓" : i + 1}</span>
+                  <span className={cx(s.dot, i <= c.stage && s.dotOn)}>{i < c.stage || c.stage === 3 ? <Icon name="check" size={16} /> : i + 1}</span>
                   <span className={ui.strong}>{st.name}</span>
                   <span className={ui.small}>{st.detail}</span>
                 </li>
@@ -155,7 +157,7 @@ export function DeskView() {
                   <span className={cx(s.rungDot, c.rung < 0 ? s.rungNone : i === c.rung ? s.rungCur : i < c.rung ? s.rungPast : undefined)}>{i + 1}</span>
                   <span className={s.rungLine} aria-hidden />
                 </span>
-                <span className={ui.strong} style={{ fontSize: "var(--fs-14)" }}>{l.name}</span>
+                <span className={cx(ui.strong, s.rowName)}>{l.name}</span>
                 <span className={ui.small}>{l.detail}</span>
                 <span className={ui.small} style={{ color: "var(--harbour)" }}>{c.rung < 0 ? "Not needed" : l.when}</span>
               </li>
@@ -168,7 +170,7 @@ export function DeskView() {
           {deskContacts.map((p) => (
             <div key={p.name} className={s.contact}>
               <span>
-                <span className={ui.strong} style={{ display: "block", fontSize: "var(--fs-14)" }}>{p.name}</span>
+                <span className={cx(ui.strong, s.rowName, s.rowNameBlock)}>{p.name}</span>
                 <span className={ui.small}>{p.detail}</span>
               </span>
               <span className={ui.small} style={{ textAlign: "right" }}>Reply due<br /><b>{p.due}</b></span>
@@ -176,7 +178,7 @@ export function DeskView() {
           ))}
         </div>
         <div className={s.live}>
-          <h2 style={{ font: "600 var(--fs-20) var(--font-sans)" }}>Live activity</h2>
+          <h2 className={s.liveHead}>Live activity</h2>
           {[0, 1, 2, 3].map((k) => (
             <div key={k} className={cx(s.liveRow, k === 0 && s.liveNow)} style={{ opacity: k === 0 ? 1 : 0.8 }}>
               <span className={s.liveDot} aria-hidden />

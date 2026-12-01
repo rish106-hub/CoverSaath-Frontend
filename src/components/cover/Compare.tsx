@@ -95,7 +95,7 @@ export function Compare() {
                 <InsurerTile code={p.logo} size={40} />
                 <span className={styles.fitMid}>
                   <span className={styles.name}>{p.name}</span>
-                  <span className={styles.fitTrack} aria-hidden><span style={{ width: `${scores[i]}%`, background: i === best ? "var(--marker)" : "color-mix(in srgb, var(--paper-fixed) 55%, transparent)" }} /></span>
+                  <span className={styles.fitTrack} aria-hidden><span style={{ width: `${scores[i]}%`, background: i === best ? "var(--marker)" : "var(--fog)" }} /></span>
                 </span>
                 <span className={styles.fitScore}>{scores[i]}%</span>
               </button>

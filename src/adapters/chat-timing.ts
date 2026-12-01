@@ -5,9 +5,10 @@
 //    so one model call runs at most 30 s after waiting at most 5 s in the queue.
 //  - src/features/ai-analysis/model-gateway.js:155  AbortSignal.timeout(limits.timeoutMs) per provider call, maxRetries 0.
 //  - src/backend/services/chat-v1-service.js:340 / :413 / :427  a turn makes up to two model calls in sequence
-//    (routeQuestion, then modelAnswer), and the `meta` event is emitted between them (after the route call).
+//    (routeQuestion, then modelAnswer). `meta` is emitted between them, or after both when CHAT_DIGEST_ENABLED is on (:1259); `stage` events
+//    (chat-sse/v2) may come before `meta`, so the app never waits for `meta`.
 //  - chat-runtime.js callRouted (:104-:130) fails over provider by provider; each attempt has its own 30 s limit.
-// The backend has no turn-level deadline, so the client sets its own, sized to the normal path of two sequential calls.
+// The backend ends a turn at its own deadline (CHAT_TURN_TIMEOUT, about 25 s); the client still sets a larger cap for a backend that never answers.
 
 /** Longest one backend model call can take: queue wait plus the call limit (chat-runtime.js:17). */
 export const BACKEND_MODEL_CALL_MAX_MS = 5_000 + 30_000;

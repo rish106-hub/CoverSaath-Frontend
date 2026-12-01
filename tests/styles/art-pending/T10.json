@@ -1,0 +1,38 @@
+[
+  {
+    "file": "src/data/mock/demo-only.ts",
+    "rules": [
+      "glyph-icon"
+    ]
+  },
+  {
+    "file": "src/data/mock/family.ts",
+    "rules": [
+      "glyph-icon"
+    ]
+  },
+  {
+    "file": "src/data/mock/help-pages.ts",
+    "rules": [
+      "glyph-icon"
+    ]
+  },
+  {
+    "file": "src/data/mock/home.ts",
+    "rules": [
+      "glyph-icon"
+    ]
+  },
+  {
+    "file": "src/data/mock/policy.ts",
+    "rules": [
+      "glyph-icon"
+    ]
+  },
+  {
+    "file": "src/data/mock/tools.ts",
+    "rules": [
+      "glyph-icon"
+    ]
+  }
+]

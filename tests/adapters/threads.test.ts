@@ -71,8 +71,12 @@ describe("browser chat go-ahead client", () => {
     await expect(backendChat.consent()).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
   });
   it("accepts additive answer fields", async () => {
-    const seen = await run(stream([frame("answer", { ...ANSWER, modelStatus: "numbers_unverified", truncated: false }), frame("done", {})]));
-    expect(seen[0]).toMatchObject({ type: "answer", data: { modelStatus: "numbers_unverified", truncated: false } });
+    const seen = await run(stream([frame("answer", { ...ANSWER, modelStatus: "numbers_unverified", elapsedMs: 1200 }), frame("done", {})]));
+    expect(seen[0]).toMatchObject({ type: "answer", data: { modelStatus: "numbers_unverified", elapsedMs: 1200 } });
+  });
+  it("hands a stage event to the page and skips an event name it does not know", async () => {
+    const seen = await run(stream([frame("stage", { id: "model" }), frame("surprise", { x: 1 }), frame("stage", { id: "not-a-stage" }), frame("answer", ANSWER), frame("done", {})]));
+    expect(seen.map((e) => e.type)).toEqual(["stage", "answer", "done"]);
   });
   it("gives up on a stream that goes quiet and says it took too long", async () => {
     vi.useFakeTimers();
