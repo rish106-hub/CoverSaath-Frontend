@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { SectionHeading, SubHeading } from "@/components/type";
 import * as d from "@/data/mock/home";
+import { Ring } from "@/components/ui/Ring";
 import { CountUp } from "./CountUp";
 import { PeopleChips } from "./PeopleChips";
 import { AskKnowviaStripSlot, RemindRowSlot } from "./slots";
@@ -14,12 +15,7 @@ function Glance() {
   return (
     <section className={s.glance} aria-label="Your cover at a glance">
       <div className={s.health}>
-        <div className={s.ring} style={{ background: `conic-gradient(var(--marker) 0 ${d.healthScore}%, color-mix(in srgb, var(--paper-fixed) 14%, transparent) ${d.healthScore}% 100%)` }}>
-          <div className={s.ringIn}>
-            <span className={s.ringNum}>{d.healthScore}</span>
-            <span className={s.ringSub}>of 100</span>
-          </div>
-        </div>
+        <Ring value={d.healthScore} label={String(d.healthScore)} />
         <div className={s.healthText}>
           <b>Cover health: good</b>
           <span>Fix 3 gaps to reach 90</span>
