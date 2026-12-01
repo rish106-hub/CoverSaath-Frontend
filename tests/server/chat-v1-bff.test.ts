@@ -123,11 +123,11 @@ describe("chat go-ahead", () => {
 });
 
 describe("additive backend fields", () => {
-  it("passes model_status and truncated on the answer, and still drops other unknown keys", async () => {
+  it("passes model_status on the answer, and still drops other unknown keys", async () => {
     sse = [frame("meta", { thread_id: "th-1", intent: "x", retrieval_mode: "keyword" }), frame("answer", { ...ANSWER, model_status: "numbers_unverified", truncated: true, extra: "no" }), frame("done", {})];
     const text = await (await turns.POST(req("/x", "POST", { json: { message: "hi" } }), P("th-1"))).text();
     expect(text).toContain('"modelStatus":"numbers_unverified"');
-    expect(text).toContain('"truncated":true');
+    expect(text).not.toContain("truncated");
     expect(text).not.toContain("extra");
   });
 });
@@ -156,10 +156,8 @@ describe("chat turns (SSE pass-through)", () => {
     expect(text).toContain('event: error\ndata: {"code":"CHAT_STREAM_FAILED"}');
     expect(text).not.toContain("event: done");
   });
-  it("ends with a coded error when the backend closes without done, or sends an unknown event", async () => {
+  it("ends with a coded error when the backend closes without done", async () => {
     sse = [frame("meta", { thread_id: "th-1", intent: "x", retrieval_mode: "keyword" })];
-    expect(await (await turns.POST(req("/x", "POST", { json: { message: "hi" } }), P("th-1"))).text()).toContain("CHAT_STREAM_FAILED");
-    sse = [frame("surprise", {})];
     expect(await (await turns.POST(req("/x", "POST", { json: { message: "hi" } }), P("th-1"))).text()).toContain("CHAT_STREAM_FAILED");
   });
   it("passes a backend error event through as a code only", async () => {

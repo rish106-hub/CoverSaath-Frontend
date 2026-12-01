@@ -1,0 +1,83 @@
+{
+  "status": 200,
+  "body": {
+    "version": "holding-setup/v2",
+    "step": "ready",
+    "holdingId": "holding-1",
+    "revision": 3,
+    "legalReview": "pending",
+    "jobs": {
+      "reading": "done",
+      "wording": "done"
+    },
+    "consent": {
+      "needed": false,
+      "purpose": "profile_intake",
+      "grantRequest": null
+    },
+    "members": [
+      {
+        "rowId": "row-r1",
+        "memberId": "member-owner",
+        "displayName": "Ravi Verma",
+        "relationToOwner": "self"
+      },
+      {
+        "rowId": "row-r2",
+        "memberId": "member-r2",
+        "displayName": "Asha Verma",
+        "relationToOwner": "spouse"
+      }
+    ],
+    "prompt": "You are all set.",
+    "why": "Here is what we have. You can ask about your cover now.",
+    "summary": {
+      "lines": [
+        "Me (Ravi Verma): Diabetes",
+        "Spouse (Asha Verma): no conditions declared"
+      ],
+      "suggestedQuestions": [
+        "When does cover start for the conditions we noted?",
+        "What is the waiting period for pre-existing conditions?",
+        "Is a hospital stay covered without paying first?"
+      ],
+      "people": [
+        {
+          "rowId": "row-r1",
+          "memberId": "member-owner",
+          "displayName": "Ravi Verma",
+          "relationToOwner": "self",
+          "conditions": [
+            {
+              "conditionId": "diabetes",
+              "label": "Diabetes",
+              "listedInPolicy": true,
+              "declaredToInsurer": null,
+              "ped": {
+                "ruleResultId": "rule-result-1",
+                "state": "waiting",
+                "verdict": "waiting_period_applies",
+                "coveredFrom": "2029-04-01",
+                "waitingDays": 1096
+              },
+              "line": "Diabetes - listed in your policy - PED wait 1096 days, covered from 1 Apr 2029"
+            }
+          ],
+          "line": "Me (Ravi Verma) - Diabetes - listed in your policy - PED wait 1096 days, covered from 1 Apr 2029"
+        },
+        {
+          "rowId": "row-r2",
+          "memberId": "member-r2",
+          "displayName": "Asha Verma",
+          "relationToOwner": "spouse",
+          "conditions": [],
+          "line": "Spouse (Asha Verma) - no conditions declared"
+        }
+      ],
+      "detailLines": [
+        "Me (Ravi Verma) - Diabetes - listed in your policy - PED wait 1096 days, covered from 1 Apr 2029",
+        "Spouse (Asha Verma) - no conditions declared"
+      ]
+    }
+  }
+}
