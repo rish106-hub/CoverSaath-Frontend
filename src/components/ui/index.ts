@@ -6,7 +6,6 @@ export { MissingTile } from "./MissingTile";
 export { SoonButton } from "./SoonButton";
 export { Meter } from "./Meter";
 export { BarList } from "./BarList";
-export { AskCard } from "./AskCard";
 export { CountUp } from "./CountUp";
 export { Reveal } from "./Reveal";
 export { Button } from "./Button";
