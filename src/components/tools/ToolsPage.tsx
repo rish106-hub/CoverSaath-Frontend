@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { features } from "@/adapters";
 import { SectionHeading } from "@/components/type";
+import { Icon } from "@/components/ui/Icon";
 import { SoonButton } from "@/components/ui/SoonButton";
 import { SaveState } from "@/components/ui/SaveState";
 import { DemoGate } from "@/components/shell/EmptyState";
@@ -160,7 +161,7 @@ function Advisors() {
               <span className={styles.advTop}>
                 <span className={styles.ini} style={{ background: x.tint }} aria-hidden>{x.ini}</span>
                 <span><span className={styles.advName}>{x.name}</span><span className={styles.advRole}>{x.role}</span></span>
-                <span style={{ font: "500 var(--fs-14) var(--font-mono)" }}>★ {x.rating}</span>
+                <span className={styles.rating}><Icon name="star" size={16} />{x.rating}</span>
               </span>
               <span className={styles.tags}><span className={`${styles.tag} ${styles.tagOk}`}>Licence checked</span>{x.langs.map((l) => <span key={l} className={styles.tag}>{l}</span>)}</span>
               <span className={styles.note}>Next free: <strong>{x.next}</strong></span>
@@ -179,7 +180,7 @@ function Advisors() {
           <span className={styles.bookLbl}>Shared with your OK</span>
           {shares.map((t, k) => (
             <button key={t} type="button" role="checkbox" aria-checked={share[k]} className={styles.share} onClick={() => setShare((s) => s.map((v, i) => (i === k ? !v : v)))}>
-              <span className={`${styles.tick} ${share[k] ? styles.tickOn : ""}`} aria-hidden>{share[k] ? "✓" : ""}</span>{t}
+              <span className={`${styles.tick} ${share[k] ? styles.tickOn : ""}`} aria-hidden>{share[k] ? <Icon name="check" size={16} /> : null}</span>{t}
             </button>
           ))}
         </div>
