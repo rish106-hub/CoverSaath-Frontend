@@ -37,6 +37,14 @@ function scriptFor(message: string): Script {
       },
     };
   }
+  if (/whom .*call|claims? (helpline|number)/.test(m)) {
+    // Synthetic toll-free number, never a real insurer line. Shape follows CoverSaath answer-card.js show_contact.
+    return {
+      status: "evidence_found", intent: "contact_lookup", retrieval: "facts_only",
+      answer: "Your insurer's claims line is below.", factsUsed: [], computed: null, openConflicts: [],
+      card: { status: "evidence_found", headline: "Claims helpline", conditions: [], sources: [], actions: [{ kind: "show_contact", label: "Claims helpline", contactId: "c-mock-claims", contact: { kind: "phone", value: "1800-000-0001" } }], followups: [] },
+    };
+  }
   if (/clause|co-?pay|terms|sub-?limit|exclusion/.test(m)) {
     const copay: FactUsed = { factId: "f-copay", factKey: "copay_percent", label: "Co-payment", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "10% on claims after age 60", checkWithInsurer: false, citation: { documentKind: "policy_wording", page: 7 } };
     const si: FactUsed = { ...FACTS.si!, citation: { documentKind: "policy_schedule", page: 1 } };

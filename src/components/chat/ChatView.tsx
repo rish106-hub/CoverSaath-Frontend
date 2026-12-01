@@ -127,6 +127,26 @@ function Citations({ a }: { a: TurnAnswer }) {
   );
 }
 
+/** The insurer helpline or e-mail the backend guard attached. The BFF contract already refused anything but a toll-free number or an e-mail; the link is a plain tel: or mailto:, no call button. */
+export function contactHref(c: { kind: "phone" | "email"; value: string }): string {
+  return c.kind === "phone" ? `tel:${c.value.replace(/\D/g, "")}` : `mailto:${c.value}`;
+}
+
+function ContactActions({ a }: { a: TurnAnswer }) {
+  const rows = (a.card?.actions ?? []).flatMap((x) => (x.contact ? [{ label: x.label, contact: x.contact }] : []));
+  if (rows.length === 0) return null;
+  return (
+    <ul className={s.contacts} aria-label="Insurer contact">
+      {rows.map((r) => (
+        <li key={`${r.contact.kind}:${r.contact.value}`}>
+          <span>{r.label}</span>
+          <a href={contactHref(r.contact)}>{r.contact.value}</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Checks({ a }: { a: TurnAnswer }) {
   const checks = a.computed?.checks ?? [];
   if (checks.length === 0) return null;
@@ -284,6 +304,7 @@ export function ChatView() {
                 {m.answer?.modelStatus === "numbers_unverified" ? <p className={s.quiet} data-role="numbers-unverified">The figures in this answer are not matched to a fact in your cover.</p> : null}
                 {m.answer ? <FactChips a={m.answer} /> : null}
                 {m.answer ? <Citations a={m.answer} /> : null}
+                {m.answer ? <ContactActions a={m.answer} /> : null}
                 {m.answer ? <Checks a={m.answer} /> : null}
                 {m.answer && m.answer.openConflicts.length > 0 ? <p className={s.quiet}>Some details in your cover are not settled. <Link href="/covers/review">Review them</Link>.</p> : null}
                 {m.answer?.intent === "network_hospitals" ? <p className={s.quiet}><Link href="/hospitals">Open network hospitals</Link></p> : null}
