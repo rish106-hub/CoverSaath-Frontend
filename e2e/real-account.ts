@@ -10,9 +10,11 @@ import type { Page, Route } from "@playwright/test";
 //
 // Options: `long` gives holding h1 a very long product and insurer name, three open conflicts and one 120-character fact (to catch text
 // cut off inside a card); `canAdd: false` makes the payment slots answer "pay first" so the wizard shows the pay screen; `verify: "down"`
-// makes the payment verify call fail with a retryable 502 so the payment stays unconfirmed.
+// makes the payment verify call fail with a retryable 502 so the payment stays unconfirmed; `upload: "protected"` makes the document upload answer
+// PDF_PROTECTED (a locked file) so the wizard shows its guidance screen. The returned `pinStage` holds the reading screen on one stage ("checking"
+// or "reading") for as long as a spec needs to measure it; `pinStage(null)` lets the read finish on its next check.
 
-export type RealAccountOptions = { policies?: 1 | 2 | 5; long?: boolean; canAdd?: boolean; verify?: "ok" | "down" };
+export type RealAccountOptions = { policies?: 1 | 2 | 5; long?: boolean; canAdd?: boolean; verify?: "ok" | "down"; upload?: "protected" };
 
 const LONG_PRODUCT_NAME = "Example Comprehensive Family Health Protection Plan Platinum 2026";
 const LONG_INSURER_NAME = "Example General Insurance Company Limited";
@@ -95,7 +97,9 @@ const hospitalList = (pincode: string, long: boolean) => pincode === "560099" ? 
 const WIZARD_HOLDING_ID = "h-new";
 const WIZARD_DOCUMENT_ID = "doc-new";
 
-export async function asRealAccount(page: Page, opts: RealAccountOptions = {}): Promise<{ unhandled: string[] }> {
+export type ReadingPin = "checking" | "reading" | null;
+
+export async function asRealAccount(page: Page, opts: RealAccountOptions = {}): Promise<{ unhandled: string[]; pinStage: (stage: ReadingPin) => void }> {
   const count = opts.policies ?? 2;
   const long = opts.long === true;
   const canAdd = opts.canAdd !== false;
@@ -109,7 +113,7 @@ export async function asRealAccount(page: Page, opts: RealAccountOptions = {}): 
   await page.context().addCookies([{ name: "kv_session", value: "synthetic-session", url: baseUrl }]);
 
   // State of the add-a-policy wizard: consent, then an uploaded schedule that is read over two progress checks, then a holding awaiting its plan.
-  const wizard = { consent: false, uploaded: false, advances: 0, confirmed: false };
+  const wizard = { consent: false, uploaded: false, advances: 0, confirmed: false, pinned: null as ReadingPin };
   // Payment: `paid` flips when the verify call is answered "ok"; only then do the slots say another policy can be added.
   const payment = { paid: false };
   const slotsView = () => ({ enabled: !canAdd, used: count, allowed: payment.paid ? 2 : 1, canAdd: canAdd || payment.paid, pricePaise: 19900, currency: "INR" });
@@ -159,10 +163,13 @@ export async function asRealAccount(page: Page, opts: RealAccountOptions = {}): 
     if (get && path === "/api/app/documents") return { json: { ok: true, consent: wizard.consent, documents: [], policyType: null, largeUpload: false } };
     if (method === "POST" && path === "/api/app/documents/consent") { wizard.consent = true; return { json: { ok: true, consent: true } }; }
     if (method === "POST" && path === "/api/app/documents") {
+      if (opts.upload === "protected") return { status: 422, json: { code: "PDF_PROTECTED", retryable: false } };
       wizard.advances = 0;
       return { json: { ok: true, document: docView({ uploaded: "done", scanned: "active", reading: "pending", structured: "pending" }, true) } };
     }
     if (method === "POST" && path === `/api/app/documents/${WIZARD_DOCUMENT_ID}/advance`) {
+      if (wizard.pinned === "checking") return { json: { ok: true, document: docView({ uploaded: "done", scanned: "active", reading: "pending", structured: "pending" }, true) } };
+      if (wizard.pinned === "reading") return { json: { ok: true, document: docView({ uploaded: "done", scanned: "done", reading: "active", structured: "pending" }, true) } };
       wizard.advances += 1;
       if (wizard.advances === 1) return { json: { ok: true, document: docView({ uploaded: "done", scanned: "done", reading: "active", structured: "pending" }, true) } };
       wizard.uploaded = true;
@@ -214,5 +221,12 @@ export async function asRealAccount(page: Page, opts: RealAccountOptions = {}): 
     await route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "NOT_FOUND" }) });
   });
 
-  return { unhandled };
+  return {
+    unhandled,
+    pinStage: (stage) => {
+      wizard.pinned = stage;
+      // Leaving the "reading" pin: the next check finishes the read (the one advance that shows "reading" has already been served).
+      if (stage === null && wizard.advances === 0) wizard.advances = 1;
+    },
+  };
 }

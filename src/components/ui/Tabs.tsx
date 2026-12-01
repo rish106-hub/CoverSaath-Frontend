@@ -13,7 +13,7 @@ export function Tabs({ tabs, value, onChange, label }: { tabs: { id: string; lab
   return (
     <div className={s.tabs} role="tablist" aria-label={label}>
       {tabs.map((tab, index) => (
-        <button key={tab.id} type="button" role="tab" aria-selected={tab.id === value} tabIndex={tab.id === value ? 0 : -1} className={`${s.tab} ${s.pressable} ${s.focusable}`} onClick={() => onChange(tab.id)} onKeyDown={(event) => move(event, index)}>
+        <button key={tab.id} type="button" role="tab" aria-selected={tab.id === value} tabIndex={tab.id === value ? 0 : -1} className={s.tab} onClick={() => onChange(tab.id)} onKeyDown={(event) => move(event, index)}>
           {tab.label}
         </button>
       ))}

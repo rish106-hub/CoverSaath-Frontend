@@ -1,0 +1,757 @@
+    finding: opening @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: opening @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: opening @ 1440x900: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: opening @ 1440x900: moves: hover: <a> "Terms": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: opening @ 1440x900: moves: press: <a> "Terms": computed transform is none while the mouse is held down (and 1 more alike)
+    finding: opening @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: opening @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: opening @ 1366x650: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: opening @ 1366x650: moves: hover: <a> "Terms": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: opening @ 1366x650: moves: press: <a> "Terms": computed transform is none while the mouse is held down (and 1 more alike)
+    finding: home (two policies) @ 1440x900: rule 1 even gaps: <a.kv_card.kv_clickable> "Example Health Plan 01": stacked gaps of 3 children are 12, 160.5px (and 1 more alike)
+    finding: home (two policies) @ 1440x900: rule 1 even gaps: <div.kv_card.kv_next> "Your next stepAsk about your c": stacked gaps of 4 children are 12, 12, 119.8px
+    finding: home (two policies) @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: home (two policies) @ 1440x900: moves: hover: <a.kv_card.kv_inverse> "31 Mar 2027Your next renewal.E": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: home (two policies) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1440x900: moves: hover: <a.AppSidebar_on> "Home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1440x900: moves: press: <a.AppSidebar_on> "Home": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1440x900: moves: press: <a.AppSidebar_item> "My policies": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: home (two policies) @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1366x650: rule 1 even gaps: <a.kv_card.kv_clickable> "Example Health Plan 01": stacked gaps of 3 children are 8, 69.5px (and 1 more alike)
+    finding: home (two policies) @ 1366x650: rule 1 even gaps: <div.kv_card.kv_next> "Your next stepAsk about your c": stacked gaps of 4 children are 8, 8, 39.7px
+    finding: home (two policies) @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: home (two policies) @ 1366x650: moves: hover: <a.kv_card.kv_inverse> "31 Mar 2027Your next renewal.E": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: home (two policies) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1366x650: moves: hover: <a.AppSidebar_on> "Home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1366x650: moves: press: <a.AppSidebar_on> "Home": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1366x650: moves: press: <a.AppSidebar_item> "My policies": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: home (two policies) @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: home (two policies) @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (two policies) @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1440x900: rule 1 even gaps: <a.kv_card.kv_clickable> "Example Health Plan 01": stacked gaps of 3 children are 12, 160.5px
+    finding: home (one policy) @ 1440x900: rule 1 even gaps: <div.kv_card.kv_next> "Your next stepAsk about your c": stacked gaps of 4 children are 12, 12, 119.8px
+    finding: home (one policy) @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: home (one policy) @ 1440x900: moves: hover: <a.kv_card.kv_inverse> "31 Mar 2027Your next renewal.E": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: home (one policy) @ 1440x900: moves: hover: <a.RealHome_prompt> "What are my waiting periods?": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: home (one policy) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1440x900: moves: hover: <a.AppSidebar_on> "Home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1440x900: moves: press: <a.AppSidebar_on> "Home": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1440x900: moves: press: <a.AppSidebar_item> "My policies": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: home (one policy) @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1366x650: rule 1 even gaps: <a.kv_card.kv_clickable> "Example Health Plan 01": stacked gaps of 3 children are 8, 69.5px
+    finding: home (one policy) @ 1366x650: rule 1 even gaps: <div.kv_card.kv_next> "Your next stepAsk about your c": stacked gaps of 4 children are 8, 8, 39.7px
+    finding: home (one policy) @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: home (one policy) @ 1366x650: moves: hover: <a.kv_card.kv_inverse> "31 Mar 2027Your next renewal.E": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: home (one policy) @ 1366x650: moves: hover: <a.RealHome_prompt> "What are my waiting periods?": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: home (one policy) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1366x650: moves: hover: <a.AppSidebar_on> "Home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1366x650: moves: press: <a.AppSidebar_on> "Home": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1366x650: moves: press: <a.AppSidebar_item> "My policies": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: home (one policy) @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: home (one policy) @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: home (one policy) @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1440x900: rule 1 even gaps: <div.policies_titleRow> "My policies5 policiesAdd a pol": side gaps of 3 children are 624, 24px
+    finding: my policies / page 1 @ 1440x900: rule 4 page edges (centred row): <div.policies_pager> "BackPage 1 of 2Next": a full-width row of controls floats in the middle: first child 404.4px and last child 404.4px from its edges
+    finding: my policies / page 1 @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: my policies / page 1 @ 1440x900: moves: hover: <button.policies_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: my policies / page 1 @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: my policies / page 1 @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: my policies / page 2 @ 1440x900: rule 1 even gaps: <div.policies_titleRow> "My policies5 policiesAdd a pol": side gaps of 3 children are 624, 24px
+    finding: my policies / page 2 @ 1440x900: rule 4 page edges (centred row): <div.policies_pager> "BackPage 2 of 2Next": a full-width row of controls floats in the middle: first child 404.4px and last child 404.4px from its edges
+    finding: my policies / page 2 @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: my policies / page 2 @ 1440x900: moves: hover: <button.policies_outline> "Back": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: my policies / page 2 @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: my policies / page 2 @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: my policies / page 1 @ 1366x650: rule 1 even gaps: <div.policies_titleRow> "My policies5 policiesAdd a pol": side gaps of 3 children are 550, 24px
+    finding: my policies / page 1 @ 1366x650: rule 4 page edges (centred row): <div.policies_pager> "BackPage 1 of 3Next": a full-width row of controls floats in the middle: first child 367.4px and last child 367.4px from its edges
+    finding: my policies / page 1 @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: my policies / page 1 @ 1366x650: moves: hover: <button.policies_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: my policies / page 1 @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: my policies / page 1 @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: my policies / page 1 @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: my policies / page 2 @ 1366x650: rule 1 even gaps: <div.policies_titleRow> "My policies5 policiesAdd a pol": side gaps of 3 children are 550, 24px
+    finding: my policies / page 2 @ 1366x650: rule 4 page edges (centred row): <div.policies_pager> "BackPage 2 of 3Next": a full-width row of controls floats in the middle: first child 367.4px and last child 367.4px from its edges
+    finding: my policies / page 2 @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: my policies / page 2 @ 1366x650: moves: hover: <button.policies_outline> "Back": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: my policies / page 2 @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: my policies / page 2 @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: my policies / page 2 @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: my policies / page 2 @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Limits @ 1440x900: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 5 more alike)
+    finding: policy page / Limits @ 1440x900: rule 2 rows line up: <li.policies_factRow> "Next renewal31 Mar 2027Your do": children of one row differ: tops 405.5, 412, 412, bottoms 445.5, 439, 439 (and 5 more alike)
+    finding: policy page / Limits @ 1440x900: rule 4 page edges (centred row): <div.policies_pager> "BackPage 1 of 2Next": a full-width row of controls floats in the middle: first child 210.4px and last child 210.4px from its edges
+    finding: policy page / Limits @ 1440x900: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Limits @ 1440x900: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Limits @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Limits @ 1440x900: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Limits @ 1440x900: moves: hover: <button.policies_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Limits @ 1440x900: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Limits @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Waiting @ 1440x900: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 3 more alike)
+    finding: policy page / Waiting @ 1440x900: rule 2 rows line up: <li.policies_factRow> "Initial waiting period30 daysY": children of one row differ: tops 405.5, 412, 412, bottoms 445.5, 439, 439 (and 3 more alike)
+    finding: policy page / Waiting @ 1440x900: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Waiting @ 1440x900: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Waiting @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Waiting @ 1440x900: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Waiting @ 1440x900: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Waiting @ 1440x900: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Waiting @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Exclusions @ 1440x900: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 1 more alike)
+    finding: policy page / Exclusions @ 1440x900: rule 2 rows line up: <li.policies_factRow> "Not coveredCosmetic treatment ": children of one row differ: tops 405.5, 412, 412, bottoms 445.5, 439, 439 (and 1 more alike)
+    finding: policy page / Exclusions @ 1440x900: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Exclusions @ 1440x900: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Exclusions @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Not found @ 1440x900: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Not found @ 1440x900: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Not found @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Not found @ 1440x900: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Not found @ 1440x900: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Not found @ 1440x900: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Not found @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Insurer terms @ 1440x900: rule 5 even padding: <div.type_sectionHead> "Policy summary": top inset 0px, bottom inset 12px around its content (and 3 more alike)
+    finding: policy page / Insurer terms @ 1440x900: rule 5 even padding: <blockquote> "“Sum insured Rs 5,00,000.”": left padding 10px, right padding 0px (and 2 more alike)
+    finding: policy page / Insurer terms @ 1440x900: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Insurer terms @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Limits page 2 @ 1440x900: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 2 more alike)
+    finding: policy page / Limits page 2 @ 1440x900: rule 2 rows line up: <li.policies_factRow> "Before admission cover60 daysY": children of one row differ: tops 405.5, 412, 412, bottoms 445.5, 439, 439 (and 2 more alike)
+    finding: policy page / Limits page 2 @ 1440x900: rule 4 page edges (centred row): <div.policies_pager> "BackPage 2 of 2Next": a full-width row of controls floats in the middle: first child 210.4px and last child 210.4px from its edges
+    finding: policy page / Limits page 2 @ 1440x900: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Limits page 2 @ 1440x900: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Limits page 2 @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <button.policies_outline> "Back": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1440x900: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1440x900: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Limits @ 1366x650: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 2 more alike)
+    finding: policy page / Limits @ 1366x650: rule 2 rows line up: <li.policies_factRow> "Next renewal31 Mar 2027Your do": children of one row differ: tops 346.2, 352.7, 352.7, bottoms 386.2, 379.7, 379.7 (and 2 more alike)
+    finding: policy page / Limits @ 1366x650: rule 4 page edges (centred row): <div.policies_pager> "BackPage 1 of 3Next": a full-width row of controls floats in the middle: first child 189.7px and last child 189.7px from its edges
+    finding: policy page / Limits @ 1366x650: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Limits @ 1366x650: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Limits @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Limits @ 1366x650: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Limits @ 1366x650: moves: hover: <button.policies_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Limits @ 1366x650: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Limits @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Waiting @ 1366x650: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 2 more alike)
+    finding: policy page / Waiting @ 1366x650: rule 2 rows line up: <li.policies_factRow> "Initial waiting period30 daysY": children of one row differ: tops 346.2, 352.7, 352.7, bottoms 386.2, 379.7, 379.7 (and 2 more alike)
+    finding: policy page / Waiting @ 1366x650: rule 4 page edges (centred row): <div.policies_pager> "BackPage 1 of 2Next": a full-width row of controls floats in the middle: first child 189.7px and last child 189.7px from its edges
+    finding: policy page / Waiting @ 1366x650: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Waiting @ 1366x650: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Waiting @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Waiting @ 1366x650: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Waiting @ 1366x650: moves: hover: <button.policies_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Waiting @ 1366x650: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Waiting @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Waiting @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Exclusions @ 1366x650: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 1 more alike)
+    finding: policy page / Exclusions @ 1366x650: rule 2 rows line up: <li.policies_factRow> "Not coveredCosmetic treatment ": children of one row differ: tops 346.2, 352.7, 352.7, bottoms 386.2, 379.7, 379.7 (and 1 more alike)
+    finding: policy page / Exclusions @ 1366x650: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Exclusions @ 1366x650: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Exclusions @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Exclusions @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Not found @ 1366x650: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Not found @ 1366x650: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Not found @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Not found @ 1366x650: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Not found @ 1366x650: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Not found @ 1366x650: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Not found @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Not found @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Not found @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Insurer terms @ 1366x650: rule 5 even padding: <div.type_sectionHead> "Policy summary": top inset 0px, bottom inset 12px around its content (and 3 more alike)
+    finding: policy page / Insurer terms @ 1366x650: rule 5 even padding: <blockquote> "“Sum insured Rs 5,00,000.”": left padding 10px, right padding 0px (and 2 more alike)
+    finding: policy page / Insurer terms @ 1366x650: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Insurer terms @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Insurer terms @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: policy page / Limits page 2 @ 1366x650: rule 6 text columns: <span.policies_factSource> "Your document, Policy schedule": right-aligned cell wraps to 2 lines (and 2 more alike)
+    finding: policy page / Limits page 2 @ 1366x650: rule 2 rows line up: <li.policies_factRow> "DeductibleRs 25,000Your docume": children of one row differ: tops 346.2, 352.7, 352.7, bottoms 386.2, 379.7, 379.7 (and 2 more alike)
+    finding: policy page / Limits page 2 @ 1366x650: rule 4 page edges (centred row): <div.policies_pager> "BackPage 2 of 3Next": a full-width row of controls floats in the middle: first child 189.7px and last child 189.7px from its edges
+    finding: policy page / Limits page 2 @ 1366x650: rule 5 even padding: <div.type_sectionHead> "Search your policy wording": top inset 0px, bottom inset 12px around its content
+    finding: policy page / Limits page 2 @ 1366x650: rule 3 controls line up: <form.covers_row> "Search": controls <input.covers_field> "Search the policy wording" and <button.k-btn.k-btn--secondary> "Search" have height 28, 44px (shorter or taller than each other), centres 144, 144
+    finding: policy page / Limits page 2 @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <button.kv_tab.kv_pressable> "Limits": no change in background, border colour, colour, transform, text decoration or outline (and 4 more alike)
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <button.policies_outline> "Back": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <input.covers_field> "Search the policy wording": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <a.policies_outline.policies_wide> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1366x650: moves: hover: <a.PageHeader_on> "All policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.PageHeader_on> "All policies": computed transform is none while the mouse is held down
+    finding: policy page / Limits page 2 @ 1366x650: moves: press: <a.PageHeader_tab> "Compare": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: compare @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: compare @ 1440x900: moves: hover: <button.kv_switch.kv_pressable> "Only what differs": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: hover: <a.tools_textLink> "Run a hospital bill through th": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: press: <a.tools_textLink> "Run a hospital bill through th": computed transform is none while the mouse is held down
+    finding: compare @ 1440x900: moves: hover: <button.tools_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: compare @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: compare @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: compare @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: compare @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: compare @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: compare @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: compare @ 1440x900: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: compare @ 1440x900: moves: hover: <a.PageHeader_on> "Compare": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1440x900: moves: press: <a.PageHeader_on> "Compare": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: compare / only what differs @ 1440x900: moves: hover: <button.kv_switch.kv_pressable> "Only what differs": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: hover: <a.tools_textLink> "Run a hospital bill through th": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: press: <a.tools_textLink> "Run a hospital bill through th": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1440x900: moves: hover: <button.tools_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: compare / only what differs @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: compare / only what differs @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1440x900: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: compare / only what differs @ 1440x900: moves: hover: <a.PageHeader_on> "Compare": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1440x900: moves: press: <a.PageHeader_on> "Compare": computed transform is none while the mouse is held down
+    finding: compare @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: compare @ 1366x650: moves: hover: <button.kv_switch.kv_pressable> "Only what differs": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: hover: <a.tools_textLink> "Run a hospital bill through th": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: press: <a.tools_textLink> "Run a hospital bill through th": computed transform is none while the mouse is held down
+    finding: compare @ 1366x650: moves: hover: <button.tools_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: compare @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: compare @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: compare @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: compare @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: compare @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: compare @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: compare @ 1366x650: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: compare @ 1366x650: moves: hover: <a.PageHeader_on> "Compare": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare @ 1366x650: moves: press: <a.PageHeader_on> "Compare": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: compare / only what differs @ 1366x650: moves: hover: <button.kv_switch.kv_pressable> "Only what differs": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: hover: <a.tools_textLink> "Run a hospital bill through th": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: press: <a.tools_textLink> "Run a hospital bill through th": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1366x650: moves: hover: <button.tools_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: compare / only what differs @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: compare / only what differs @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: compare / only what differs @ 1366x650: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: compare / only what differs @ 1366x650: moves: hover: <a.PageHeader_on> "Compare": no change in background, border colour, colour, transform, text decoration or outline
+    finding: compare / only what differs @ 1366x650: moves: press: <a.PageHeader_on> "Compare": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1440x900: rule 2 rows line up: <div.tools_two> "Example Health Plan 01Example ": children of one row differ: tops 158.1, 158.1, bottoms 412.1, 631.3
+    finding: stress test (empty) @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: stress test (empty) @ 1440x900: moves: hover: <button.kv_segment.kv_pressable> "Example Health Plan 01": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: stress test (empty) @ 1440x900: moves: hover: <input.tools_bigin> "3,00,000": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: stress test (empty) @ 1440x900: moves: hover: <button.tools_outline> "Rs 1,00,000": no change in background, border colour, colour, transform, text decoration or outline (and 2 more alike)
+    finding: stress test (empty) @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: stress test (empty) @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1440x900: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: stress test (empty) @ 1440x900: moves: hover: <a.PageHeader_on> "Stress test": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1440x900: moves: press: <a.PageHeader_on> "Stress test": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1440x900: rule 2 rows line up: <div.tools_two> "Example Health Plan 01Example ": children of one row differ: tops 158.1, 158.1, bottoms 412.1, 631.3
+    finding: stress test (with a bill) @ 1440x900: rule 6 text columns: <span> "Rs 15,00,000": column 2 cells do not share a left edge: 1303.5, 1326.9, 1312.7
+    finding: stress test (with a bill) @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <button.kv_segment.kv_pressable> "Example Health Plan 01": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <input.tools_bigin> "3,00,000": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <button.tools_outline> "Rs 1,00,000": no change in background, border colour, colour, transform, text decoration or outline (and 2 more alike)
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: stress test (with a bill) @ 1440x900: moves: hover: <a.PageHeader_on> "Stress test": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1440x900: moves: press: <a.PageHeader_on> "Stress test": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1366x650: scroll: main scrollHeight 525 > clientHeight 498 + 1
+    finding: stress test (empty) @ 1366x650: rule 2 rows line up: <div.tools_two> "Example Health Plan 01Example ": children of one row differ: tops 150.1, 150.1, bottoms 360.1, 589.3
+    finding: stress test (empty) @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: stress test (empty) @ 1366x650: moves: hover: <button.kv_segment.kv_pressable> "Example Health Plan 01": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: stress test (empty) @ 1366x650: moves: hover: <input.tools_bigin> "3,00,000": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: stress test (empty) @ 1366x650: moves: hover: <button.tools_outline> "Rs 1,00,000": no change in background, border colour, colour, transform, text decoration or outline (and 2 more alike)
+    finding: stress test (empty) @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: stress test (empty) @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: stress test (empty) @ 1366x650: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: stress test (empty) @ 1366x650: moves: hover: <a.PageHeader_on> "Stress test": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (empty) @ 1366x650: moves: press: <a.PageHeader_on> "Stress test": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1366x650: rule 2 rows line up: <div.tools_two> "Example Health Plan 01Example ": children of one row differ: tops 150.1, 150.1, bottoms 360.1, 562.3
+    finding: stress test (with a bill) @ 1366x650: rule 6 text columns: <span> "Rs 15,00,000": column 2 cells do not share a left edge: 1229.5, 1252.9, 1238.7
+    finding: stress test (with a bill) @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <button.kv_segment.kv_pressable> "Example Health Plan 01": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <input.tools_bigin> "3,00,000": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <button.tools_outline> "Rs 1,00,000": no change in background, border colour, colour, transform, text decoration or outline (and 2 more alike)
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: stress test (with a bill) @ 1366x650: moves: hover: <a.PageHeader_on> "Stress test": no change in background, border colour, colour, transform, text decoration or outline
+    finding: stress test (with a bill) @ 1366x650: moves: press: <a.PageHeader_on> "Stress test": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1440x900: rule 3 controls line up: <form.tools_find> "PincodeCoverExample Insurer, E": controls <input> "" and <select> "Example Insurer, Example Healt" and <button.kv_button.kv_pressable> "Find hospitals" have height 52, 52, 50px (shorter or taller than each other), centres 241.1, 241.1, 242.1
+    finding: hospitals (before a search) @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: hospitals (before a search) @ 1440x900: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1440x900: moves: hover: <select> "Example Insurer, Example Healt": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: hospitals (before a search) @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: hospitals (before a search) @ 1440x900: moves: hover: <a.PageHeader_on> "Hospitals": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1440x900: moves: press: <a.PageHeader_on> "Hospitals": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1440x900: rule 3 controls line up: <form.tools_find> "PincodeCoverExample Insurer, E": controls <input> "" and <select> "Example Insurer, Example Healt" and <button.kv_button.kv_pressable> "Find hospitals" have height 52, 52, 50px (shorter or taller than each other), centres 241.1, 241.1, 242.1
+    finding: hospitals (after a search) @ 1440x900: rule 6 text columns: <span.tools_haddress> "1 Example Road, Bengaluru, 560": column 2 cells do not share a left edge: 727.9, 695.9
+    finding: hospitals (after a search) @ 1440x900: rule 6 text columns: <span> "Cashless": column 3 cells do not share a left edge: 1311.8, 1237.2
+    finding: hospitals (after a search) @ 1440x900: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <select> "Example Insurer, Example Healt": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <button.tools_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: hospitals (after a search) @ 1440x900: moves: hover: <a.PageHeader_on> "Hospitals": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1440x900: moves: press: <a.PageHeader_on> "Hospitals": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1366x650: rule 3 controls line up: <form.tools_find> "PincodeCoverExample Insurer, E": controls <input> "" and <select> "Example Insurer, Example Healt" and <button.kv_button.kv_pressable> "Find hospitals" have height 52, 52, 50px (shorter or taller than each other), centres 233.1, 233.1, 234.1
+    finding: hospitals (before a search) @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: hospitals (before a search) @ 1366x650: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1366x650: moves: hover: <select> "Example Insurer, Example Healt": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: hospitals (before a search) @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: hospitals (before a search) @ 1366x650: moves: hover: <a.PageHeader_on> "Hospitals": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (before a search) @ 1366x650: moves: press: <a.PageHeader_on> "Hospitals": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1366x650: rule 3 controls line up: <form.tools_find> "PincodeCoverExample Insurer, E": controls <input> "" and <select> "Example Insurer, Example Healt" and <button.kv_button.kv_pressable> "Find hospitals" have height 52, 52, 50px (shorter or taller than each other), centres 233.1, 233.1, 234.1
+    finding: hospitals (after a search) @ 1366x650: rule 4 page edges (bottoms): rail bottom is 14px, ask bar bottom 20px and the page's bottom padding 20px above the window bottom
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <select> "Example Insurer, Example Healt": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <button.tools_outline> "Next": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <input.AskBar_input> "Ask about your cover": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: focus: <input.AskBar_input> "Ask about your cover": keyboard focus draws outline none 3px (needs at least 2px)
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.AppSidebar_item> "Home": computed transform is none while the mouse is held down (and 3 more alike)
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <a.AppSidebar_on> "My policies": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.AppSidebar_on> "My policies": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.AppSidebar_emergency> "Emergency": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.AppSidebar_settings> "Settings": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <a.UserChip_chip> "Your profile, Asha Rao": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.UserChip_chip> "Your profile, Asha Rao": computed transform is none while the mouse is held down
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.PageHeader_tab> "All policies": computed transform is none while the mouse is held down (and 2 more alike)
+    finding: hospitals (after a search) @ 1366x650: moves: hover: <a.PageHeader_on> "Hospitals": no change in background, border colour, colour, transform, text decoration or outline
+    finding: hospitals (after a search) @ 1366x650: moves: press: <a.PageHeader_on> "Hospitals": computed transform is none while the mouse is held down
+    finding: wizard step / consent @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: wizard step / consent @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / consent @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / consent @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / consent @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / consent @ 1440x900: moves: hover: <a.wizard_link> "Privacy": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / consent @ 1440x900: moves: press: <a.wizard_link> "Privacy": computed transform is none while the mouse is held down
+    finding: wizard step / find @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: wizard step / find @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / find @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / find @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / find @ 1440x900: moves: hover: <select> "Choose onePersonal healthGroup": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / find @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (checking) @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: wizard step / reading (checking) @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / reading (checking) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (checking) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / reading (checking) @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (reading) @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: wizard step / reading (reading) @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / reading (reading) @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (reading) @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / reading (reading) @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / plan @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: wizard step / plan @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / plan @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / plan @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / plan @ 1440x900: moves: hover: <label.wizard_choice> "Example Health Plan 01Example ": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: wizard step / plan @ 1440x900: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: wizard step / plan @ 1440x900: moves: hover: <button.kv_button.kv_pressable> "Something else": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / plan @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: wizard step / family @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / family @ 1440x900: rule 2 rows line up: <div.wizard_formRow> "NameRelationSpouseSonDaughterF": children of one row differ: tops 435.2, 435.2, 457.2, bottoms 517.2, 517.2, 517.2
+    finding: wizard step / family @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / family @ 1440x900: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1440x900: moves: hover: <select> "SpouseSonDaughterFatherMotherO": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1440x900: moves: hover: <button.kv_button.kv_pressable> "Skip for now": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / done @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: wizard step / done @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / done @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / done @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / done @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / done @ 1440x900: moves: hover: <a.wizard_linkOutline> "See what we found": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: wizard step / consent @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: wizard step / consent @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / consent @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / consent @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / consent @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / consent @ 1366x650: moves: hover: <a.wizard_link> "Privacy": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / consent @ 1366x650: moves: press: <a.wizard_link> "Privacy": computed transform is none while the mouse is held down
+    finding: wizard step / find @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: wizard step / find @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / find @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / find @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / find @ 1366x650: moves: hover: <select> "Choose onePersonal healthGroup": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / find @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (checking) @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: wizard step / reading (checking) @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / reading (checking) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (checking) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / reading (checking) @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (reading) @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: wizard step / reading (reading) @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / reading (reading) @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / reading (reading) @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / reading (reading) @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / plan @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: wizard step / plan @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / plan @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / plan @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / plan @ 1366x650: moves: hover: <label.wizard_choice> "Example Health Plan 01Example ": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: wizard step / plan @ 1366x650: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: wizard step / plan @ 1366x650: moves: hover: <button.kv_button.kv_pressable> "Something else": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / plan @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: wizard step / family @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / family @ 1366x650: rule 2 rows line up: <div.wizard_formRow> "NameRelationSpouseSonDaughterF": children of one row differ: tops 305.8, 305.8, 327.8, bottoms 387.8, 387.8, 387.8
+    finding: wizard step / family @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / family @ 1366x650: moves: hover: <input> "": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1366x650: moves: hover: <select> "SpouseSonDaughterFatherMotherO": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1366x650: moves: hover: <button.kv_button.kv_pressable> "Skip for now": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / family @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / done @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: wizard step / done @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: wizard step / done @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / done @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: wizard step / done @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: wizard step / done @ 1366x650: moves: hover: <a.wizard_linkOutline> "See what we found": no change in background, border colour, colour, transform, text decoration or outline (and 1 more alike)
+    finding: pay screen @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: pay screen @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: pay screen @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: pay screen @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: pay screen @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: pay screen @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: pay screen @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: pay screen @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: pay screen @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: pay screen @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: guidance screen @ 1440x900: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 256px
+    finding: guidance screen @ 1440x900: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: guidance screen @ 1440x900: rule 5 even padding: <div.kv_card> "2Print, then Save as PDFThis m": top inset 24px, bottom inset 51px around its content (and 1 more alike)
+    finding: guidance screen @ 1440x900: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: guidance screen @ 1440x900: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: guidance screen @ 1440x900: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline
+    finding: guidance screen @ 1366x650: rule 1 even gaps: <header.wizard_top> "Knowvia1Find your policy2Readi": side gaps of 3 children are 20, 219px
+    finding: guidance screen @ 1366x650: rule 2 rows line up: <header.wizard_top> "Knowvia1Find your policy2Readi": children of one row differ: tops 13, 20, 22, bottoms 59, 52, 50
+    finding: guidance screen @ 1366x650: rule 5 even padding: <div.kv_card> "2Print, then Save as PDFThis m": top inset 24px, bottom inset 51px around its content (and 1 more alike)
+    finding: guidance screen @ 1366x650: moves: hover: <a.BrandMark_brand> "Knowvia home": no change in background, border colour, colour, transform, text decoration or outline
+    finding: guidance screen @ 1366x650: moves: press: <a.BrandMark_brand> "Knowvia home": computed transform is none while the mouse is held down
+    finding: guidance screen @ 1366x650: moves: hover: <a.wizard_linkOutline.wizard_close> "Close": no change in background, border colour, colour, transform, text decoration or outline

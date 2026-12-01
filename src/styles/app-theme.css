@@ -81,3 +81,134 @@ html[data-theme="dark"]:has(.kv-app),
 }
 /* Page titles are h1 and type.module.css sets them thin; this one scoped rule raises them without touching the shared file (spec R5a.2). */
 .kv-app h1 { font-weight: 500; }
+
+/*
+ * R7 layer: the one place for control sizes, enter motion, hover, press and focus of the signed-in app (spec R7.4).
+ * Why it exists: every module used to carry its own copy of these states, so some controls answered a hover and others stayed dead.
+ * Modules keep only the look of a control; this layer decides how it moves. Its selectors sit one notch above a module class on purpose.
+ * Movement is a short rise, a colour change, a 1px press and a 2px ring. Nothing tilts, drifts or loops, and /emergency keeps its own layout.
+ */
+html:has(.kv-app),
+.kv-app {
+  /* One control scale, one radius for controls, one for cards, one border width, one gap scale (8, 12, 16, 24, 32, 48). */
+  --ctl-h: 52px;
+  --ctl-r: 14px;
+  --card-r: 22px;
+  --bw: 1.5px;
+  --gap-1: 8px;
+  --gap-2: 12px;
+  --gap-3: 16px;
+  --gap-4: 24px;
+  --gap-5: 32px;
+  --gap-6: 48px;
+  --hover-ring: color-mix(in srgb, var(--harbour) 40%, transparent);
+}
+@media (max-height: 760px) {
+  html:has(.kv-app),
+  .kv-app { --ctl-h: 48px; }
+}
+
+@keyframes kv-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes kv-fade { from { opacity: 0; } }
+
+/* Enter: a screen rises in once when it mounts; a tab panel and any element marked data-enter rise again when they change. */
+.kv-app main > *,
+.kv-app [role="tabpanel"]:not([hidden]),
+.kv-app [data-enter] { animation: kv-rise var(--t-slide) var(--ease-enter); }
+
+/* Every control that can be pressed or typed in: its states move over the same short times, and a ring waits at offset 0 for focus. */
+.kv-app :is(a[href], button, [role="tab"], [role="switch"], summary, input, select, textarea, label:has(input[type="radio"], input[type="checkbox"])) {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition: background-color var(--t-in) var(--ease-out), border-color var(--t-in) var(--ease-out), color var(--t-in) var(--ease-out), text-decoration-color var(--t-in) var(--ease-out), text-underline-offset var(--t-in) var(--ease-out), transform var(--t-press) var(--ease-out), outline-color var(--t-in) var(--ease-out), outline-offset var(--t-in) var(--ease-out);
+}
+
+/* Hover, the fallback for every control no rule below knows: a soft ring. Controls with their own look change colour instead. */
+.kv-app :is(a[href], button, [role="tab"], [role="switch"], summary, input:is([type="radio"], [type="checkbox"]), label:has(input[type="radio"], input[type="checkbox"])):not([data-ctl], .k-btn, :disabled, [aria-disabled="true"]):hover {
+  outline-color: var(--hover-ring);
+  outline-offset: 2px;
+}
+/* On the rail a hover is a background change, so no ring. */
+.kv-app #app-sidebar a:hover { outline-color: transparent; outline-offset: 0; }
+
+/* Buttons and links that look like buttons. */
+.kv-app [data-ctl="primary"]:hover:not(:disabled) { background-color: var(--harbour); border-color: var(--harbour); }
+.kv-app [data-ctl="outline"]:hover:not(:disabled) { background-color: var(--mist); border-color: var(--harbour); }
+.kv-app [data-ctl="quiet"]:hover:not(:disabled) { background-color: var(--sea-glass); }
+.kv-app .k-btn:not(:disabled):not([aria-disabled="true"]):hover { background-color: var(--btn-tint); border-color: var(--btn-accent); }
+.kv-app .k-btn--primary:not(:disabled):hover { background-color: var(--harbour); border-color: var(--harbour); filter: none; }
+
+/* Text links: colour and a wider underline offset. */
+.kv-app [data-ctl="text"] { text-decoration: underline; text-underline-offset: 3px; }
+.kv-app [data-ctl="text"]:hover { color: var(--tide); text-underline-offset: 5px; }
+
+/* Cards that are links lift 2px with a border change. Main scrolls but never clips the lift: it keeps 8px of room above every card. */
+.kv-app [data-ctl="card"]:hover { transform: translateY(-2px); border-color: var(--harbour); background-color: var(--mist); }
+.kv-app [data-ctl="card"][data-tone="inverse"]:hover { background-color: var(--forest); border-color: var(--forest); }
+
+/* Rows of a list or table. */
+.kv-app [data-row]:hover { background-color: var(--mist); }
+
+/* Tabs, segments and switches. */
+.kv-app [role="tab"]:not([aria-selected="true"]):hover { background-color: var(--mist); }
+.kv-app [role="tab"][aria-selected="true"]:hover { color: var(--harbour); }
+.kv-app [aria-pressed]:not([aria-pressed="true"]):not(.k-btn):hover { background-color: var(--sea-glass); }
+.kv-app [aria-pressed="true"]:not(.k-btn):hover { background-color: var(--harbour); }
+.kv-app [role="switch"][aria-checked="false"]:hover { background-color: var(--graphite); }
+.kv-app [role="switch"][aria-checked="true"]:hover { background-color: var(--forest); }
+
+/* The rail and the sub-tabs: the current place moves too. */
+.kv-app #app-sidebar a[aria-current="page"]:hover { background-color: color-mix(in srgb, var(--lime) 18%, transparent); }
+.kv-app #app-sidebar a:not([aria-current="page"]):hover { background-color: color-mix(in srgb, var(--on-harbour) 12%, transparent); }
+.kv-app #app-sidebar a[data-testid="rail-add"]:hover { background-color: var(--mint); }
+.kv-app [data-testid="page-subtabs"] a[aria-current="page"]:hover { background-color: var(--harbour); border-color: var(--harbour); }
+.kv-app [data-testid="page-subtabs"] a:not([aria-current="page"]):hover { background-color: var(--mist); }
+
+/* Fields: the border changes colour on hover, the ring appears on focus. A field with no border of its own (its box draws it) tints instead. */
+.kv-app :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):hover:not(:disabled) {
+  border-color: var(--harbour);
+  background-color: color-mix(in srgb, var(--mist) 50%, var(--sheet));
+}
+
+/* Focus: a 2px ring that grows out from the control. */
+.kv-app :is(a[href], button, [role="tab"], [role="switch"], summary, input, select, textarea, label:has(input[type="radio"], input[type="checkbox"]), [tabindex]):focus-visible,
+.kv-app :is(input, select, textarea):focus:focus-visible {
+  outline: 2px solid var(--harbour);
+  outline-offset: 2px;
+}
+.kv-app #app-sidebar :focus-visible { outline-color: var(--lime); }
+.kv-app label:has(input:focus-visible) { outline: 2px solid var(--harbour); outline-offset: 2px; }
+
+/* Press: every link, button, tab and switch sinks 1px and shrinks a little; a text link only sinks. */
+.kv-app :is(a[href], button, [role="tab"], [role="switch"]):active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(0.98); }
+.kv-app [data-ctl="text"]:active { transform: translateY(1px); }
+
+/* One control size. Fields, selects and buttons that share a row are the same height and radius. The defaults carry no specificity, so a module
+   that draws a field inside its own box (the opening page) still sets its own size; the ask bar sits outside the modules this layer owns, so it is named. */
+.kv-app :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="hidden"]), select) {
+  box-sizing: border-box;
+  height: var(--ctl-h);
+  min-height: var(--ctl-h);
+  border-radius: var(--ctl-r);
+}
+.kv-app :where(.k-btn:not(.k-btn--sm), [data-ctl]:not([data-ctl="text"], [data-ctl="card"])) {
+  box-sizing: border-box;
+  min-height: var(--ctl-h);
+  border-radius: var(--ctl-r);
+}
+.kv-app form[role="search"] input { height: var(--ctl-h); min-height: var(--ctl-h); border-radius: var(--ctl-r); }
+/* The ask bar keeps the same inset from the window bottom as the rail (16px). */
+.kv-app form[role="search"] { margin-bottom: var(--gap-3); }
+
+/* Reduced motion keeps feedback as fades: the rise becomes a fade, and press and lift become a dip in opacity. */
+@media (prefers-reduced-motion: reduce) {
+  .kv-app main > *,
+  .kv-app [role="tabpanel"]:not([hidden]),
+  .kv-app [data-enter] { animation-name: kv-fade; animation-duration: var(--t-in); }
+  .kv-app :is(a[href], button, [role="tab"], [role="switch"]):active:not(:disabled):not([aria-disabled="true"]),
+  .kv-app [data-ctl="text"]:active { transform: none; opacity: 0.85; }
+  .kv-app [data-ctl="card"]:hover { transform: none; }
+}
+html[data-motion="reduced"] .kv-app main > *,
+html[data-motion="reduced"] .kv-app [role="tabpanel"]:not([hidden]),
+html[data-motion="reduced"] .kv-app [data-enter] { animation-name: kv-fade; animation-duration: var(--t-in); }

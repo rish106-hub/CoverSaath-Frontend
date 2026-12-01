@@ -10,7 +10,6 @@
   {
     "file": "src/components/shell/AppSidebar.module.css",
     "rules": [
-      "tint",
       "hex",
       "type-size"
     ]

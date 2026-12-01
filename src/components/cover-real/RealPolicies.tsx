@@ -39,7 +39,7 @@ export function StateSignal({ policy }: { policy: PolicyView }) {
 function PolicyGridCard({ policy }: { policy: PolicyView }) {
   const initial = (policy.insurer ?? policy.title).trim().charAt(0).toUpperCase();
   return (
-    <Card as="a" href={`/policies/${encodeURIComponent(policy.id)}`} aria-label={policy.title} data-testid="policy-card" className={p.card}>
+    <Card as="a" href={`/policies/${encodeURIComponent(policy.id)}`} aria-label={policy.title} data-testid="policy-card" data-enter className={p.card}>
       <div className={p.top}>
         <span className={p.badge} aria-hidden>{initial}</span>
         <div className={p.names}>
@@ -68,13 +68,11 @@ export function RealPolicies() {
   return (
     <div className={p.page}>
       <div className={p.titleRow}>
-        <PageTitle>My policies</PageTitle>
-        {state.kind === "ready" ? (
-          <>
-            <p className={p.count} data-testid="policy-count">{state.policies.length === 1 ? "1 policy" : `${state.policies.length} policies`}</p>
-            <Link className={p.cta} href="/covers/add">Add a policy</Link>
-          </>
-        ) : null}
+        <div className={p.titleGroup}>
+          <PageTitle>My policies</PageTitle>
+          {state.kind === "ready" ? <p className={p.count} data-testid="policy-count">{state.policies.length === 1 ? "1 policy" : `${state.policies.length} policies`}</p> : null}
+        </div>
+        {state.kind === "ready" ? <Link className={p.cta} data-ctl="primary" href="/covers/add">Add a policy</Link> : null}
       </div>
       {state.kind === "loading" ? <Loading what="your policies" /> : null}
       {state.kind === "error" ? <ErrorBox code={state.code} onRetry={reload} /> : null}
@@ -93,9 +91,9 @@ export function RealPolicies() {
             </div>
             {all.length > pageSize ? (
               <div className={p.pager}>
-                <button type="button" className={p.outline} disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+                <button type="button" className={p.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
                 <p className={p.pageText} role="status">Page {at + 1} of {pages}</p>
-                <button type="button" className={p.outline} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+                <button type="button" className={p.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
               </div>
             ) : null}
           </>

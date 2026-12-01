@@ -1,7 +1,5 @@
 /* Sub-tab pills (spec R2.3): 42px high, 17px at weight 600, current pill on --tide. */
 .tabs { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-x: auto; }
-.tab, .on { flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 12px; font-size: 17px; font-weight: 600; transition: background var(--t-in) var(--ease-out); }
+.tab, .on { flex: none; white-space: nowrap; display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 12px; font-size: 17px; font-weight: 600; }
 .tab { color: var(--tide); background: var(--sheet); border: 1.5px solid var(--line); }
-.tab:hover { background: var(--mist); }
 .on { background: var(--tide); color: var(--on-harbour); border: 1.5px solid var(--tide); }
-.tab:focus-visible, .on:focus-visible { outline: 2px solid var(--harbour); outline-offset: 3px; }
