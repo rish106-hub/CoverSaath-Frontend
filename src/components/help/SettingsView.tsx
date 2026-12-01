@@ -7,6 +7,7 @@ import { SaveState } from "@/components/ui/SaveState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAutosave } from "@/lib/use-autosave";
 import { SectionHeading } from "@/components/type";
+import { Segmented, Switch } from "@/components/ui";
 import { BrandLogo } from "@/components/logos";
 import { useTheme } from "@/components/theme";
 import { useMe, invalidateMe } from "@/components/shell";
@@ -29,12 +30,6 @@ const DEFAULTS: Prefs = {
 
 /** Notification and calendar switches also record a device permission (surface: settings). */
 const permissionsFor = (p: Prefs) => ({ notifications: p.notify.whatsapp || p.notify.email, calendar: !!p.notify.calendar });
-
-function Switch({ on, label, onChange, disabled }: { on: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} className={cx(s.switch, on && s.switchOn)} onClick={() => onChange(!on)} disabled={disabled} />
-  );
-}
 
 /** `logos` are rendered on the server (OfficialLogo reads public/logos) and passed in. */
 export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: ReactNode } }) {
@@ -159,9 +154,9 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
                 <span className={s.name}>{x.name}</span>
                 <span className={ui.small}>{x.detail}</span>
               </span>
-              <span className={s.hit}>
-                <Switch on={!!p.notify[x.id]} label={x.name} disabled={locked} onChange={(v) => { flip("notify", x.id, v); if (v) adapters.notify.send(x.id === "calendar" ? "google-calendar" : (x.id as "whatsapp" | "email"), "Notifications on"); }} />
-              </span>
+              <fieldset className={s.hit} disabled={locked}>
+                <Switch checked={!!p.notify[x.id]} label={x.name} onChange={(v) => { flip("notify", x.id, v); if (v) adapters.notify.send(x.id === "calendar" ? "google-calendar" : (x.id as "whatsapp" | "email"), "Notifications on"); }} />
+              </fieldset>
             </div>
           ))}
         </div>
@@ -175,9 +170,9 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
                 <span className={s.name}>{x.name}</span>
                 <span className={ui.small}>{x.detail}</span>
               </span>
-              <span className={s.hit}>
-                <Switch on={!!p.sharing[x.id]} label={`Share with ${x.name}`} disabled={locked} onChange={(v) => flip("sharing", x.id, v)} />
-              </span>
+              <fieldset className={s.hit} disabled={locked}>
+                <Switch checked={!!p.sharing[x.id]} label={`Share with ${x.name}`} onChange={(v) => flip("sharing", x.id, v)} />
+              </fieldset>
             </div>
           )) : (
             <div className={cx(s.row, s.plain)}>
@@ -185,9 +180,9 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
                 <span className={s.name}>Family view</span>
                 <span className={ui.small}>People you add can see what you share with them.</span>
               </span>
-              <span className={s.hit}>
-                <Switch on={familyOn} label="Family view" disabled={locked} onChange={(v) => change({ ...cur, sharing: Object.fromEntries(Object.keys(cur.sharing).map((k) => [k, v ? (DEFAULTS.sharing[k] ?? true) : false])) })} />
-              </span>
+              <fieldset className={s.hit} disabled={locked}>
+                <Switch checked={familyOn} label="Family view" onChange={(v) => change({ ...cur, sharing: Object.fromEntries(Object.keys(cur.sharing).map((k) => [k, v ? (DEFAULTS.sharing[k] ?? true) : false])) })} />
+              </fieldset>
             </div>
           )}
         </div>
@@ -197,15 +192,13 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
         <div className={s.rows}>
           <div className={cx(s.row, s.plain)}>
             <span><span className={s.name}>Reduce motion</span><span className={ui.small}>Fades only, no movement</span></span>
-            <span className={s.hit}><Switch on={p.reduced} label="Reduce motion" disabled={locked} onChange={(v) => set("reduced", v)} /></span>
+            <fieldset className={s.hit} disabled={locked}><Switch checked={p.reduced} label="Reduce motion" onChange={(v) => set("reduced", v)} /></fieldset>
           </div>
           <div className={cx(s.row, s.plain)}>
             <span><span className={s.name}>Theme</span><span className={ui.small}>Light or dark</span></span>
-            <span className={s.seg} role="group" aria-label="Theme">
-              {([["light", "Light"], ["dark", "Dark"]] as const).map(([id, l]) => (
-                <button key={id} type="button" aria-pressed={theme === id} disabled={locked} onClick={() => { setTheme(id, { persist: false }); change({ ...cur, theme: id }); }}>{l}</button>
-              ))}
-            </span>
+            <fieldset className={s.hit} disabled={locked}>
+              <Segmented label="Theme" options={["Light", "Dark"]} value={theme === "dark" ? "Dark" : "Light"} onChange={(l) => { const id = l === "Dark" ? "dark" : "light"; setTheme(id, { persist: false }); change({ ...cur, theme: id }); }} />
+            </fieldset>
           </div>
         </div>
       </SectionHeading>
