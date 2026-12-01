@@ -48,6 +48,28 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ChatView", () => {
+  it("shows the insurer helpline and e-mail the guard attached as tel: and mailto: links", async () => {
+    const card = { conditions: [], sources: [], followups: [], actions: [
+      { kind: "show_contact", label: "Claims helpline", contact: { kind: "phone", value: "1800-000-0001" } },
+      { kind: "show_contact", label: "Claims e-mail", contact: { kind: "email", value: "claims@insurer.example" } },
+    ] };
+    turn.mockReset().mockImplementation(async (_id: string, _in: unknown, on: (e: TurnEvent) => void) => {
+      on(answer({ card }));
+      on({ type: "done", data: {} });
+    });
+    render(<ChatView />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Ask" })).toBeDefined());
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "Whom do I call for a claim?" } });
+    await waitFor(() => expect((screen.getByRole("button", { name: "Ask" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    expect(within(rows).getByText("Claims helpline")).toBeDefined();
+    expect(within(rows).getByRole("link", { name: "1800-000-0001" }).getAttribute("href")).toBe("tel:18000000001");
+    expect(within(rows).getByRole("link", { name: "claims@insurer.example" }).getAttribute("href")).toBe("mailto:claims@insurer.example");
+    expect(within(rows).queryByText(/call/i)).toBeNull();
+    expect(within(rows).queryByRole("button")).toBeNull();
+  });
+
   it("shows the answer with facts chips and check-with-insurer where the backend marks it", async () => {
     render(<ChatView />);
     await waitFor(() => expect(screen.getByRole("button", { name: "Ask" })).toBeDefined());
