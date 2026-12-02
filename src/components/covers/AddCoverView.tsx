@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { adapters } from "@/adapters";
 import { MAX_UPLOAD_BYTES, POLICY_TYPES, POLICY_TYPE_LABEL, errorText, type PolicyType } from "@/adapters/documents-contract";
@@ -16,7 +17,6 @@ import { canRetry, checkSchedule, emptySlot, pickFile, runSchedule, type Slot } 
 import { payments, type PolicySlots } from "@/adapters/payments";
 import { confirmPay, payCopy, realPayDeps, runPay, type PayState } from "./pay-flow";
 import { POLL_MAX, POLL_MS, STAGE_COPY, STAGE_ORDER, WIZARD_STEPS, guideFor, screenOf, stepOf, type ReadingStage } from "./wizard-copy";
-import { PeopleStep } from "./PeopleStep";
 import { WizardArt } from "./WizardArt";
 import { toPolicyView, type HeadlineLine } from "@/adapters/real-policy";
 import s from "./wizard.module.css";
@@ -43,7 +43,8 @@ export function AddCoverView() {
   const [q, setQ] = useState("");
   const [found, setFound] = useState<{ productId: string; productName: string }[] | null>(null);
   const [done, setDone] = useState(false);
-  const [peopleDone, setPeopleDone] = useState(false);
+  // The people step now lives on /covers/setup, so the wizard never marks it done itself.
+  const [peopleDone] = useState(false);
   const [over, setOver] = useState(false);
   const [checking, setChecking] = useState(false);
   const [slots, setSlots] = useState<PolicySlots | null>(null);
@@ -261,6 +262,12 @@ export function AddCoverView() {
   });
   const step = stepOf(screen);
 
+  // Plan confirmed: the household declares each person's conditions on the setup screens, so Knowvia knows them before chat.
+  const router = useRouter();
+  useEffect(() => {
+    if (screen === "people" && holdingId) router.replace(`/covers/setup?holding=${encodeURIComponent(holdingId)}`);
+  }, [screen, holdingId, router]);
+
   // The result screen shows the headline values that were read. One call on arrival; a failed call or a missing holding shows no cards.
   const [coverFacts, setCoverFacts] = useState<HeadlineLine[]>([]);
   useEffect(() => {
@@ -293,7 +300,7 @@ export function AddCoverView() {
   const errorLine = error ? <InlineStatus kind="error">{errorText(error)} {error === "UNAUTHENTICATED" ? signInLink : null}</InlineStatus> : null;
   const heading = (text: string) => <h1 className={s.h1}>{text}</h1>;
 
-  // The picture on the left of the two-column screens; the people screen draws its own in PeopleStep.
+  // The picture on the left of the two-column screens.
   const artKind = screen === "consent" || screen === "find" || screen === "reading" ? "doc" : screen === "pay" ? "pay" : null;
 
   let content: ReactNode = null;
@@ -543,9 +550,7 @@ export function AddCoverView() {
         </ol>
         <div className={s.topEnd}><Link className={s.linkOutline} data-ctl="outline" href="/home">Close</Link></div>
       </header>
-      {screen === "people" ? (
-        <PeopleStep onDone={() => setPeopleDone(true)} />
-      ) : (
+      {screen === "people" ? null : (
         <>
           <div
             className={s.middle}

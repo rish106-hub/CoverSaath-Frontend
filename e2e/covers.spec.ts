@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addSchedule } from "./add-cover";
+import { addSchedule, finishSetup } from "./add-cover";
 
 // Smoke for the cover screens against the mock adapter (no backend): upload a synthetic PDF, confirm the plan, see the facts grid,
 // settle a conflict. The mock adapters need no session. The dev server runs with NEXT_PUBLIC_ADAPTERS=mock (playwright.config.ts).
@@ -19,9 +19,8 @@ test("add a cover, pick the plan, confirm, review facts and settle a conflict", 
   await expect(page.locator("body")).not.toContainText(/SYNTH|\bUIN\b/);
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: /Yes, it is/ }).click();
-  // The family step comes before the result screen; skipping keeps the journey on the cover.
-  await page.getByRole("button", { name: "Skip for now" }).click();
-  await expect(page.getByText("Your cover is saved.")).toBeVisible();
+  // The wizard hands over to the setup screens; finishing them leads to the review page.
+  await finishSetup(page);
   await expect(page.getByTestId("terms-input")).toHaveCount(0);
 
   await page.getByRole("link", { name: "See what we found" }).click();
@@ -48,8 +47,9 @@ test("declarations and money saves a premium", async ({ page }) => {
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: /Yes, it is/ }).click();
   // A link, not a reload: the mock keeps its holdings in memory for the page's lifetime.
-  await page.getByRole("button", { name: "Skip for now" }).click();
-  await page.getByRole("link", { name: "Add health details" }).click();
+  await finishSetup(page);
+  await page.getByRole("link", { name: "See what we found" }).click();
+  await page.getByRole("link", { name: "Declarations and money" }).first().click();
   await expect(page.getByRole("heading", { name: "Declarations and money" })).toBeVisible();
   await page.getByLabel("Amount in rupees").fill("18,500");
   await page.getByRole("button", { name: "Save premium" }).click();

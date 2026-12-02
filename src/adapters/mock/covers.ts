@@ -98,6 +98,8 @@ const summaryOf = (s: State): HoldingSummary => {
     wordingReason: s.wording === "fss" ? null : s.wording === "missing" ? (s.handoffOpen ? "not_checked" : s.pullPending ? "pending" : "no_match") : null,
   };
 };
+/** Read-only: true once the plan was confirmed for this holding, so the mock setup flow starts where the backend's does (people, not policy). */
+export const mockHoldingConfirmed = (holdingId: string): boolean => holdings.get(holdingId)?.state.confirmed != null;
 const get = (id: string) => {
   const h = holdings.get(id);
   if (!h) throw new AdapterError("NOT_FOUND");

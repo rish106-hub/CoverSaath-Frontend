@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { backendCoverProfile, backendSetup } from "@/adapters/setup";
 import { mockSetup } from "@/adapters/mock/setup";
+import { mockCovers } from "@/adapters/mock/covers";
 import { mockCoverProfile } from "@/adapters/mock/profile";
 import { mockAdapters } from "@/adapters/mock";
 import { realAdapters } from "@/adapters/real";
-import { containsUinOutsideConfirmItem, coverProfileIn } from "@/adapters/setup-contract";
+import { PROFILE_SETUP_STEPS, containsUinOutsideConfirmItem, coverProfileIn } from "@/adapters/setup-contract";
 import peopleFixture from "@/adapters/mock/fixtures/holding-setup/v2/confirm-people.json";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -90,5 +92,34 @@ describe("mock cover profile", () => {
     expect(p.holdings.map((h) => h.setupStep)).toEqual(["ready", "confirm_people"]);
     expect(p.holdings[0]!.facts.map((f) => f.factKey)).toEqual(["sum_insured", "premium_total", "start_date", "end_date", "renewal_date", "seller_type", "purchase_channel"]);
     expect(p.holdings[0]!.people.length).toBeGreaterThan(0);
+  });
+});
+
+describe("mock setup follows the real backend after the plan is confirmed", () => {
+  const pdf = new File([new Uint8Array(64)], "policy.pdf", { type: "application/pdf" });
+  const OPTS = { kind: "policy_schedule", policyType: "personal_health" } as const;
+
+  it("starts at confirm_people for a holding confirmed through mockCovers.confirmProduct, and at confirm_policy for an unconfirmed one", async () => {
+    const confirmed = (await mockCovers.upload(pdf, "k-setup-confirmed", OPTS)).holdingId as string;
+    const unconfirmed = (await mockCovers.upload(pdf, "k-setup-unconfirmed", OPTS)).holdingId as string;
+    const c = await mockCovers.candidates(confirmed);
+    await mockCovers.confirmProduct(confirmed, { candidateId: "product-example-01", expectedVersion: c.profileVersion }, "ck-setup-12345678");
+    expect((await mockSetup.view(confirmed)).step).toBe("confirm_people");
+    expect((await mockSetup.view(unconfirmed)).step).toBe("confirm_policy");
+  });
+
+  it("still returns the fixture for every FIXED holding id", async () => {
+    const source = readFileSync("src/adapters/mock/setup.ts", "utf8");
+    const block = source.slice(source.indexOf("const FIXED"), source.indexOf("};", source.indexOf("const FIXED")));
+    const ids = [...block.matchAll(/"(holding-[a-z-]+)":/g)].map((m) => m[1]!);
+    expect(ids.length).toBeGreaterThan(0);
+    const confirmed = (await mockCovers.upload(pdf, "k-setup-fixed", OPTS)).holdingId as string;
+    const c = await mockCovers.candidates(confirmed);
+    await mockCovers.confirmProduct(confirmed, { candidateId: "product-example-01", expectedVersion: c.profileVersion }, "ck-setup-fixed-123");
+    for (const id of ids) {
+      const first = await mockSetup.view(id);
+      expect(PROFILE_SETUP_STEPS).toContain(first.step);
+      expect(await mockSetup.view(id)).toEqual(first);
+    }
   });
 });

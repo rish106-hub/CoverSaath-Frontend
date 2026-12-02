@@ -19,6 +19,7 @@ const consentRevoke = vi.fn();
 vi.mock("@/adapters", () => ({
   adapters: {
     covers: { holdings: async () => [{ id: "hold-1", status: "ready" }], hospitals: (...a: unknown[]) => hospitals(...a) },
+    setup: { view: async () => ({ step: "ready" }) },
     chat: { startThread: (...a: unknown[]) => startThread(...a), turn: (...a: unknown[]) => turn(...a), consent: () => consentGet(), grantConsent: (...a: unknown[]) => consentGrant(...a), revokeConsent: () => consentRevoke() },
     voice: { supported: () => true, listen: () => listen(), stop: vi.fn(), notice: "Audio is sent to a speech service to turn it into text." },
   },
@@ -282,6 +283,7 @@ describe("ChatView go-ahead", () => {
     consentGet.mockResolvedValue(false);
     render(<ChatView />);
     expect(await screen.findByText("Before we answer")).toBeDefined();
+    await screen.findByRole("button", { name: "Ask" });
     expect(screen.getByText(/Gemini/)).toBeDefined();
     expect(screen.getByText(/Voyage/)).toBeDefined();
     expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(true);
@@ -297,6 +299,7 @@ describe("ChatView go-ahead", () => {
     consentGet.mockRejectedValue(new Error("down"));
     render(<ChatView />);
     expect(await screen.findByText("Before we answer")).toBeDefined();
+    await screen.findByRole("button", { name: "Ask" });
     expect((screen.getByRole("button", { name: "Ask" }) as HTMLButtonElement).disabled).toBe(true);
   });
   it("withdraws the go-ahead and brings the card back", async () => {
