@@ -62,15 +62,15 @@ function Test({ covers }: { covers: RealCover[] }) {
         </Field>
         <div className={t.quick}>
           {[["Rs 1,00,000", "100000"], ["Rs 5,00,000", "500000"], ["Rs 15,00,000", "1500000"]].map(([label, amount]) => (
-            <button key={amount} type="button" className={t.outline} onClick={() => setDigits(amount)}>{label}</button>
+            <button key={amount} type="button" className={t.outline} data-ctl="outline" onClick={() => setDigits(amount)}>{label}</button>
           ))}
         </div>
       </div>
-      <div className={t.result} role="status" aria-live="polite" data-testid="stress-result">
+      <div className={t.result} key={pick} data-enter role="status" aria-live="polite" data-testid="stress-result">
         {si === null ? (
           <>
             <p className={t.sentence}>The sum insured of this policy has not been read or needs your decision yet, so we cannot work out who pays.</p>
-            <div><Link className={t.cta} href={`/covers/review?holding=${encodeURIComponent(cur.holding.id)}`}>Check what we found</Link></div>
+            <div><Link className={t.cta} data-ctl="primary" href={`/covers/review?holding=${encodeURIComponent(cur.holding.id)}`}>Check what we found</Link></div>
           </>
         ) : (
           <>
@@ -82,7 +82,7 @@ function Test({ covers }: { covers: RealCover[] }) {
             <div className={t.split} aria-hidden="true" data-pay={est !== null && est.youPay > 0}><i style={{ width: `${pct}%` }} /></div>
             <div role="list" className={t.lines}>
               {shownLines.map((l) => (
-                <div key={l.title} role="listitem" className={t.lineRow} data-pay={l.kind === "pay"}>
+                <div key={l.title} role="listitem" className={t.lineRow} data-row data-pay={l.kind === "pay"}>
                   <span>{l.title}</span>
                   <span>Rs {inr(l.value)}</span>
                 </div>

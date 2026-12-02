@@ -7,6 +7,7 @@ import type { WalletPlatform } from "@/adapters";
 import { BrandLogo } from "@/components/logos";
 import { Kicker, PageTitle } from "@/components/type";
 import { SHARE_APPLE, SHARE_OTHER, WALLET_PASSES, WALLET_PEOPLE } from "@/data/mock";
+import { Icon } from "@/components/ui/Icon";
 import { SoonButton } from "@/components/ui/SoonButton";
 import { PASS_STYLES, PassCard, useQrClock } from "./PassCard";
 import styles from "./wallet.module.css";
@@ -68,7 +69,7 @@ export function CardsPage() {
         <div className={styles.panel}>
           {apple ? (
             <div className={styles.added}>
-              <span className={styles.tick} aria-hidden>✓</span>
+              <span className={styles.tick} aria-hidden><Icon name="check" size={24} /></span>
               <div><h2 className={styles.panelT}>Added to Apple Wallet</h2><div className={styles.panelD}>Opens from the lock screen. Updates when your cover changes.</div></div>
             </div>
           ) : dev === "android" ? (

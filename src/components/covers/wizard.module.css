@@ -3,9 +3,11 @@
 .frame { display: grid; grid-template-rows: 72px minmax(0, 1fr) 88px; height: 100dvh; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 18px; font-weight: 500; }
 
 /* Top row: brand, the four steps joined by lines, close. */
-.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 0 40px; min-width: 0; }
-.close { justify-self: end; }
-.linkOutline.close { min-height: 46px; padding: 0 24px; }
+/* Three cells that fill their columns, so the gaps between them are equal and all three share the row's top and bottom (spec R7.2 rules 1 and 2). */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 20px; padding: 0 40px; min-width: 0; }
+.topStart, .topEnd { display: flex; align-items: center; min-width: 0; }
+.topEnd { justify-content: flex-end; }
+.topEnd .linkOutline { padding: 0 24px; }
 .steps { display: flex; align-items: center; width: 660px; max-width: 100%; margin: 0; padding: 0; list-style: none; }
 .step { display: flex; align-items: center; gap: 10px; flex: none; font-size: 16px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .step:not(:last-child) { flex: 1 1 auto; }
@@ -77,7 +79,9 @@
 .field { display: flex; flex-direction: column; gap: 8px; }
 
 /* Family screen. */
-.formRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.formRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: stretch; gap: 12px; }
+/* The button sits level with the fields, below their labels, inside a cell as tall as the fields. */
+.formAction { display: flex; align-items: flex-end; }
 .people { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .person { display: flex; align-items: baseline; gap: 12px; font-size: 18px; font-weight: 500; }
 .person b { font-weight: 600; }
@@ -87,12 +91,9 @@
 .bottomEnd { display: flex; align-items: center; gap: 16px; }
 
 /* Links that look like the large Button (R1): same box, radius, weight and colours. */
-.linkPrimary, .linkOutline { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 32px; border-radius: 14px; font-size: 18px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: transform var(--t-press) var(--ease-out), background-color var(--t-in) var(--ease-out), border-color var(--t-in) var(--ease-out); }
-.linkPrimary { background: var(--forest); color: var(--on-harbour); border: 2px solid var(--forest); }
-.linkPrimary:hover { background: var(--harbour); border-color: var(--harbour); }
-.linkOutline { background: var(--sheet); color: var(--ink); border: 2px solid var(--ink); }
-.linkPrimary:active, .linkOutline:active { transform: translateY(1px) scale(0.98); }
-.linkPrimary:focus-visible, .linkOutline:focus-visible, .link:focus-visible { outline: 2px solid var(--harbour); outline-offset: 3px; }
+.linkPrimary, .linkOutline { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--ctl-h); padding: 0 32px; box-sizing: border-box; border-radius: var(--ctl-r); font-size: 18px; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.linkPrimary { background: var(--forest); color: var(--on-harbour); border: var(--bw) solid var(--forest); }
+.linkOutline { background: var(--sheet); color: var(--ink); border: var(--bw) solid var(--ink); }
 
 @keyframes kvWizardPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
@@ -106,5 +107,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage[data-step="active"] .stageDot { animation: none; }
-  .stepNum, .drop, .choice, .linkPrimary, .linkOutline { transition: opacity var(--t-in) linear; }
+  .stepNum, .drop, .choice { transition: opacity var(--t-in) linear; }
 }

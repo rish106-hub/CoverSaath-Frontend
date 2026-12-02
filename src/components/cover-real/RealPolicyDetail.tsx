@@ -25,7 +25,7 @@ function FactRow({ f }: { f: FactLine }) {
   // must never look like one from the person's own document (ADR 0036).
   const source = f.citation ? (f.citation.startsWith("Page ") ? `${f.sourceText}, ${f.citation}` : f.citation) : f.sourceText;
   return (
-    <li className={p.factRow} data-open={f.open}>
+    <li className={p.factRow} data-row data-enter data-open={f.open}>
       <span className={p.factLabel}>{f.label}</span>
       <span className={p.factValue}>
         {f.open ? <Signal kind="warn"><span className={p.factValueText}>{f.value}</span></Signal> : f.value}
@@ -52,9 +52,9 @@ function GroupPanel({ id, hidden, facts }: { id: string; hidden: boolean; facts:
       <ul className={p.rows}>{facts.slice(at * perPage, at * perPage + perPage).map((f) => <FactRow key={f.key} f={f} />)}</ul>
       {facts.length > perPage ? (
         <div className={p.pager}>
-          <button type="button" className={p.outline} disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+          <button type="button" className={p.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
           <p className={p.pageText} role="status">Page {at + 1} of {pages}</p>
-          <button type="button" className={p.outline} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+          <button type="button" className={p.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
         </div>
       ) : null}
     </div>
@@ -69,7 +69,7 @@ function HeadlineRow({ policy }: { policy: PolicyView }) {
         <li key={h.key} className={p.headItem} data-testid={`headline-${h.key}`} data-tone={h.tone}>
           <span className={p.headLabel}>{h.label}</span>
           <span className={p.headValue} style={h.tone === "review" ? { color: "var(--warn-ink, var(--ink))" } : undefined}>{h.value}</span>
-          {h.tone === "review" ? <Link className={p.inlineLink} href={`/covers/review?holding=${encodeURIComponent(policy.id)}`}>Review and decide</Link> : null}
+          {h.tone === "review" ? <Link className={p.inlineLink} data-ctl="text" href={`/covers/review?holding=${encodeURIComponent(policy.id)}`}>Review and decide</Link> : null}
           {h.tone === "missing" ? <Signal kind="warn">Not found yet</Signal> : null}
         </li>
       ))}
@@ -134,8 +134,8 @@ export function RealPolicyDetail({ id }: { id: string }) {
       <div className={p.rightCol}>
         {hasTerms ? <PassageSearch holdingId={policy.id} /> : null}
         {hasTerms ? <TermsStatus p={policy} onAdded={reload} /> : null}
-        <Link className={`${p.cta} ${p.wide}`} href={`/chat?holding=${encodeURIComponent(policy.id)}`}>Ask about this policy</Link>
-        <Link className={`${p.outline} ${p.wide}`} href="/policies">All policies</Link>
+        <Link className={`${p.cta} ${p.wide}`} data-ctl="primary" href={`/chat?holding=${encodeURIComponent(policy.id)}`}>Ask about this policy</Link>
+        <Link className={`${p.outline} ${p.wide}`} data-ctl="outline" href="/policies">All policies</Link>
       </div>
     </div>
   );

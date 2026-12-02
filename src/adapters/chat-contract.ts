@@ -31,7 +31,7 @@ export const turnIn = z.object({
 export type TurnInput = z.input<typeof turnIn>;
 
 export const FACT_STATUSES = ["extracted_unverified", "conflicting", "unknown", "reviewed_reference", "user_confirmed"] as const;
-/** Where an answer or fact came from, when the backend names it: which of the policy's documents and which page. Additive and optional; the page is 1-based. */
+/** DEAD on the wire: the backend sends no `citation` on facts or answers (contract 10.3). Kept only because ChatView.tsx still reads it; remove with that read. */
 export const citationView = z.object({
   documentKind: z.string().max(40).nullish(),
   documentId: z.string().max(128).nullish(),
@@ -40,16 +40,21 @@ export const citationView = z.object({
 });
 export type Citation = z.infer<typeof citationView>;
 
-/** Backend answer sources: the insurer's wording the answer rests on. `ref` is the clause reference; the page is 1-based. */
+/**
+ * Backend answer sources (CoverSaath chat-v1-service.js:483,686-696,1207-1217), three kinds: `fact`, `wording`, `insurer_wording`.
+ * `ref` is the clause reference; the page is 1-based and null for an insurer line. An insurer line never carries a document id to the browser (it would be an internal reference-document id). `holdingId` is null when a line cannot be tied to one holding.
+ */
 export const sourceView = z.object({
   kind: z.string().max(40),
-  document_id: z.string().max(128).nullish(),
+  documentId: z.string().max(128).nullish(),
   page: z.number().int().min(1).max(10_000).nullish(),
   ref: z.string().max(200).nullish(),
   /** Kind `insurer_wording` (ADR 0039): the insurer's own wording, with no document of the household behind it. Tier is `insurer_wording` too. */
   tier: z.string().max(40).nullish(),
   quote: z.string().max(400).nullish(),
-});
+  label: z.string().max(200).nullish(),
+  holdingId: z.string().max(128).nullish(),
+}).transform((source) => (source.kind === "insurer_wording" ? { ...source, documentId: null } : source));
 export type AnswerSource = z.infer<typeof sourceView>;
 
 export const factUsed = z.object({
@@ -59,24 +64,62 @@ export const factUsed = z.object({
   status: z.enum(FACT_STATUSES),
   sourceTier: z.string().max(40).nullish(),
   valueText: z.string().max(400).nullish(),
+  /** The holding the fact belongs to; a household can hold several policies. */
+  holdingId: z.string().max(128).nullish(),
   /** Backend marks a product term where the insurer's own wording governs. */
   checkWithInsurer: z.boolean().default(false),
   citation: citationView.nullish(),
 });
 export type FactUsed = z.infer<typeof factUsed>;
 
-/** One source on the chat answer card (answer-card/v1). Tier `ida_wording` with status `extracted_unverified` is the insurer's wording, not checked. */
+/** answer-card/v1 (CoverSaath src/contracts/answer-card.js). Tier `ida_wording` with status `extracted_unverified` is the insurer's wording, not checked. */
 export const cardSourceView = z.object({
+  id: z.string().max(128).nullish(),
+  factIds: z.array(z.string().max(128)).max(20).default([]),
   tier: z.string().max(40),
   status: z.string().max(40),
   page: z.number().int().min(1).max(10_000).nullish(),
   quote: z.string().max(400).nullish(),
+  label: z.string().max(120).nullish(),
+  /** Points the PDF panel at the exact page; null when the source is not the household's own PDF. */
+  view: z.object({ documentId: z.string().max(128), page: z.number().int().min(1).max(10_000) }).nullish(),
+  holdingId: z.string().max(128).nullish(),
 });
+export const cardConditionView = z.object({ kind: z.string().max(40), text: z.string().max(600), sourceIds: z.array(z.string().max(128)).max(20).default([]) });
+/** `call_insurer` is never shown (backend rule, RM4.5); any kind this app does not know is dropped with it. `show_contact` carries the insurer helpline the backend guard attached (CoverSaath PR #364). */
+export const CARD_ACTION_KINDS = ["answer_question", "find_hospital", "upload_document", "ask_followup", "grievance_path", "show_contact"] as const;
+const CARD_ACTION_ALLOWED: ReadonlySet<string> = new Set(CARD_ACTION_KINDS);
+/** Only these two kinds may carry a contact (answer-card.js: contactId and contact are allowed on grievance_path and show_contact only). */
+const CONTACT_ACTION_KINDS: ReadonlySet<string> = new Set(["show_contact", "grievance_path"]);
+// Same patterns as the backend's isValidContact (answer-card.js), re-checked here as defence in depth: a phone is an Indian toll-free number only
+// (a mobile or landline is never shown as the insurer's line), an e-mail is plain address syntax. Anything else is dropped, never shown.
+const TOLL_FREE_PHONE = /^18(?:00|60)(?:[\s-]?\d){6,7}$/;
+const CONTACT_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+export const contactView = z.object({ kind: z.enum(["phone", "email"]), value: z.string().max(254) })
+  .refine((c) => (c.kind === "phone" ? TOLL_FREE_PHONE.test(c.value) : CONTACT_EMAIL.test(c.value)));
+export type ContactView = z.infer<typeof contactView>;
+export const cardActionView = z.object({ kind: z.string().max(40), label: z.string().max(120), contactId: z.string().max(128).nullish(), contact: contactView.optional().catch(undefined) });
+export type CardActionView = z.infer<typeof cardActionView>;
 /** Only what the page shows. Anything the backend adds is dropped; a card that does not fit is left out, not an error. */
 export const cardView = z.object({
   status: z.string().max(40).nullish(),
+  verdict: z.string().max(40).nullish(),
   headline: z.string().max(400).nullish(),
+  explanation: z.string().max(600).nullish(),
+  conditions: z.array(cardConditionView).max(6).default([]),
   sources: z.array(cardSourceView).max(8).default([]),
+  actions: z.array(z.unknown()).max(10).default([]).transform((list) => list.flatMap((item) => {
+    const r = cardActionView.safeParse(item);
+    if (!r.success || !CARD_ACTION_ALLOWED.has(r.data.kind)) return [];
+    const { contact, ...rest } = r.data;
+    // A show_contact without a valid contact has nothing to show, so it is dropped; a contact on any other kind is never passed on.
+    if (r.data.kind === "show_contact" && !contact) return [];
+    const view: CardActionView = contact && CONTACT_ACTION_KINDS.has(r.data.kind) ? { ...rest, contact } : rest;
+    return [view];
+  })),
+  followups: z.array(z.string().max(200)).max(3).default([]),
+  /** Only with an open conflict: the readings the owner can tap. Exactly what the resolve route takes. */
+  choices: z.array(z.object({ conflictId: z.string().max(128), factId: z.string().max(128), label: z.string().max(120), page: z.number().int().min(1).max(10_000).nullable() })).max(4).optional(),
 });
 export type CardView = z.infer<typeof cardView>;
 
@@ -89,7 +132,20 @@ export const computedView = z.object({
 });
 export type Computed = z.infer<typeof computedView>;
 
-export const metaEvent = z.object({ threadId: z.string().max(128), intent: z.string().max(60), retrievalMode: z.enum(["vector", "keyword", "facts_only"]), factsAvailable: z.number().int().min(0).optional(), openConflicts: z.number().int().min(0).optional() });
+// meta: CoverSaath chat.js:31-32, chat-v1-service.js:1110-1113 (digest off) and :1259 (digest on, sent late with fallback_reason and model_calls).
+export const metaEvent = z.object({
+  threadId: z.string().max(128),
+  intent: z.string().max(60),
+  retrievalMode: z.enum(["vector", "keyword", "facts_only", "digest"]),
+  factsAvailable: z.number().int().min(0).optional(),
+  openConflicts: z.number().int().min(0).optional(),
+  fallbackReason: z.string().max(60).nullish(),
+  modelCalls: z.number().int().min(0).max(100).optional(),
+  modelErrorClass: z.string().max(60).optional(),
+});
+/** Pipeline stages the backend reports, in run order (contract section 10.2; CHAT_STAGE_IDS in CoverSaath chat.js once T5 lands). No text rides along. */
+export const STAGE_IDS = ["declines", "member", "memory", "bank", "router", "wording", "model"] as const;
+export const stageEvent = z.object({ id: z.enum(STAGE_IDS) });
 export const deltaEvent = z.object({ text: z.string().max(2000) });
 export const answerEvent = z.object({
   turnId: z.string().max(128),
@@ -99,20 +155,25 @@ export const answerEvent = z.object({
   answerSource: z.enum(["model", "deterministic"]),
   factsUsed: z.array(factUsed).max(50),
   computed: computedView.nullish(),
-  openConflicts: z.array(z.object({ conflictId: z.string().max(128), factKey: z.string().max(80) })).max(50).default([]),
-  /** Additive backend field: "numbers_unverified" when the model wrote figures that were not checked against a fact. Unknown values are kept as text, never shown raw. */
+  openConflicts: z.array(z.object({ conflictId: z.string().max(128), factKey: z.string().max(80), holdingId: z.string().max(128).nullish() })).max(50).default([]),
+  /** DEAD: no backend producer (contract 10.3). Kept only because components/chat/ChatView.tsx still reads it; remove with that read (UI fence, follow-up). */
   citations: z.array(citationView).max(20).optional(),
+  /** Milliseconds from the start of the turn to this event (chat-sse/v2). Absent from a backend that predates it. */
+  elapsedMs: z.number().int().min(0).optional(),
   sources: z.array(sourceView).max(20).optional(),
   card: cardView.nullish().catch(undefined),
+  /** "numbers_unverified" when the model wrote figures that were not checked against a fact. Unknown values are kept as text, never shown raw. */
   modelStatus: z.string().max(60).optional(),
-  truncated: z.boolean().optional(),
+  modelErrorClass: z.string().max(60).optional(),
 });
 export const errorEvent = z.object({ code: z.string().max(60) });
+export type TurnStage = z.infer<typeof stageEvent>;
 export type TurnMeta = z.infer<typeof metaEvent>;
 export type TurnAnswer = z.infer<typeof answerEvent>;
 
 export type TurnEvent =
   | { type: "meta"; data: TurnMeta }
+  | { type: "stage"; data: z.infer<typeof stageEvent> }
   | { type: "delta"; data: z.infer<typeof deltaEvent> }
   | { type: "answer"; data: TurnAnswer }
   | { type: "error"; data: z.infer<typeof errorEvent> }

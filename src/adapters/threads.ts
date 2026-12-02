@@ -1,5 +1,5 @@
 import { AdapterError, type ChatAdapter } from "./types";
-import { answerEvent, deltaEvent, errorEvent, metaEvent, threadIn, type TurnEvent } from "./chat-contract";
+import { answerEvent, deltaEvent, errorEvent, metaEvent, stageEvent, threadIn, type TurnEvent } from "./chat-contract";
 import { coverOut } from "./covers-contract";
 import { consentOut } from "./documents-contract";
 import type { z } from "zod";
@@ -19,7 +19,7 @@ async function failedWith(res: Response): Promise<AdapterError> {
   return new AdapterError(typeof b.code === "string" ? b.code : res.status === 401 ? "UNAUTHENTICATED" : "BACKEND_UNREACHABLE", b.retryable === true || res.status >= 500);
 }
 
-const SCHEMAS: Record<string, z.ZodType | null> = { meta: metaEvent, delta: deltaEvent, answer: answerEvent, error: errorEvent, done: null };
+const SCHEMAS: Record<string, z.ZodType | null> = { meta: metaEvent, stage: stageEvent, delta: deltaEvent, answer: answerEvent, error: errorEvent, done: null };
 
 function parseFrame(raw: string): TurnEvent | null {
   let name = "";
@@ -29,12 +29,14 @@ function parseFrame(raw: string): TurnEvent | null {
     else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
   }
   if (!name) return null;
-  if (!(name in SCHEMAS)) throw new AdapterError("CHAT_STREAM_FAILED");
+  // The BFF already drops names it does not know; a name that still arrives here is skipped, not fatal.
+  if (!Object.hasOwn(SCHEMAS, name)) return null;
   const schema = SCHEMAS[name];
   if (!schema) return { type: "done", data: {} };
   let value: unknown;
-  try { value = JSON.parse(data.join("\n")); } catch { throw new AdapterError("CHAT_STREAM_FAILED"); }
+  try { value = JSON.parse(data.join("\n")); } catch { if (name === "stage") return null; throw new AdapterError("CHAT_STREAM_FAILED"); }
   const r = schema.safeParse(value);
+  if (!r.success && name === "stage") return null; // progress only; a stage id added later must not end the turn
   if (!r.success) throw new AdapterError("CHAT_STREAM_FAILED");
   return { type: name, data: r.data } as TurnEvent;
 }

@@ -2,7 +2,7 @@ import { AdapterError, type ChatAdapter } from "../types";
 import { containsUin } from "../covers-contract";
 import { INSURER_SOURCE, INSURER_UNCHECKED_LABEL } from "../insurer-tier";
 import { SLOW_AFTER_MS } from "../chat-timing";
-import { turnIn, type FactUsed, type TurnAnswer, type TurnInput } from "../chat-contract";
+import { turnIn, type FactUsed, type TurnAnswer, type TurnInput, type TurnStage } from "../chat-contract";
 
 // In-memory stand-in for the chat routes, with the BFF's rules: a message of 1 to 1000 characters, a thread must exist, the answer
 // streams as meta, delta, answer, done, and every answer names the facts it used. Fictional insurer facts. No UIN anywhere. The answers
@@ -16,10 +16,35 @@ const FACTS: Record<string, FactUsed> = {
   si: { factId: "f-si", factKey: "sum_insured", label: "Sum insured", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "Rs 5,00,000", checkWithInsurer: false },
 };
 
-type Script = Pick<TurnAnswer, "status" | "intent" | "answer" | "factsUsed" | "computed" | "openConflicts"> & { sources?: TurnAnswer["sources"]; card?: TurnAnswer["card"] } & { retrieval: "vector" | "keyword" | "facts_only" };
+type Script = Pick<TurnAnswer, "status" | "intent" | "answer" | "factsUsed" | "computed" | "openConflicts"> & { sources?: TurnAnswer["sources"]; card?: TurnAnswer["card"] } & { retrieval: "vector" | "keyword" | "facts_only" | "digest"; stages?: TurnStage[] };
 
 function scriptFor(message: string): Script {
   const m = message.toLowerCase();
+  if (/digest/.test(m)) {
+    // The digest path (chat-sse/v2): the stage events run first, then meta says how the turn was served, and the card carries followups and a choice.
+    // Shapes follow CoverSaath answer-card.js (view is exactly { documentId, page }; choices are exactly { conflictId, factId, label, page }; never call_insurer).
+    return {
+      status: "evidence_found", intent: "clause_lookup", retrieval: "digest", stages: [{ id: "declines" }, { id: "memory" }, { id: "model" }],
+      answer: "Your room rent is limited to 1% of the sum insured per day.",
+      factsUsed: [{ ...FACTS.room!, holdingId: "hold-mock-1" }], computed: null, openConflicts: [{ conflictId: "c-room", factKey: "room_rent_limit", holdingId: "hold-mock-1" }],
+      card: {
+        status: "evidence_found", verdict: "depends", headline: "Room rent is limited", explanation: "Your documents read the room rent limit two ways.",
+        conditions: [{ kind: "room_rent", text: "1% or 2% of the sum insured per day.", sourceIds: ["s1"] }],
+        sources: [{ id: "s1", factIds: ["f-room"], tier: "own_pdf", status: "conflicting", quote: "Room rent: 1% of sum insured", label: "Policy schedule", page: 3, view: { documentId: "doc-mock-schedule", page: 3 }, holdingId: "hold-mock-1" }],
+        actions: [{ kind: "ask_followup", label: "Ask a related question" }],
+        followups: ["What is my sum insured?", "Is cashless available?"],
+        choices: [{ conflictId: "c-room", factId: "f-room", label: "1% per day", page: 3 }],
+      },
+    };
+  }
+  if (/whom .*call|claims? (helpline|number)/.test(m)) {
+    // Synthetic toll-free number, never a real insurer line. Shape follows CoverSaath answer-card.js show_contact.
+    return {
+      status: "evidence_found", intent: "contact_lookup", retrieval: "facts_only",
+      answer: "Your insurer's claims line is below.", factsUsed: [], computed: null, openConflicts: [],
+      card: { status: "evidence_found", headline: "Claims helpline", conditions: [], sources: [], actions: [{ kind: "show_contact", label: "Claims helpline", contactId: "c-mock-claims", contact: { kind: "phone", value: "1800-000-0001" } }], followups: [] },
+    };
+  }
   if (/clause|co-?pay|terms|sub-?limit|exclusion/.test(m)) {
     const copay: FactUsed = { factId: "f-copay", factKey: "copay_percent", label: "Co-payment", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "10% on claims after age 60", checkWithInsurer: false, citation: { documentKind: "policy_wording", page: 7 } };
     const si: FactUsed = { ...FACTS.si!, citation: { documentKind: "policy_schedule", page: 1 } };
@@ -27,7 +52,7 @@ function scriptFor(message: string): Script {
       status: "evidence_found", intent: "clause_lookup", retrieval: "vector",
       answer: "Your policy terms apply a 10% co-payment on claims after age 60. The sum insured on your schedule is Rs 5,00,000.",
       factsUsed: [copay, si], computed: null, openConflicts: [],
-      sources: [{ kind: "wording", document_id: "doc-mock-wording", page: 7, ref: "4.2" }],
+      sources: [{ kind: "wording", documentId: "doc-mock-wording", page: 7, ref: "4.2", holdingId: "hold-mock-1" }],
     };
   }
   if (/pre-?hospital|before (the )?admission|60 days/.test(m)) {
@@ -35,10 +60,10 @@ function scriptFor(message: string): Script {
     const quote = "Medical expenses incurred for up to 60 days before the date of admission are covered.";
     return {
       status: "evidence_found", intent: "clause_lookup", retrieval: "facts_only",
-      answer: `The documents you uploaded don't say. ${INSURER_UNCHECKED_LABEL}: expenses up to 60 days before admission are covered. Check with the insurer.`,
+      answer: `The documents you uploaded don't say. ${INSURER_UNCHECKED_LABEL}: expenses up to 60 days before admission are covered.`,
       factsUsed: [], computed: null, openConflicts: [],
       sources: [{ kind: INSURER_SOURCE, tier: INSURER_SOURCE, page: 9, quote, ref: "insurer:mock" }],
-      card: { status: "evidence_found", headline: "Not stated in your documents", sources: [{ tier: "ida_wording", status: "extracted_unverified", page: 9, quote }] },
+      card: { status: "evidence_found", headline: "Not stated in your documents", conditions: [], actions: [], followups: [], sources: [{ factIds: [], tier: "ida_wording", status: "extracted_unverified", page: 9, quote }] },
     };
   }
   if (/knee|surgery|operation|procedure/.test(m)) {
@@ -103,7 +128,9 @@ export const mockChat: ChatAdapter = {
       await sleep(MOCK_SLOW_MS, signal);
       if (signal?.aborted) return;
     }
-    onEvent({ type: "meta", data: { threadId, intent: sc.intent, retrievalMode: sc.retrieval, factsAvailable: Object.keys(FACTS).length, openConflicts: sc.openConflicts.length } });
+    const startedAt = Date.now();
+    for (const stage of sc.stages ?? []) onEvent({ type: "stage", data: stage });
+    onEvent({ type: "meta", data: { threadId, intent: sc.intent, retrievalMode: sc.retrieval, factsAvailable: Object.keys(FACTS).length, openConflicts: sc.openConflicts.length, ...(sc.retrieval === "digest" ? { fallbackReason: null, modelCalls: 1 } : {}) } });
     const words = sc.answer.split(" ");
     for (let i = 0; i < words.length; i += 4) {
       await tick(60, signal);
@@ -116,7 +143,7 @@ export const mockChat: ChatAdapter = {
     }
     await tick(60, signal);
     if (signal?.aborted) return;
-    onEvent({ type: "answer", data: { turnId: `turn-mock-${n}-${Date.now()}`, status: sc.status, intent: sc.intent, answer: sc.answer, answerSource: "deterministic", factsUsed: sc.factsUsed, computed: sc.computed, openConflicts: sc.openConflicts, ...(sc.sources ? { sources: sc.sources } : {}), ...(sc.card ? { card: sc.card } : {}) } });
+    onEvent({ type: "answer", data: { turnId: `turn-mock-${n}-${Date.now()}`, status: sc.status, intent: sc.intent, answer: sc.answer, answerSource: "deterministic", elapsedMs: Math.max(0, Date.now() - startedAt), factsUsed: sc.factsUsed, computed: sc.computed, openConflicts: sc.openConflicts, ...(sc.sources ? { sources: sc.sources } : {}), ...(sc.card ? { card: sc.card } : {}) } });
     onEvent({ type: "done", data: {} });
   },
 };

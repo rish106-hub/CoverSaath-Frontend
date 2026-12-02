@@ -17,7 +17,7 @@ export function EmptyState({ title, body, cta = "Add a policy", href = UPLOAD_HR
     <section className={styles.box} aria-label={title} data-testid="empty-state">
       <h2 className={styles.h}>{title}</h2>
       {body ? <p className={styles.p}>{body}</p> : null}
-      <Link href={href} className={styles.cta}>{cta}</Link>
+      <Link href={href} className={styles.cta} data-ctl="primary">{cta}</Link>
       {children ? <div className={styles.extra}>{children}</div> : null}
     </section>
   );
@@ -29,7 +29,7 @@ function Unreachable({ onRetry }: { onRetry: () => void }) {
     <section className={styles.box} aria-label="Knowvia is not answering." data-testid="unreachable-state">
       <h2 className={styles.h}>Knowvia is not answering.</h2>
       <p className={styles.p}>This page will load when the service is back.</p>
-      <button type="button" className={styles.cta} style={{ border: 0, cursor: "pointer" }} onClick={onRetry}>Try again</button>
+      <button type="button" className={styles.cta} data-ctl="primary" style={{ border: 0, cursor: "pointer" }} onClick={onRetry}>Try again</button>
     </section>
   );
 }

@@ -14,3 +14,27 @@ export async function addSchedule(page: Page, file: { name: string; buffer: Buff
   await type.selectOption("personal_health");
   await page.getByTestId("schedule-input").setInputFiles({ name: file.name, mimeType: "application/pdf", buffer: file.buffer });
 }
+
+/**
+ * After the plan is confirmed the wizard hands over to /covers/setup. Walks the mock setup (policy already confirmed, so it starts
+ * at the people step) to the ready summary, so a spec can carry on to chat or the review page.
+ */
+export async function finishSetup(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/\/covers\/setup\?holding=/);
+  const allow = page.getByRole("button", { name: "Allow" });
+  const save = page.getByRole("button", { name: "Save" });
+  await expect(allow.or(save)).toBeVisible();
+  if (await allow.isVisible()) await allow.click();
+  await expect(page.getByRole("region", { name: "Ravi Verma" })).toBeVisible();
+  for (const who of ["Ravi Verma", "Asha Verma", "Kabir Verma"]) {
+    await page.getByRole("region", { name: who }).getByRole("radio", { name: "Yes, this person is covered" }).check();
+  }
+  await page.getByRole("region", { name: "Sunita Verma" }).getByRole("radio", { name: "Not on this policy" }).check();
+  await save.click();
+  await expect(save).toBeDisabled();
+  for (const who of ["Ravi Verma", "Asha Verma"]) {
+    await page.getByRole("region", { name: who }).getByRole("checkbox", { name: "None" }).check();
+  }
+  await save.click();
+  await expect(page.getByRole("link", { name: "Open chat" })).toBeVisible();
+}

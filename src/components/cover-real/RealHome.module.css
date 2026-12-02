@@ -19,14 +19,16 @@
 .clip { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Row B cards: a column whose last item sits at the bottom. */
-.cards .tile { display: flex; flex-direction: column; gap: 12px; padding: 28px; min-width: 0; min-height: 0; overflow: hidden; color: inherit; text-decoration: none; }
+/* A card is a column of two blocks pushed to its top and bottom by space-between; each block keeps its own even gaps. */
+.cards .tile { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 28px; min-width: 0; min-height: 0; overflow: hidden; color: inherit; text-decoration: none; }
+.group { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .top { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .badge { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--tide); color: var(--on-harbour); font-size: 24px; font-weight: 700; }
 .names { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .name { font-size: 18px; font-weight: 600; margin: 0; }
 .insurer { font-size: 18px; font-weight: 500; margin: 0; }
 .amount { font-family: var(--font-sans); font-size: 30px; font-weight: 700; line-height: 1.15; margin: 0; }
-.foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; min-width: 0; }
+.foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
 .footText { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .more { font-size: 18px; font-weight: 600; margin: 0; }
 .arrow { flex: none; color: var(--harbour); font-size: 26px; font-weight: 700; line-height: 1; }
@@ -34,20 +36,15 @@
 .label { font-size: 18px; font-weight: 600; margin: 0; }
 .detail { font-size: 18px; font-weight: 500; margin: 0; }
 .step { font-family: var(--font-serif); font-size: 28px; font-weight: 500; line-height: 1.15; margin: 0; }
-.ask .asks { display: flex; flex-direction: column; gap: 12px; margin-top: auto; }
-.nextCard .cta { margin-top: auto; }
+.ask .asks { display: flex; flex-direction: column; gap: 12px; }
 
-/* Same box as the Button primary lg and outline, but real links so the next step is reachable without script. */
+/* Same box as the Button primary and outline, but real links so the next step is reachable without script. Hover, press and focus come from the app theme layer (data-ctl). */
 .cta, .prompt {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; box-sizing: border-box; text-align: center;
-  border-radius: 14px; font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1.2; text-decoration: none;
-  transition: transform var(--t-press) var(--ease-out), background var(--t-in) var(--ease-out);
+  min-height: var(--ctl-h); border-radius: var(--ctl-r); font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1.2; text-decoration: none;
 }
-.cta { min-height: 60px; padding: 0 24px; background: var(--forest); color: var(--on-harbour); }
-.cta:hover { background: var(--harbour); }
-.prompt { min-height: 50px; padding: 8px 20px; background: var(--sheet); color: var(--ink); border: 2px solid var(--ink); }
-.cta:active, .prompt:active { transform: translateY(1px) scale(0.98); }
-.cta:focus-visible, .prompt:focus-visible { outline: 2px solid var(--harbour); outline-offset: 3px; }
+.cta { padding: 0 24px; background: var(--forest); color: var(--on-harbour); border: var(--bw) solid var(--forest); }
+.prompt { padding: 8px 20px; background: var(--sheet); color: var(--ink); border: var(--bw) solid var(--ink); }
 
 /* Short laptop screens: smaller type steps and tighter boxes (spec R5b.2). No font goes under 16px. */
 @media (max-height: 860px) {
@@ -59,6 +56,7 @@
   .step { font-size: 24px; }
   .halves .renewal { padding: 20px 24px; }
   .cards .tile { padding: 20px; gap: 8px; }
+  .group { gap: 8px; }
 }
 
 /* Under 721px tall (a 13-inch laptop with browser toolbars) the fit is tighter again (spec R5b.7 rule 6). */

@@ -3,22 +3,18 @@
 .page { display: flex; flex-direction: column; gap: 20px; flex: 1; min-height: 0; }
 .line { margin: 0; font-size: 18px; font-weight: 500; }
 
-/* The same boxes as the Button primary and outline md, but real links so navigation works without script. */
+/* The same boxes as the Button primary and outline md, but real links so navigation works without script. Hover, press and focus come from the app theme layer (data-ctl). */
 .cta, .outline {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 24px; box-sizing: border-box;
-  border-radius: 14px; font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
-  transition: transform var(--t-press) var(--ease-out), background var(--t-in) var(--ease-out);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--ctl-h); padding: 0 24px; box-sizing: border-box;
+  border-radius: var(--ctl-r); font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
 }
-.cta { background: var(--forest); color: var(--on-harbour); border: 0; }
-.cta:hover { background: var(--harbour); }
-.outline { background: var(--sheet); color: var(--ink); border: 2px solid var(--ink); }
+.cta { background: var(--forest); color: var(--on-harbour); border: var(--bw) solid var(--forest); }
+.outline { background: var(--sheet); color: var(--ink); border: var(--bw) solid var(--ink); }
 .outline:disabled { opacity: 0.5; cursor: default; }
-.cta:active, .outline:active { transform: translateY(1px) scale(0.98); }
-.cta:focus-visible, .outline:focus-visible { outline: 2px solid var(--harbour); outline-offset: 3px; }
 
 /* Inputs and selects inside a Field: one notch above the primitive's own rule so these win regardless of stylesheet order. */
 .page label input, .page label select {
-  height: 52px; padding: 0 16px; box-sizing: border-box; border: 1.5px solid var(--field-border); border-radius: var(--r-btn);
+  height: var(--ctl-h); padding: 0 16px; box-sizing: border-box; border: var(--bw) solid var(--field-border); border-radius: var(--ctl-r);
   background: var(--sheet); color: var(--ink); font-family: inherit; font-size: 18px; font-weight: 500; min-width: 0;
 }
 .page label input.bigin { height: 64px; font-family: var(--font-sans); font-size: 30px; font-weight: 600; }
@@ -43,10 +39,10 @@
 .brow[data-same="false"] .cell { font-weight: 600; }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex: none; }
 .textLink { font-size: 18px; font-weight: 600; color: var(--harbour); text-decoration: underline; }
-.textLink:focus-visible { outline: 2px solid var(--harbour); outline-offset: 3px; }
 
 /* Stress test */
-.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; flex: 1; min-height: 0; }
+/* Both columns stretch to the row; the left one keeps its content at the top. */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: stretch; flex: 1; min-height: 0; }
 .left { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .coverName { margin: 0; font-size: 18px; font-weight: 600; }
 .quick { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -59,10 +55,11 @@
 .split { height: 14px; border-radius: 7px; background: var(--fog); overflow: hidden; flex: none; }
 .split[data-pay="true"] { background: var(--bad); }
 .split i { display: block; height: 100%; background: var(--ok); }
-.lines { display: flex; flex-direction: column; }
-.lineRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; border-bottom: 1.5px solid var(--line); box-sizing: border-box; font-size: 18px; }
+/* One two-column grid for all rows (subgrid), so every amount shares one right edge (spec R7.2 rule 6). */
+.lines { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 16px; }
+.lineRow { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; min-height: 46px; border-bottom: var(--bw) solid var(--line); box-sizing: border-box; font-size: 18px; }
 .lineRow span:first-child { font-weight: 500; }
-.lineRow span:last-child { font-weight: 600; }
+.lineRow span:last-child { font-weight: 600; text-align: right; }
 .lineRow[data-pay="true"] span:first-child { font-weight: 600; }
 .note { margin: 0; font-size: 18px; font-weight: 500; color: var(--graphite); }
 
@@ -74,8 +71,11 @@
 .alert { margin: 0; font-size: 18px; font-weight: 600; color: var(--bad); }
 .lead { margin: 0; max-width: 24ch; font-family: var(--font-serif); font-size: 28px; font-weight: 500; line-height: 1.2; }
 .count { margin: 0; font-size: 18px; font-weight: 600; flex: none; }
-.hlist { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: hidden; }
-.hrow { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) max-content; gap: 24px; align-items: center; min-height: 62px; border-bottom: 1.5px solid var(--line); box-sizing: border-box; }
+/* One three-column grid for all rows (subgrid), so name, address and cashless each keep one left edge (spec R7.2 rule 6). */
+.hlist { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) max-content; column-gap: 24px; align-content: start; }
+.hrow { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: stretch; min-height: 62px; border-bottom: var(--bw) solid var(--line); box-sizing: border-box; }
+.hrow > * { align-content: center; }
+.hrow > :last-child { display: flex; align-items: center; }
 .hname, .haddress { display: block; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 18px; }
 .hname { font-weight: 600; }
 .haddress { font-weight: 500; }

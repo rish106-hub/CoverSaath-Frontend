@@ -3,6 +3,7 @@ import type { ReferenceProducts, ReferenceQuery } from "./reference-contract";
 import type { MemberAdapter, ScenarioAdapter } from "./scenarios";
 import type { HospitalView, ThreadView, TurnEvent, TurnInput } from "./chat-contract";
 import type { Candidates, Confirmed, CreationIssue, HoldingsView, ConfirmProduct, Conflicts, DeclarationInput, DeclarationUpdateInput, DeclarationView, DueInput, DueState, DueView, Facts, HoldingDocuments, HoldingView, LinkDocumentInput, Linked, PayDueInput, PremiumInput, PremiumView, ReadingConfirmed, ResolveConflict, Resolved } from "./covers-contract";
+import type { CoverProfile, SetupAnswer, SetupView } from "./setup-contract";
 import type { DocumentKind, PolicyType } from "./documents-contract";
 import type { AskQuestion, CatalogueReview, ConfirmPolicyProfile, CoveragePreview, HandoffQuery, PassThrough, Passages } from "./evidence-contract";
 
@@ -208,6 +209,26 @@ export interface CoversAdapter {
   coverMemory(): Promise<string>;
 }
 
+/**
+ * Policy setup after an upload: the backend serves one step at a time (wording, buttons, rules) and the page renders it and sends taps
+ * back. Rejects with AdapterError: BACKEND_BAD_RESPONSE for a view this app cannot read (the page shows a reload state),
+ * SETUP_STEP_INVALID and SETUP_REVISION_CONFLICT (409, re-read the step silently), SETUP_ANSWER_INVALID (400), CONSENT_REQUIRED (403),
+ * HOLDINGS_DISABLED, NOT_FOUND.
+ */
+export interface SetupAdapter {
+  /** The current step of one holding. */
+  view(holdingId: string): Promise<SetupView>;
+  /** One answer (`ifMatch` is the revision the person saw). Answers with the next step. */
+  answer(holdingId: string, answer: SetupAnswer): Promise<SetupView>;
+  /** Grants the setup consent the step view asked for. The server posts the backend's own request; `key` makes a retry safe. */
+  grantConsent(holdingId: string, key: string): Promise<void>;
+}
+
+/** The "Your cover" profile of the household: every holding with its setup step, headline facts and confirmed people. Owner only, read only. */
+export interface CoverProfileAdapter {
+  get(): Promise<CoverProfile>;
+}
+
 /** Chat about the household's cover: a thread, then streamed turns. The browser never sees the backend token or calls the backend. */
 export interface ChatAdapter {
   /** Opens a thread, optionally about one cover. Rejects with AdapterError. */
@@ -247,6 +268,8 @@ export type Adapters = {
   reference: ReferenceAdapter;
   evidence: EvidenceAdapter;
   covers: CoversAdapter;
+  setup: SetupAdapter;
+  coverProfile: CoverProfileAdapter;
   chat: ChatAdapter;
 };
 

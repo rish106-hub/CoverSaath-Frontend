@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { adapters } from "@/adapters";
 import { MAX_UPLOAD_BYTES, POLICY_TYPES, POLICY_TYPE_LABEL, errorText, type PolicyType } from "@/adapters/documents-contract";
@@ -16,7 +17,6 @@ import { canRetry, checkSchedule, emptySlot, pickFile, runSchedule, type Slot } 
 import { payments, type PolicySlots } from "@/adapters/payments";
 import { confirmPay, payCopy, realPayDeps, runPay, type PayState } from "./pay-flow";
 import { POLL_MAX, POLL_MS, STAGE_COPY, STAGE_ORDER, WIZARD_STEPS, guideFor, screenOf, stepOf, type ReadingStage } from "./wizard-copy";
-import { PeopleStep } from "./PeopleStep";
 import { WizardArt } from "./WizardArt";
 import { toPolicyView, type HeadlineLine } from "@/adapters/real-policy";
 import s from "./wizard.module.css";
@@ -43,7 +43,8 @@ export function AddCoverView() {
   const [q, setQ] = useState("");
   const [found, setFound] = useState<{ productId: string; productName: string }[] | null>(null);
   const [done, setDone] = useState(false);
-  const [peopleDone, setPeopleDone] = useState(false);
+  // The people step now lives on /covers/setup, so the wizard never marks it done itself.
+  const [peopleDone] = useState(false);
   const [over, setOver] = useState(false);
   const [checking, setChecking] = useState(false);
   const [slots, setSlots] = useState<PolicySlots | null>(null);
@@ -261,6 +262,12 @@ export function AddCoverView() {
   });
   const step = stepOf(screen);
 
+  // Plan confirmed: the household declares each person's conditions on the setup screens, so Knowvia knows them before chat.
+  const router = useRouter();
+  useEffect(() => {
+    if (screen === "people" && holdingId) router.replace(`/covers/setup?holding=${encodeURIComponent(holdingId)}`);
+  }, [screen, holdingId, router]);
+
   // The result screen shows the headline values that were read. One call on arrival; a failed call or a missing holding shows no cards.
   const [coverFacts, setCoverFacts] = useState<HeadlineLine[]>([]);
   useEffect(() => {
@@ -289,11 +296,11 @@ export function AddCoverView() {
 
   const label = (c: CandidateView) => `${c.insurerName} – ${c.productName}`;
   const chooseFile = () => scheduleInput.current?.click();
-  const signInLink = <Link className={s.link} href="/signin">Sign in</Link>;
+  const signInLink = <Link className={s.link} data-ctl="text" href="/signin">Sign in</Link>;
   const errorLine = error ? <InlineStatus kind="error">{errorText(error)} {error === "UNAUTHENTICATED" ? signInLink : null}</InlineStatus> : null;
   const heading = (text: string) => <h1 className={s.h1}>{text}</h1>;
 
-  // The picture on the left of the two-column screens; the people screen draws its own in PeopleStep.
+  // The picture on the left of the two-column screens.
   const artKind = screen === "consent" || screen === "find" || screen === "reading" ? "doc" : screen === "pay" ? "pay" : null;
 
   let content: ReactNode = null;
@@ -317,7 +324,7 @@ export function AddCoverView() {
             <li>Check it for harmful content.</li>
             <li>Read its text and pull out the cover details, such as sum insured and waiting periods.</li>
           </ul>
-          <div><Link className={s.link} href="/privacy">Privacy</Link></div>
+          <div><Link className={s.link} data-ctl="text" href="/privacy">Privacy</Link></div>
           {errorLine}
         </>
       );
@@ -412,9 +419,9 @@ export function AddCoverView() {
           main = <Button size="lg" disabled={busy} onClick={() => void retrySchedule()}>Try again</Button>;
           secondary = <Button variant="outline" size="lg" disabled={busy} onClick={chooseFile}>Choose another PDF</Button>;
         } else main = <Button size="lg" disabled={busy} onClick={chooseFile}>Choose another PDF</Button>;
-      } else if (guide.action === "policies") main = <Link className={s.linkPrimary} href="/policies">Open my policies</Link>;
-      else if (guide.action === "signin") main = <Link className={s.linkPrimary} href="/signin">Sign in</Link>;
-      else main = <Link className={s.linkPrimary} href="/home">Go to Home</Link>;
+      } else if (guide.action === "policies") main = <Link className={s.linkPrimary} data-ctl="primary" href="/policies">Open my policies</Link>;
+      else if (guide.action === "signin") main = <Link className={s.linkPrimary} data-ctl="primary" href="/signin">Sign in</Link>;
+      else main = <Link className={s.linkPrimary} data-ctl="primary" href="/home">Go to Home</Link>;
       break;
     }
     case "plan": {
@@ -484,7 +491,7 @@ export function AddCoverView() {
         </>
       );
       main = error === "UNAUTHENTICATED"
-        ? <Link className={s.linkPrimary} href="/signin">Sign in</Link>
+        ? <Link className={s.linkPrimary} data-ctl="primary" href="/signin">Sign in</Link>
         : <Button size="lg" onClick={() => void (holdingId ? loadCandidates(holdingId) : undefined)}>Try again</Button>;
       break;
     case "cover": {
@@ -510,11 +517,11 @@ export function AddCoverView() {
       );
       secondary = (
         <div className={s.bottomEnd}>
-          <Link className={s.linkOutline} href={`/covers/review?holding=${id}`}>See what we found</Link>
-          <Link className={s.linkOutline} href={`/covers/declarations?holding=${id}`}>Add health details</Link>
+          <Link className={s.linkOutline} data-ctl="outline" href={`/covers/review?holding=${id}`}>See what we found</Link>
+          <Link className={s.linkOutline} data-ctl="outline" href={`/covers/declarations?holding=${id}`}>Add health details</Link>
         </div>
       );
-      main = <Link className={s.linkPrimary} href={`/policies/${id}`}>Open my policy</Link>;
+      main = <Link className={s.linkPrimary} data-ctl="primary" href={`/policies/${id}`}>Open my policy</Link>;
       break;
     }
     case "people":
@@ -524,7 +531,7 @@ export function AddCoverView() {
   return (
     <div className={s.frame} data-screen={screen}>
       <header className={s.top}>
-        <BrandMark size={28} />
+        <div className={s.topStart}><BrandMark size={28} /></div>
         <ol className={s.steps} aria-label="Steps">
           {WIZARD_STEPS.map((name, i) => (
             <li key={name} className={s.step} aria-current={i + 1 === step ? "step" : undefined} data-done={i + 1 < step ? "true" : undefined}>
@@ -541,14 +548,14 @@ export function AddCoverView() {
             </li>
           ))}
         </ol>
-        <Link className={`${s.linkOutline} ${s.close}`} href="/home">Close</Link>
+        <div className={s.topEnd}><Link className={s.linkOutline} data-ctl="outline" href="/home">Close</Link></div>
       </header>
-      {screen === "people" ? (
-        <PeopleStep onDone={() => setPeopleDone(true)} />
-      ) : (
+      {screen === "people" ? null : (
         <>
           <div
             className={s.middle}
+            key={screen}
+            data-enter
             onDragOver={screen === "find" ? (e) => { e.preventDefault(); setOver(true); } : undefined}
             onDragLeave={screen === "find" ? () => setOver(false) : undefined}
             onDrop={screen === "find" ? (e) => { e.preventDefault(); setOver(false); void takeSchedule(e.dataTransfer.files[0]); } : undefined}

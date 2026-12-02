@@ -11,6 +11,7 @@ import { MicGlyph } from "@/components/agent/VoiceIcons";
 import { voiceOnHold } from "@/components/agent/voice-hold";
 import { PageTitle, SectionHeading } from "@/components/type";
 import { FALLBACK_NOTICE } from "@/agent/voice-gnani";
+import { SetupGate } from "./SetupGate";
 import { ChatConsentCard, WithdrawConsent, useChatConsent } from "./ChatConsent";
 import { useHoldings } from "@/components/covers/use-holdings";
 import { statusText } from "@/components/covers/format";
@@ -52,6 +53,9 @@ export function announcementOf(all: Msg[]): string {
   const last = all[all.length - 1];
   return last && last.role === "assistant" && !last.busy && last.answer ? last.text : "";
 }
+
+/** How long chat waits for the setup check before it opens as usual. A slow backend must never block a question. */
+const SETUP_CHECK_MS = 3000;
 
 const codeOf = (e: unknown): string => (e instanceof AdapterError ? e.code : "BACKEND_UNREACHABLE");
 
@@ -127,6 +131,29 @@ function Citations({ a }: { a: TurnAnswer }) {
   );
 }
 
+/** The insurer helpline or e-mail the backend guard attached. The BFF contract already refused anything but a toll-free number or an e-mail; the link is a plain tel: or mailto:, no call button. */
+export function contactHref(c: { kind: "phone" | "email"; value: string }): string {
+  return c.kind === "phone" ? `tel:${c.value.replace(/\D/g, "")}` : `mailto:${encodeURIComponent(c.value)}`;
+}
+
+// FOR LEGAL REVIEW: grievance rows use fixed labels here, not the backend's "Call your insurer" wording, so no row reads as a call button.
+const GRIEVANCE_LABELS = { phone: "Grievance helpline", email: "Grievance e-mail" } as const;
+
+function ContactActions({ a }: { a: TurnAnswer }) {
+  const rows = (a.card?.actions ?? []).flatMap((x) => (x.contact ? [{ kind: x.kind, contactId: x.contactId, label: x.kind === "grievance_path" ? GRIEVANCE_LABELS[x.contact.kind] : x.label, contact: x.contact }] : []));
+  if (rows.length === 0) return null;
+  return (
+    <ul className={s.contacts} aria-label="Insurer contact">
+      {rows.map((r, i) => (
+        <li key={`${r.kind}-${r.contactId ?? ""}-${i}`}>
+          <span>{r.label}</span>
+          <a href={contactHref(r.contact)}>{r.contact.value}</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Checks({ a }: { a: TurnAnswer }) {
   const checks = a.computed?.checks ?? [];
   if (checks.length === 0) return null;
@@ -164,6 +191,24 @@ export function ChatView() {
     mounted.current = true;
     return () => { mounted.current = false; abort.current?.abort(); clearTimeout(slowTimer.current); };
   }, []);
+  // Setup gate. Fails open: any error (HOLDING_NOT_FOUND, HOLDINGS_DISABLED, BACKEND_UNREACHABLE, BACKEND_BAD_RESPONSE, anything else),
+  // a timeout or no holding means chat as before. `checked` is keyed by holding so a stale answer never gates another cover.
+  const [checked, setChecked] = useState<{ id: string; notReady: boolean } | null>(null);
+  // Component state only: the next mount, or another holding, shows the gate again.
+  const [skippedId, setSkippedId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!holdingId) return;
+    let live = true;
+    const settle = (notReady: boolean) => { if (live) setChecked({ id: holdingId, notReady }); };
+    const timer = setTimeout(() => settle(false), SETUP_CHECK_MS);
+    (async () => adapters.setup.view(holdingId))().then(
+      (v) => { clearTimeout(timer); settle(v.step !== "ready"); },
+      () => { clearTimeout(timer); settle(false); },
+    );
+    return () => { live = false; clearTimeout(timer); };
+  }, [holdingId]);
+  const checkingSetup = Boolean(holdingId) && checked?.id !== holdingId;
+  const gated = Boolean(holdingId) && checked?.id === holdingId && checked?.notReady && skippedId !== holdingId;
   // A different cover is a different conversation.
   useEffect(() => { thread.current = null; }, [holdingId]);
 
@@ -267,6 +312,8 @@ export function ChatView() {
         </SectionHeading>
       ) : null}
 
+      {checkingSetup ? <Skeleton shape="chat" /> : gated && holdingId ? <SetupGate holdingId={holdingId} onSkip={() => setSkippedId(holdingId)} /> : (
+      <>
       <SectionHeading title="Conversation" description="Answers come from your own documents and the insurer's wording, with the facts shown.">
         {first ? (
           <div className={s.prompts} role="group" aria-label="Suggested questions">
@@ -284,6 +331,7 @@ export function ChatView() {
                 {m.answer?.modelStatus === "numbers_unverified" ? <p className={s.quiet} data-role="numbers-unverified">The figures in this answer are not matched to a fact in your cover.</p> : null}
                 {m.answer ? <FactChips a={m.answer} /> : null}
                 {m.answer ? <Citations a={m.answer} /> : null}
+                {m.answer ? <ContactActions a={m.answer} /> : null}
                 {m.answer ? <Checks a={m.answer} /> : null}
                 {m.answer && m.answer.openConflicts.length > 0 ? <p className={s.quiet}>Some details in your cover are not settled. <Link href="/covers/review">Review them</Link>.</p> : null}
                 {m.answer?.intent === "network_hospitals" ? <p className={s.quiet}><Link href="/hospitals">Open network hospitals</Link></p> : null}
@@ -313,6 +361,9 @@ export function ChatView() {
         {canSpeak ? <p className={s.quiet}>{adapters.voice.notice ?? ""} The words you speak are saved with this conversation.</p> : null}
         {note ? <p className={s.note} role="status">{note}</p> : null}
       </form>
+
+      </>
+      )}
 
       {consent === true ? <WithdrawConsent c={cc} /> : null}
 

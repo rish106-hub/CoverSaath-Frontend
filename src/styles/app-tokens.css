@@ -1,0 +1,98 @@
+/*
+ * Flat app tokens for the signed-in app: solid palette signals, one type scale, legacy token remap.
+ * Why it exists: the audit (docs/design/art-direction-audit-2026-12.md, sections 3.2, 4.2, 4.3) found 20 rendered
+ * type sizes and gradient/tint colours. This file is the single source for the new values.
+ * Why keyed on data-surface="app" and not .kv-app: the frozen opening page (SignIn) also uses .kv-app and must
+ * not be restyled. app-theme.css and tokens.css are not edited; this file loads after them and overrides inside the scope.
+ * The dark selectors repeat the values so a stored dark preference cannot change the app look.
+ */
+html:has([data-surface="app"]),
+[data-surface="app"],
+html[data-theme="dark"]:has([data-surface="app"]),
+[data-theme="dark"] [data-surface="app"] {
+  /* Solid signal tints, inks and rails (section 4.2). Signals are dots, bars and rings; values use the -ink tokens. */
+  --ok-ink: #1c7a43;
+  --warn-ink: #7a5207;
+  --orange-ink: #a8471a;
+  --bad-ink: #a32a22;
+  --ok-tint: #d5ecde;
+  --warn-tint: #f9ecd5;
+  --orange-tint: #f9e2d4;
+  --bad-tint: #fbe4e1;
+  --tide-hover: #2d5255;
+  --tide-line: #2d5255;
+  --sos-on-tide: #ffb4a6;
+  /* Decision 5: the yellow dot meets 3:1 non-text contrast on white (3.72:1). The canvas value #e0a02b gave 2.27:1. */
+  --warn: #b07a12;
+
+  /* One type scale: 16, 18, 20, 24, 32, 44, 56 (section 3.2). Each token is a whole font shorthand. */
+  --type-display: 500 44px/1.1 var(--font-serif);
+  --type-h1: 500 32px/1.15 var(--font-serif);
+  --type-h2: 600 24px/1.25 var(--font-sans);
+  --type-h3: 600 20px/1.3 var(--font-sans);
+  --type-body: 500 18px/1.5 var(--font-sans);
+  --type-body-strong: 600 18px/1.5 var(--font-sans);
+  --type-label: 600 16px/1.4 var(--font-sans);
+  --type-button: 600 18px/1.2 var(--font-sans);
+  --type-num: 700 32px/1.1 var(--font-sans);
+  --type-num-hero: 600 56px/1 var(--font-serif);
+
+  /* Third font family removed inside the app. */
+  --font-mono: var(--font-sans);
+
+  /* Legacy landing-palette tokens remapped to the app palette (section 4.3), kept until the last screen task lands. */
+  --white-fixed: var(--sheet);
+  --rec-bg: var(--mist);
+  --rec-ink: var(--tide);
+  --rec-border: var(--line);
+  --coral: var(--bad-tint);
+  --coral-ink: var(--bad-ink);
+  --coral-fixed: var(--bad-tint);
+  --signal-fixed: var(--orange);
+  --mist-on-ink: var(--mint);
+  --sea-on-ink: var(--mint);
+  --line-on-ink: var(--tide-line);
+  --line-on-ink-soft: var(--tide-line);
+  --graphite-on-ink: var(--fog);
+  --graphite-on-ink-2: var(--fog);
+  --graphite-on-ink-3: var(--fog);
+  --sunken-on-ink: var(--tide-hover);
+  --signal-on-ink: var(--sos-on-tide);
+  --line-fixed: var(--line);
+  --line-strong-fixed: var(--line);
+  --graphite-fixed: var(--graphite);
+  --sunken-fixed: var(--sunken);
+  --mist-fixed: var(--mist);
+  --tone-warm-fixed: var(--gold-tint);
+  --tone-sand-fixed: var(--gold-tint);
+  --tone-coral-soft-fixed: var(--bad-tint);
+  --tone-lilac-fixed: var(--mist);
+  --tone-violet-fixed: var(--mist);
+  --tone-ochre-fixed: var(--gold-tint);
+  --black-fixed: var(--ink);
+}
+
+/* Short laptops step the four large tokens down exactly one scale step; body and label never change. */
+@media (max-height: 860px) {
+  html:has([data-surface="app"]),
+  [data-surface="app"] {
+    --type-display: 500 32px/1.1 var(--font-serif);
+    --type-h1: 500 24px/1.2 var(--font-serif);
+    --type-num: 700 24px/1.15 var(--font-sans);
+    --type-num-hero: 600 44px/1 var(--font-serif);
+  }
+}
+
+@media (max-height: 720px) {
+  html:has([data-surface="app"]),
+  [data-surface="app"] {
+    --type-num-hero: 600 32px/1 var(--font-serif);
+  }
+}
+
+/* Danger hover is a solid colour, not a brightness filter (flat rule; buttons.css:30 is shared with the landing page). */
+[data-surface="app"] .k-btn--danger:hover {
+  filter: none;
+  background: var(--bad-ink);
+  border-color: var(--bad-ink);
+}

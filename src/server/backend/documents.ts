@@ -86,6 +86,10 @@ const BY_CODE: Record<string, [number, AppError["code"], boolean]> = {
   // Holdings and facts (backend ADR 0032). Only the code is read; the backend message never leaves.
   HOLDINGS_DISABLED: [503, "HOLDINGS_DISABLED", false],
   HOLDING_NOT_FOUND: [404, "NOT_FOUND", false],
+  // Holding setup (CoverSaath holding-setup-service.js). The page re-reads the step on a 409 and tells the person on a 400.
+  SETUP_STEP_INVALID: [409, "SETUP_STEP_INVALID", false],
+  SETUP_REVISION_CONFLICT: [409, "SETUP_REVISION_CONFLICT", false],
+  SETUP_ANSWER_INVALID: [400, "SETUP_ANSWER_INVALID", false],
   HOLDING_NOT_READY: [409, "NOT_READY", true],
   HOLDING_TRANSITION_INVALID: [409, "NOT_READY", false],
   HOLDING_DOCUMENT_NOT_READABLE: [409, "NOT_READY", true],

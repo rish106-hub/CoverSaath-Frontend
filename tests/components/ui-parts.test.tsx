@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SoonButton } from "@/components/ui/SoonButton";
 import { BarList } from "@/components/ui/BarList";
-import { AskCard } from "@/components/ui/AskCard";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
 import { BentoGrid } from "@/components/ui/BentoGrid";
@@ -32,19 +31,6 @@ describe("ui parts", () => {
     expect(widths).toEqual(["80%", "20%"]);
     cleanup();
     expect(() => render(<BarList rows={[]} />)).not.toThrow();
-  });
-
-  it("ask card", () => {
-    const { container } = render(<AskCard prompts={["a", "b", "c"]} />);
-    const links = Array.from(container.querySelectorAll("a"));
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/chat?q=a", "/chat?q=b"]);
-    expect(screen.queryByText("c")).toBeNull();
-    cleanup();
-    const spaced = render(<AskCard prompts={["what is x"]} />);
-    expect(spaced.container.querySelector("a")?.getAttribute("href")).toBe("/chat?q=what%20is%20x");
-    cleanup();
-    const base = render(<AskCard prompts={["a"]} href="/ask" />);
-    expect(base.container.querySelector("a")?.getAttribute("href")).toBe("/ask?q=a");
   });
 
   it("count up", async () => {

@@ -1,0 +1,101 @@
+{
+  "status": 200,
+  "body": {
+    "version": "holding-setup/v2",
+    "step": "other_conditions",
+    "holdingId": "holding-1",
+    "revision": 3,
+    "legalReview": "pending",
+    "jobs": {
+      "reading": "done",
+      "wording": "done"
+    },
+    "consent": {
+      "needed": false,
+      "purpose": "profile_intake",
+      "grantRequest": null
+    },
+    "members": [
+      {
+        "rowId": "row-r1",
+        "memberId": "member-owner",
+        "displayName": "Ravi Verma",
+        "relationToOwner": "self"
+      },
+      {
+        "rowId": "row-r2",
+        "memberId": "member-r2",
+        "displayName": "Asha Verma",
+        "relationToOwner": "spouse"
+      }
+    ],
+    "prompt": "Is there anything else you did not tell the insurer about?",
+    "why": "These are conditions you have not told the insurer. We use them to work out waiting periods.",
+    "items": [
+      {
+        "rowId": "row-r1",
+        "memberId": "member-owner",
+        "displayName": "Ravi Verma",
+        "relationToOwner": "self",
+        "kind": "choose_many",
+        "buttons": [
+          {
+            "value": "diabetes",
+            "label": "Diabetes"
+          },
+          {
+            "value": "hypertension",
+            "label": "Hypertension"
+          },
+          {
+            "value": "asthma",
+            "label": "Asthma"
+          },
+          {
+            "value": "heart_disease",
+            "label": "Heart disease"
+          },
+          {
+            "value": "thyroid",
+            "label": "Thyroid"
+          },
+          {
+            "value": "kidney",
+            "label": "Kidney disease"
+          },
+          {
+            "value": "cancer_history",
+            "label": "Cancer history"
+          },
+          {
+            "value": "mental_health",
+            "label": "Mental health"
+          },
+          {
+            "value": "other",
+            "label": "Other"
+          }
+        ],
+        "edgeOptions": [
+          {
+            "value": "other",
+            "label": "Other condition",
+            "typedInput": "other_condition_label"
+          }
+        ]
+      }
+    ],
+    "buttons": [
+      {
+        "kind": "confirm",
+        "value": "save",
+        "label": "Save"
+      },
+      {
+        "kind": "confirm",
+        "value": "skip",
+        "label": "Skip"
+      }
+    ]
+  }
+}
