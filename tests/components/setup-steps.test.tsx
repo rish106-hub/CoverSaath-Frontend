@@ -144,6 +144,51 @@ describe("answers are one POST with the contract's shape", () => {
     expect(box("None").checked).toBe(false);
   });
 
+  const asha = () => within(row("Asha Verma"));
+  const chip = (n: string) => asha().getByRole("checkbox", { name: n }) as HTMLInputElement;
+
+  it("Not sure rides with a real condition: added keeps it and notSure is true", async () => {
+    await mountDeclared();
+    none("Ravi Verma");
+    fireEvent.click(chip("Diabetes"));
+    fireEvent.click(chip("Not sure"));
+    h.answer.mockResolvedValue(parsed("ready.json"));
+    fireEvent.click(main());
+    await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
+    const sent = h.answer.mock.calls[0][1];
+    expect(sent.answers.members[1]).toEqual({ rowId: "row-r2", keptListed: [], added: ["diabetes"], notSure: true });
+    expect(answerIn.safeParse(sent).success).toBe(true);
+  });
+
+  it("ticking None after Not sure clears it and sends no notSure key", async () => {
+    await mountDeclared();
+    none("Ravi Verma");
+    fireEvent.click(chip("Diabetes"));
+    fireEvent.click(chip("Not sure"));
+    fireEvent.click(chip("None"));
+    expect(chip("Not sure").checked).toBe(false);
+    h.answer.mockResolvedValue(parsed("ready.json"));
+    fireEvent.click(main());
+    await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
+    const member = h.answer.mock.calls[0][1].answers.members[1];
+    expect(member).toEqual({ rowId: "row-r2", keptListed: [], added: ["none"] });
+    expect("notSure" in member).toBe(false);
+  });
+
+  it("Not sure alone cannot be ticked and does not answer the row", async () => {
+    await mountDeclared();
+    none("Ravi Verma");
+    expect(chip("Not sure").disabled).toBe(true);
+    expect(chip("Not sure").checked).toBe(false);
+    expect(main().disabled).toBe(true);
+  });
+
+  it("Not sure is disabled while only None is ticked", async () => {
+    await mountDeclared();
+    fireEvent.click(chip("None"));
+    expect(chip("Not sure").disabled).toBe(true);
+  });
+
   it("confirm_people needs an action per row and a relation for confirm; the suggestion is preselected", async () => {
     const view = parsed("confirm-people.json");
     h.view.mockResolvedValue(view);

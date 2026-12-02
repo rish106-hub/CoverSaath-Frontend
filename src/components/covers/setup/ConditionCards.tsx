@@ -1,7 +1,7 @@
 "use client";
 
 // ConditionCards: the declared conditions step. Conditions printed in the policy arrive pre-ticked (keptListed); the owner adds the
-// rest from the backend's buttons (added). "None" stands alone among the added chips, "Not sure" is a flag, and "Other" needs a 2-60
+// rest from the backend's buttons (added). "None" stands alone among the added chips, "Not sure" is a flag that only qualifies a real condition (the backend rejects it with None), and "Other" needs a 2-60
 // character label. Rejected alternative: letting a pre-ticked chip count as the answer, because the backend needs an explicit
 // added list per person, so each row still needs one tap.
 import { useState } from "react";
@@ -28,7 +28,7 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
   const [rows, setRows] = useState<Record<string, Row>>(() =>
     Object.fromEntries(view.items.map((i) => [i.rowId, { kept: i.listed.map((l) => l.conditionId), added: [], other: "", notSure: false }])));
   const patch = (rowId: string, p: Partial<Row>) => setRows((r) => ({ ...r, [rowId]: { ...r[rowId], ...p } }));
-  const answered = (r: Row) => (r.added.length > 0 || r.notSure) && (!r.added.includes("other") || labelOk(r.other));
+  const answered = (r: Row) => r.added.length > 0 && (!r.added.includes("other") || labelOk(r.other));
   const ready = view.items.every((i) => answered(rows[i.rowId]));
 
   const send = () => {
@@ -40,7 +40,7 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
       return {
         rowId: i.rowId,
         keptListed: r.kept.filter(isCondition),
-        added: (r.notSure ? ["none"] : r.added).filter((v): v is Condition | "none" => v === "none" || isCondition(v)),
+        added: r.added.filter((v): v is Condition | "none" => v === "none" || isCondition(v)),
         ...(withOther ? { otherLabel: r.other.trim() } : {}),
         ...(r.notSure ? { notSure: true } : {}),
       };
@@ -64,14 +64,14 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
             <ChipGroup
               legend={i.displayName} name={`added-${i.rowId}`} mode="many" selected={r.added}
               options={i.buttons.filter((b) => !listedIds.includes(b.value))}
-              onChange={(next) => patch(i.rowId, { added: nextAdded(r.added, next), notSure: false })}
+              onChange={(next) => { const added = nextAdded(r.added, next); patch(i.rowId, { added, notSure: r.notSure && added.some((v) => v !== "none") }); }}
             />
             {r.added.includes("other") && otherEdge ? (
               <input className={s.textField} aria-label={otherEdge.label} minLength={2} maxLength={60} value={r.other} onChange={(ev) => patch(i.rowId, { other: ev.target.value })} />
             ) : null}
             {notSureEdge ? (
               <label className={s.choice}>
-                <input type="checkbox" checked={r.notSure} onChange={(ev) => patch(i.rowId, ev.target.checked ? { notSure: true, added: [] } : { notSure: false })} />
+                <input type="checkbox" checked={r.notSure} disabled={!r.added.some((v) => v !== "none")} onChange={(ev) => patch(i.rowId, { notSure: ev.target.checked })} />
                 <span>{notSureEdge.label}</span>
               </label>
             ) : null}
