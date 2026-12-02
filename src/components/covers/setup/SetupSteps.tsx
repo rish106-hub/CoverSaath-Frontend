@@ -1,0 +1,158 @@
+"use client";
+
+// SetupSteps: client step switch for /covers/setup?holding=<id>. It renders the setup step the backend serves through adapters.setup
+// and sends the owner's taps back as one answer per step, so the owner reaches the ready step. The app holds no setup wording, step
+// order or rules: a view the contract cannot parse is a Reload state, never a half-rendered step.
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { adapters } from "@/adapters";
+import type { z } from "zod";
+import type { SetupAnswer, SetupView, peopleView } from "@/adapters/setup-contract";
+import { Button } from "@/components/ui";
+import { POLL_MAX, POLL_MS } from "@/components/covers/wizard-copy";
+import { ConditionCards } from "./ConditionCards";
+import { ConsentCard } from "./ConsentCard";
+import { InsurerCard } from "./InsurerCard";
+import { OptionalConditions } from "./OptionalConditions";
+import { PeopleCards } from "./PeopleCards";
+import { ReadySummary } from "./ReadySummary";
+import { DECLARED_STEP, OTHER_STEP, PEOPLE_STEP, POLICY_STEP } from "./steps";
+import s from "./setup.module.css";
+
+/** An answer without its revision: SetupSteps adds `ifMatch` from the view the person saw. */
+export type Draft = SetupAnswer extends infer A ? (A extends { ifMatch: number } ? Omit<A, "ifMatch"> : never) : never;
+
+// The backend gives people and conditions steps no main-button wording, so this one word is the only app-owned label for them.
+const SAVE_LABEL = "Save";
+
+const codeOf = (e: unknown): string => (typeof e === "object" && e !== null && "code" in e && typeof (e as { code: unknown }).code === "string" ? (e as { code: string }).code : "");
+const isPeople = (v: SetupView): v is z.infer<typeof peopleView> => v.step === PEOPLE_STEP && !isWait(v);
+const isWait = (v: SetupView): boolean => v.step === PEOPLE_STEP && "reading" in v && (v.reading === "queued" || v.reading === "running");
+
+export function SetupSteps() {
+  const holdingId = useSearchParams().get("holding");
+  if (!holdingId) {
+    return (
+      <main className={s.page}>
+        <Link href="/covers/add" className={s.linkPrimary}>Add a policy</Link>
+      </main>
+    );
+  }
+  return <SetupFlow holdingId={holdingId} />;
+}
+
+function SetupFlow({ holdingId }: { holdingId: string }) {
+  const [view, setView] = useState<SetupView | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [consentForced, setConsentForced] = useState(false);
+  const [tick, setTick] = useState(0);
+  const polls = useRef(0);
+  const live = useRef(true);
+  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const next = await adapters.setup.view(holdingId);
+      if (!live.current) return;
+      setView(next);
+      setFailed(false);
+    } catch {
+      if (live.current) setFailed(true);
+    } finally {
+      if (live.current) setTick((t) => t + 1);
+    }
+  }, [holdingId]);
+
+  // First read of the step; the setState calls happen after the awaited adapter call, not synchronously.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void load(); }, [load]);
+
+  // Poll while the backend is still reading the policy; stop after POLL_MAX tries so a stuck job cannot poll forever.
+  useEffect(() => {
+    if (!view || !isWait(view)) { polls.current = 0; return; }
+    if (polls.current >= POLL_MAX) return;
+    const timer = setTimeout(() => { polls.current += 1; void load(); }, POLL_MS);
+    return () => clearTimeout(timer);
+  }, [view, tick, load]);
+
+  const send = async (draft: Draft) => {
+    if (!view) return;
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      const next = await adapters.setup.answer(holdingId, { ...draft, ifMatch: view.revision } as SetupAnswer);
+      if (live.current) { setView(next); setConsentForced(false); }
+    } catch (e) {
+      const code = codeOf(e);
+      if (code === "SETUP_REVISION_CONFLICT" || code === "SETUP_STEP_INVALID") await load();
+      else if (code === "CONSENT_REQUIRED") setConsentForced(true);
+      else if (code === "BACKEND_BAD_RESPONSE") { setView(null); await load(); }
+      else if (live.current) setSaveFailed(true);
+    } finally {
+      if (live.current) setSaving(false);
+    }
+  };
+
+  const allow = async (key: string) => {
+    try {
+      await adapters.setup.grantConsent(holdingId, key);
+      setConsentForced(false);
+      await load();
+    } catch {
+      setSaveFailed(true);
+    }
+  };
+
+  if (!view) {
+    return (
+      <main className={s.page}>
+        {failed ? <Button variant="outline" onClick={() => { setFailed(false); void load(); }}>Reload</Button> : null}
+      </main>
+    );
+  }
+
+  const heading = (
+    <>
+      <h1 className={s.h1}>{view.prompt}</h1>
+      {(view as { why?: string }).why ? <p className={s.lead}>{(view as { why?: string }).why}</p> : null}
+    </>
+  );
+  const error = saveFailed ? <p className={s.error} role="alert">That did not save. Try again.</p> : null;
+
+  let body: React.ReactNode;
+  if (isWait(view)) {
+    body = null;
+  } else if (view.step === POLICY_STEP) {
+    body = <InsurerCard view={view} saving={saving} onConfirm={(candidateId) => void send({ step: POLICY_STEP, answers: { choice: "confirm", candidateId }, inputKind: "tap" })} />;
+  } else if (isPeople(view)) {
+    body = (view.consent?.needed || consentForced)
+      ? <ConsentCard prompt={view.prompt} why={view.why} onAllow={allow} />
+      : <PeopleCards view={view} saving={saving} saveLabel={SAVE_LABEL} onSend={(d) => void send(d)} />;
+  } else if (view.step === DECLARED_STEP) {
+    body = <ConditionCards view={view} saving={saving} saveLabel={SAVE_LABEL} onSend={(d) => void send(d)} />;
+  } else if (view.step === OTHER_STEP) {
+    body = <OptionalConditions view={view} saving={saving} onSend={(d) => void send(d)} />;
+  } else if (view.step === "ready") {
+    body = <ReadySummary view={view} holdingId={holdingId} />;
+  } else {
+    // Version 1 condition steps are not rendered here: the owner reloads once the backend serves version 2.
+    return (
+      <main className={s.page}>
+        <Button variant="outline" onClick={() => void load()}>Reload</Button>
+      </main>
+    );
+  }
+
+  return (
+    <main className={s.page} data-step={view.step}>
+      {isWait(view) ? <p className={s.lead} role="status">{view.prompt}</p> : (consentShown(view, consentForced) ? null : heading)}
+      {body}
+      {error}
+    </main>
+  );
+}
+
+const consentShown = (v: SetupView, forced: boolean): boolean => isPeople(v) && !!(v.consent?.needed || forced);
