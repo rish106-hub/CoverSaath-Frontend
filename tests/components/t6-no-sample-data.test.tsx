@@ -10,6 +10,7 @@ vi.mock("@/adapters", async (orig) => ({
   adapters: {
     ...(await orig<typeof import("@/adapters")>()).adapters,
     covers: { holdings: async () => [{ id: "hold-1", status: "ready" }], hospitals: vi.fn() },
+    setup: { view: async () => ({ step: "ready" }) },
     chat: { startThread: vi.fn(), turn: vi.fn(), consent: async () => true, grantConsent: vi.fn(), revokeConsent: vi.fn() },
     voice: { supported: () => false, listen: vi.fn(), stop: vi.fn(), notice: "" },
   },

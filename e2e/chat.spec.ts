@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addSchedule } from "./add-cover";
+import { addSchedule, finishSetup } from "./add-cover";
 
 // Smoke for chat and hospitals against the mock adapter (no backend): ask a seeded question, see the streamed answer with facts chips, then
 // list hospitals for a seeded pincode. No browser call may go to /api/v1. The dev server runs with NEXT_PUBLIC_ADAPTERS=mock.
@@ -70,7 +70,7 @@ test("hospital list renders for a seeded pincode", async ({ page }) => {
   await expect(page.getByText(/We think this is/)).toBeVisible();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: /Yes, it is/ }).click();
-  await page.getByRole("button", { name: "Skip for now" }).click();
+  await finishSetup(page);
   await page.getByRole("link", { name: "See what we found" }).click();
   await page.locator("a.k-btn", { hasText: "Network hospitals" }).press("Enter");
 

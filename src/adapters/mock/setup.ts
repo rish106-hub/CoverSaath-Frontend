@@ -1,6 +1,7 @@
 import { AdapterError, type SetupAdapter } from "../types";
 import { answerIn, setupView, type SetupView } from "../setup-contract";
 import { delay } from "./delay";
+import { mockHoldingConfirmed } from "./covers";
 import policyWithUin from "./fixtures/holding-setup/v2/confirm-policy-with-uin.json";
 import policyNullUin from "./fixtures/holding-setup/v2/confirm-policy-null-uin.json";
 import policyNoCandidate from "./fixtures/holding-setup/v2/confirm-policy-no-candidate.json";
@@ -49,7 +50,7 @@ type Flow = { step: "confirm_policy" | "confirm_people" | "declared_conditions" 
 const flows = new Map<string, Flow>();
 const flowOf = (holdingId: string): Flow => {
   let f = flows.get(holdingId);
-  if (!f) flows.set(holdingId, (f = { step: "confirm_policy", revision: 0, consentGranted: false }));
+  if (!f) flows.set(holdingId, (f = { step: mockHoldingConfirmed(holdingId) ? "confirm_people" : "confirm_policy", revision: 0, consentGranted: false }));
   return f;
 };
 

@@ -17,6 +17,7 @@ const turn = vi.fn();
 vi.mock("@/adapters", () => ({
   adapters: {
     covers: { holdings: async () => holdings, hospitals: vi.fn() },
+    setup: { view: async () => ({ step: "ready" }) },
     chat: { startThread: async () => ({ id: "th", holdingId: "h1" }), turn: (...a: unknown[]) => turn(...a), consent: async () => true },
     voice: { supported: () => false, stop: vi.fn(), listen: vi.fn() },
   },

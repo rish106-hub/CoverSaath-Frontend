@@ -12,13 +12,13 @@ import type { Draft } from "./SetupSteps";
 import { PEOPLE_STEP } from "./steps";
 import s from "./setup.module.css";
 
-type PeopleStep = z.infer<typeof peopleView>;
+type PeopleView = z.infer<typeof peopleView>;
 type Action = Extract<Draft, { step: typeof PEOPLE_STEP }>["answers"]["members"][number]["action"];
 type Row = { action: string; relation: string; nameFix: string; fixOpen: boolean };
 type Added = { name: string; relation: string };
 const isRelation = (v: string): v is Relation => (RELATIONS as readonly string[]).includes(v);
 
-export function PeopleCards({ view, saving, saveLabel, onSend }: { view: PeopleStep; saving: boolean; saveLabel: string; onSend: (draft: Draft) => void }) {
+export function PeopleCards({ view, saving, saveLabel, onSend }: { view: PeopleView; saving: boolean; saveLabel: string; onSend: (draft: Draft) => void }) {
   const [rows, setRows] = useState<Record<string, Row>>(() =>
     Object.fromEntries(view.items.map((i) => [i.rowId, { action: "", relation: i.suggestedRelation ?? "", nameFix: "", fixOpen: false }])));
   const [added, setAdded] = useState<Added[]>([]);

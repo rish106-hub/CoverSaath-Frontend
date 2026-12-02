@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { finishSetup } from "./add-cover";
 
 // The one-person journey against the mock adapters (no backend): profile, the one schedule PDF added (insurer terms are attached by the system),
 // the chat go-ahead, then a clause question answered with its document and page. The dev server runs with NEXT_PUBLIC_ADAPTERS=mock.
@@ -37,11 +38,10 @@ test("profile, one schedule PDF, go-ahead, clause question with citation", async
   await expect(page.locator('[data-slot="policy_wording"]')).toHaveCount(0);
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: /Yes, it is/ }).click();
-  await page.getByRole("button", { name: "Skip for now" }).click();
-  await expect(page.getByText("Your cover is saved.")).toBeVisible();
+  // The wizard hands over to the setup screens; once they are finished chat opens without the gate.
+  await finishSetup(page);
 
-  // Chat: leave the wizard by its own link, then take the rail to Ask. Go-ahead first, then a clause question.
-  await page.getByRole("link", { name: "Close" }).click();
+  // Chat: take the rail to Ask. Go-ahead first, then a clause question.
   await page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link", { name: "Ask", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ask about your cover", level: 1 })).toBeVisible();
   await expect(page.getByText("Before we answer")).toBeVisible();

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // R3b add-a-policy wizard: the pure screen rules and copy, then each screen through the real view with mock adapters.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const h = vi.hoisted(() => ({
   listUploads: vi.fn(),
@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   products: vi.fn(),
   membersList: vi.fn(),
   membersAdd: vi.fn(),
+  routerReplace: vi.fn(),
   holdings: [] as unknown[],
   holdingsFail: false,
   me: { state: { status: "ready", me: { source: "mock" } } as unknown },
@@ -23,7 +24,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/covers/add",
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: h.routerReplace }),
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/adapters/uploads", async (orig) => {
@@ -82,7 +83,7 @@ const chooseFile = (name = "schedule.pdf") => fireEvent.change(screen.getByTestI
 const heading = (name: string) => screen.findByRole("heading", { level: 1, name });
 
 beforeEach(() => {
-  for (const fn of [h.listUploads, h.grant, h.slotsRead, h.upload, h.resume, h.holdingFor, h.candidates, h.confirm, h.products, h.membersList, h.membersAdd, ...Object.values(h.payDeps)]) fn.mockReset();
+  for (const fn of [h.listUploads, h.grant, h.slotsRead, h.upload, h.resume, h.holdingFor, h.candidates, h.confirm, h.products, h.membersList, h.membersAdd, h.routerReplace, ...Object.values(h.payDeps)]) fn.mockReset();
   h.holdings = [];
   h.holdingsFail = false;
   h.me.state = { status: "ready", me: { source: "mock" } };
@@ -111,12 +112,12 @@ async function toPlan() {
   chooseFile();
   await heading("Which plan is this?");
 }
-/** Pick the first guess and confirm: lands on the family screen. */
-async function toPeople() {
+/** Pick the first guess and confirm: the wizard hands over to the setup screens (router.replace). */
+async function toPlanConfirmed() {
   await toPlan();
   fireEvent.click(screen.getAllByRole("radio")[0]);
   fireEvent.click(screen.getByRole("button", { name: /^Yes, it is/ }));
-  await heading("Who is in your family?");
+  await waitFor(() => expect(h.routerReplace).toHaveBeenCalled());
 }
 
 const BASE: ScreenInput = { consent: true, loadFailed: false, done: false, peopleDone: false, hasCandidates: false, slotStatus: "empty", slotCode: null, mustPay: false, hasHolding: false };
@@ -303,6 +304,14 @@ describe("add-a-policy wizard", () => {
     expect(within(results).getAllByRole("radio")).toHaveLength(4);
   });
 
+  it("confirming the plan sends the household to setup for this holding, once", async () => {
+    h.holdingFor.mockResolvedValue("holding/1 x");
+    h.candidates.mockResolvedValue({ holdingId: "holding/1 x", profileVersion: 1, candidates: [cand(1), cand(2), cand(3), cand(4)] });
+    await toPlanConfirmed();
+    expect(h.routerReplace).toHaveBeenCalledTimes(1);
+    expect(h.routerReplace).toHaveBeenCalledWith("/covers/setup?holding=holding%2F1%20x");
+  });
+
   it("pay shows the price in the heading and the button", async () => {
     h.slotsRead.mockResolvedValue(FULL);
     render(<AddCoverView />);
@@ -351,72 +360,13 @@ describe("add-a-policy wizard", () => {
     expect(h.payDeps.open).toHaveBeenCalledTimes(1);
   });
 
-  it("people lists the family, adds a person and keeps the name on failure", async () => {
-    h.membersList.mockResolvedValue([person("o", "Owner Person", { isOwner: true }), person("y", "You Person", { isYou: true }), ...[1, 2, 3, 4, 5].map((n) => person(`m${n}`, `Relative ${n}`))]);
-    await toPeople();
-    await screen.findByText("Relative 1");
-    expect(screen.queryByText("Owner Person")).toBeNull();
-    expect(screen.queryByText("You Person")).toBeNull();
-    expect(screen.getAllByRole("listitem")).toHaveLength(4 + WIZARD_STEPS.length);
-    expect(screen.getByText("and 1 more")).toBeInTheDocument();
-    const name = screen.getByRole("textbox", { name: /Name/ });
-    expect(screen.getByRole("button", { name: "Add person" })).toBeDisabled();
-    fireEvent.change(name, { target: { value: "  Asha  " } });
-    fireEvent.change(screen.getByRole("combobox", { name: /Relation/ }), { target: { value: "Daughter" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add person" }));
-    await screen.findByText("and 2 more");
-    expect(h.membersAdd).toHaveBeenCalledWith({ name: "Asha", relation: "Daughter" });
-    expect((name as HTMLInputElement).value).toBe("");
-    h.membersAdd.mockRejectedValueOnce(new Error("boom"));
-    fireEvent.change(name, { target: { value: "Ravi" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add person" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("We could not save that. Try again.");
-    expect((name as HTMLInputElement).value).toBe("Ravi");
-  });
-
-  it("Skip for now and Continue both reach the cover screen", async () => {
-    await toPeople();
-    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
-    await heading("Example Insurer – Plan 1 is in.");
-    cleanup();
-    await toPeople();
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await heading("Example Insurer – Plan 1 is in.");
-  });
-
-  it("cover names the plan and links to the policy, the findings and health details", async () => {
-    await toPeople();
-    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
-    await heading("Example Insurer – Plan 1 is in.");
-    expect(screen.getByRole("status").textContent).toBe("Your cover is saved.");
-    expect(screen.getByRole("link", { name: "Open my policy" }).getAttribute("href")).toBe("/policies/holding-1");
-    expect(screen.getByRole("link", { name: "See what we found" }).getAttribute("href")).toBe("/covers/review?holding=holding-1");
-    expect(screen.getByRole("link", { name: "Add health details" }).getAttribute("href")).toBe("/covers/declarations?holding=holding-1");
-    expect(within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem")[3].getAttribute("aria-current")).toBe("step");
-  });
-
-  const HEADLINE_HOLDING = {
-    id: "holding-1", documentId: "doc-1", kind: "policy_schedule", status: "ready",
-    summary: {
-      insurerName: "Example Insurer", productName: "Plan 1",
-      sumInsured: { factKey: "sum_insured", value: { amountMinor: 50000000, currency: "INR" }, status: "extracted_unverified" },
-      policyPeriod: { factKey: "policy_period", value: { startIso: "2026-04-01", endIso: "2027-03-31", days: 365 }, status: "user_confirmed" },
-      premium: { factKey: "premium_total", value: null, status: "unknown" },
-    },
-  };
-  async function toCover() {
-    await toPeople();
-    fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
-    await heading("Example Insurer – Plan 1 is in.");
-  }
-
   it("the step bar draws a line between steps and ticks the done ones", async () => {
     const { container } = render(<AddCoverView />);
     await heading("Drop your policy PDF here.");
     expect(container.querySelectorAll('[aria-label="Steps"] li > [data-reached]')).toHaveLength(0);
     expect(container.querySelectorAll('[aria-label="Steps"] svg')).toHaveLength(0);
     cleanup();
-    await toPeople();
+    await toPlanConfirmed();
     const steps = within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
     expect(steps.map((li) => li.getAttribute("data-done"))).toEqual(["true", "true", null, null]);
     expect(steps[0].querySelector("svg")).not.toBeNull();
@@ -451,10 +401,6 @@ describe("add-a-policy wizard", () => {
     chooseFile();
     await heading(STAGE_COPY.checking.h1);
     expect(art(view.container)).toEqual([["doc", "true", true]]);
-    cleanup();
-    h.upload.mockResolvedValue({ documentId: "doc-1" });
-    await toPeople();
-    expect(Array.from(document.querySelectorAll("svg[data-art]")).map((el) => el.getAttribute("data-art"))).toEqual(["family"]);
   });
 
   it("reading shows the stage percent above the heading", async () => {
@@ -506,25 +452,6 @@ describe("add-a-policy wizard", () => {
     expect(within(alert).getByText("One quick fix")).toBeInTheDocument();
     expect(within(alert).getByText("Download the policy as a PDF from your insurer's email or app.")).toBeInTheDocument();
     expect(within(alert).queryAllByRole("listitem")).toHaveLength(0);
-  });
-
-  it("the result screen shows the headline values that were read", async () => {
-    h.holdings = [HEADLINE_HOLDING];
-    await toCover();
-    expect(screen.getByText("Added")).toBeInTheDocument();
-    const facts = await screen.findByTestId("cover-facts");
-    // Only values that were read or confirmed show: the premium is unknown, so it has no card.
-    expect(within(facts).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Sum insuredRs 5,00,000", "Policy period1 Apr 2026 to 31 Mar 2027"]);
-    expect(screen.getByRole("status").textContent).toBe("Your cover is saved.");
-  });
-
-  it("the result screen shows no cards when the read fails", async () => {
-    h.holdings = [HEADLINE_HOLDING];
-    h.holdingsFail = true;
-    await toCover();
-    expect(screen.getByText("Added")).toBeInTheDocument();
-    expect(screen.queryByTestId("cover-facts")).toBeNull();
-    expect(screen.getByRole("link", { name: "Open my policy" }).getAttribute("href")).toBe("/policies/holding-1");
   });
 
   it("AppShell in bare mode has no rail, top bar or ask bar on /covers/add", async () => {
