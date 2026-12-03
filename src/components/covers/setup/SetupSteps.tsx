@@ -5,7 +5,7 @@
 // order or rules: a view the contract cannot parse is a Reload state, never a half-rendered step.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { adapters } from "@/adapters";
 import type { z } from "zod";
 import type { SetupAnswer, SetupView, peopleView } from "@/adapters/setup-contract";
@@ -29,6 +29,8 @@ const SAVE_LABEL = "Save";
 const codeOf = (e: unknown): string => (typeof e === "object" && e !== null && "code" in e && typeof (e as { code: unknown }).code === "string" ? (e as { code: string }).code : "");
 const isPeople = (v: SetupView): v is z.infer<typeof peopleView> => v.step === PEOPLE_STEP && !isWait(v);
 const isWait = (v: SetupView): boolean => v.step === PEOPLE_STEP && "reading" in v && (v.reading === "queued" || v.reading === "running");
+// A people view with nobody read and no add-person edge gives the owner no way to name anyone, so it is a Reload state.
+const peopleDeadEnd = (v: SetupView): boolean => isPeople(v) && !v.consent?.needed && v.items.length === 0 && !v.edgeOptions.some((e) => e.value === "add_person");
 
 export function SetupSteps() {
   const holdingId = useSearchParams().get("holding");
@@ -39,7 +41,8 @@ export function SetupSteps() {
       </main>
     );
   }
-  return <SetupFlow holdingId={holdingId} />;
+  // Keyed by holding: switching policy remounts the flow, so a late reply for the old policy cannot overwrite the new one.
+  return <SetupFlow key={holdingId} holdingId={holdingId} />;
 }
 
 function SetupFlow({ holdingId }: { holdingId: string }) {
@@ -49,6 +52,7 @@ function SetupFlow({ holdingId }: { holdingId: string }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const [consentForced, setConsentForced] = useState(false);
   const [tick, setTick] = useState(0);
+  const [stalled, setStalled] = useState(false);
   const polls = useRef(0);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
@@ -74,7 +78,7 @@ function SetupFlow({ holdingId }: { holdingId: string }) {
   useEffect(() => {
     if (!view || !isWait(view)) { polls.current = 0; return; }
     if (polls.current >= POLL_MAX) return;
-    const timer = setTimeout(() => { polls.current += 1; void load(); }, POLL_MS);
+    const timer = setTimeout(() => { polls.current += 1; if (polls.current >= POLL_MAX) setStalled(true); void load(); }, POLL_MS);
     return () => clearTimeout(timer);
   }, [view, tick, load]);
 
@@ -121,12 +125,21 @@ function SetupFlow({ holdingId }: { holdingId: string }) {
     </>
   );
   const error = saveFailed ? <p className={s.error} role="alert">That did not save. Try again.</p> : null;
+  const reload = () => { polls.current = 0; setStalled(false); setFailed(false); void load(); };
+  // A failed re-read or a poll that hit its limit leaves the last view on screen, so the owner gets a Reload next to it.
+  const retry = failed || (isWait(view) && stalled) ? <Button variant="outline" onClick={reload}>Reload</Button> : null;
 
   let body: React.ReactNode;
   if (isWait(view)) {
     body = null;
   } else if (view.step === POLICY_STEP) {
     body = <InsurerCard view={view} saving={saving} onConfirm={(candidateId) => void send({ step: POLICY_STEP, answers: { choice: "confirm", candidateId }, inputKind: "tap" })} />;
+  } else if (peopleDeadEnd(view)) {
+    return (
+      <main className={s.page}>
+        <Button variant="outline" onClick={reload}>Reload</Button>
+      </main>
+    );
   } else if (isPeople(view)) {
     body = (view.consent?.needed || consentForced)
       ? <ConsentCard prompt={view.prompt} why={view.why} onAllow={allow} />
@@ -149,8 +162,10 @@ function SetupFlow({ holdingId }: { holdingId: string }) {
   return (
     <main className={s.page} data-step={view.step}>
       {isWait(view) ? <p className={s.lead} role="status">{view.prompt}</p> : (consentShown(view, consentForced) ? null : heading)}
-      {body}
+      {/* Keyed by step and revision: a re-read after a revision conflict starts the step's taps fresh from the new item set. */}
+      <Fragment key={`${view.step}:${view.revision}`}>{body}</Fragment>
       {error}
+      {retry}
     </main>
   );
 }
