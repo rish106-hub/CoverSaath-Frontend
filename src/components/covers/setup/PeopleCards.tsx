@@ -73,13 +73,13 @@ export function PeopleCards({ view, saving, saveLabel, onSend }: { view: PeopleV
           </section>
         );
       })}
-      {fallback && view.householdMembers?.map((m) => (
+      {fallback && addEdge && view.householdMembers?.map((m) => (
         <section key={m.memberId} className={s.card} aria-label={m.displayName}>
           <label className={s.choice}>
             <input type="checkbox" checked={m.memberId in picked} onChange={(ev) => setPicked((p) => { const n = { ...p }; if (ev.target.checked) n[m.memberId] = ""; else delete n[m.memberId]; return n; })} />
             <span>{m.displayName}</span>
           </label>
-          {m.memberId in picked && addEdge ? (
+          {m.memberId in picked ? (
             <ChipGroup legend={m.displayName} name={`household-${m.memberId}`} mode="one" selected={[picked[m.memberId]]} options={addEdge.relationButtons} onChange={([v]) => setPicked((p) => ({ ...p, [m.memberId]: v }))} />
           ) : null}
         </section>

@@ -63,7 +63,7 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
             ) : null}
             <ChipGroup
               legend={i.displayName} name={`added-${i.rowId}`} mode="many" selected={r.added}
-              options={i.buttons.filter((b) => !listedIds.includes(b.value))}
+              options={i.buttons.filter((b) => !listedIds.includes(b.value) && (b.value !== "other" || otherEdge))}
               onChange={(next) => { const added = nextAdded(r.added, next); patch(i.rowId, { added, notSure: r.notSure && added.some((v) => v !== "none") }); }}
             />
             {r.added.includes("other") && otherEdge ? (
