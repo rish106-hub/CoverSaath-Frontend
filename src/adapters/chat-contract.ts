@@ -98,7 +98,21 @@ const CONTACT_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 export const contactView = z.object({ kind: z.enum(["phone", "email"]), value: z.string().max(254) })
   .refine((c) => (c.kind === "phone" ? TOLL_FREE_PHONE.test(c.value) : CONTACT_EMAIL.test(c.value)));
 export type ContactView = z.infer<typeof contactView>;
-export const cardActionView = z.object({ kind: z.string().max(40), label: z.string().max(120), contactId: z.string().max(128).nullish(), contact: contactView.optional().catch(undefined) });
+/** Prefilled e-mail the backend drafts on a Depends answer (CoverSaath PR #416). It holds no contact value: the To address is the e-mail contact's value. */
+export const emailDraftView = z.object({
+  subject: z.string().min(1).max(140).refine((text) => !/[\r\n]/.test(text)),
+  body: z.string().min(1).max(2000),
+});
+export type EmailDraftView = z.infer<typeof emailDraftView>;
+// Same shapes as the backend containsContactValue: a draft that carries a toll-free number, a mobile number or an e-mail address is dropped, never shown.
+const DRAFT_TOLL_FREE = /\b18(?:00|60)(?:[\s-]?\d){6,7}\b/;
+const DRAFT_MOBILE = /(?:\+?91[\s-]?)?\b[6-9](?:[\s-]?\d){9}\b/;
+const DRAFT_EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+const draftHoldsContactValue = (d: EmailDraftView) => [d.subject, d.body].some((text) => DRAFT_TOLL_FREE.test(text) || DRAFT_MOBILE.test(text) || DRAFT_EMAIL.test(text));
+export const cardActionView = z.object({
+  kind: z.string().max(40), label: z.string().max(120), contactId: z.string().max(128).nullish(), contact: contactView.optional().catch(undefined),
+  emailDraft: emailDraftView.optional().catch(undefined),
+});
 export type CardActionView = z.infer<typeof cardActionView>;
 /** Only what the page shows. Anything the backend adds is dropped; a card that does not fit is left out, not an error. */
 export const cardView = z.object({
@@ -111,10 +125,12 @@ export const cardView = z.object({
   actions: z.array(z.unknown()).max(10).default([]).transform((list) => list.flatMap((item) => {
     const r = cardActionView.safeParse(item);
     if (!r.success || !CARD_ACTION_ALLOWED.has(r.data.kind)) return [];
-    const { contact, ...rest } = r.data;
+    const { contact, emailDraft, ...rest } = r.data;
     // A show_contact without a valid contact has nothing to show, so it is dropped; a contact on any other kind is never passed on.
     if (r.data.kind === "show_contact" && !contact) return [];
     const view: CardActionView = contact && CONTACT_ACTION_KINDS.has(r.data.kind) ? { ...rest, contact } : rest;
+    // A draft belongs to an e-mail show_contact only, and never carries a contact value of its own.
+    if (r.data.kind === "show_contact" && contact?.kind === "email" && emailDraft && !draftHoldsContactValue(emailDraft)) view.emailDraft = emailDraft;
     return [view];
   })),
   followups: z.array(z.string().max(200)).max(3).default([]),

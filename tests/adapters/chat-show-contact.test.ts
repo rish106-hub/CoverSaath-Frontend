@@ -52,3 +52,62 @@ describe("cardView show_contact", () => {
     expect(parse([{ kind: "call_insurer", label: "Call the insurer", contact: { kind: "phone", value: "1800-000-0001" } }])).toEqual([]);
   });
 });
+
+// Depends contact card (CoverSaath PR #416): an e-mail show_contact may carry emailDraft { subject, body }. Synthetic text only.
+describe("cardView show_contact emailDraft", () => {
+  const draft = { subject: "Question about my Example plan policy", body: "Dear Customer Care team,\n\nI have a question about my cover.\n\nRegards,\n[Your name]" };
+  const email = { kind: "email", value: "care@example.test" };
+  const withDraft = (over: Record<string, unknown> = {}) => ({ kind: "show_contact", label: "Customer care e-mail", contactId: "c-2", contact: email, emailDraft: draft, ...over });
+
+  it("keeps emailDraft on an e-mail show_contact", () => {
+    const [a] = parse([withDraft()]);
+    expect(a!.emailDraft).toEqual(draft);
+    expect(a!.contact).toEqual(email);
+  });
+
+  it("drops emailDraft on a phone action", () => {
+    const [a] = parse([withDraft({ label: "Customer care helpline", contact: { kind: "phone", value: "1800-000-0001" } })]);
+    expect(a!.emailDraft).toBeUndefined();
+    expect(a!.contact).toEqual({ kind: "phone", value: "1800-000-0001" });
+  });
+
+  it("drops emailDraft on a grievance_path, even with an e-mail contact", () => {
+    const [a] = parse([withDraft({ kind: "grievance_path" })]);
+    expect(a!.emailDraft).toBeUndefined();
+    expect(a!.contact).toEqual(email);
+  });
+
+  it("drops emailDraft with extra keys stripped to subject and body", () => {
+    const [a] = parse([withDraft({ emailDraft: { ...draft, cc: "boss@example.test", bcc: "x@example.test" } })]);
+    expect(a!.emailDraft).toEqual(draft);
+    expect(Object.keys(a!.emailDraft!).sort()).toEqual(["body", "subject"]);
+  });
+
+  it("drops emailDraft over the limits", () => {
+    expect(parse([withDraft({ emailDraft: { subject: "s".repeat(141), body: "b" } })])[0]!.emailDraft).toBeUndefined();
+    expect(parse([withDraft({ emailDraft: { subject: "s", body: "b".repeat(2001) } })])[0]!.emailDraft).toBeUndefined();
+    expect(parse([withDraft({ emailDraft: { subject: "", body: "b" } })])[0]!.emailDraft).toBeUndefined();
+    expect(parse([withDraft({ emailDraft: { subject: "s", body: "" } })])[0]!.emailDraft).toBeUndefined();
+    expect(parse([withDraft({ emailDraft: { subject: "s".repeat(140), body: "b".repeat(2000) } })])[0]!.emailDraft).toBeDefined();
+  });
+
+  it("drops emailDraft with a line break in the subject", () => {
+    expect(parse([withDraft({ emailDraft: { subject: "First\nSecond", body: "b" } })])[0]!.emailDraft).toBeUndefined();
+    expect(parse([withDraft({ emailDraft: { subject: "First\rSecond", body: "b" } })])[0]!.emailDraft).toBeUndefined();
+  });
+
+  it("drops emailDraft with a contact value inside, and keeps the contact row", () => {
+    for (const leak of ["Call 1800-000-0001", "Write to other@example.test", "Reach me on 98765 43210"]) {
+      const [inBody] = parse([withDraft({ emailDraft: { subject: "s", body: leak } })]);
+      expect(inBody!.emailDraft).toBeUndefined();
+      expect(inBody!.contact).toEqual(email);
+      expect(parse([withDraft({ emailDraft: { subject: leak, body: "b" } })])[0]!.emailDraft).toBeUndefined();
+    }
+  });
+
+  it("keeps an I362 e-mail action without a draft unchanged", () => {
+    const [a] = parse([{ kind: "show_contact", label: "Claims e-mail", contactId: "c-9", contact: email }]);
+    expect(a).toEqual({ kind: "show_contact", label: "Claims e-mail", contactId: "c-9", contact: email });
+    expect("emailDraft" in a!).toBe(false);
+  });
+});
