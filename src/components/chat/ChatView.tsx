@@ -139,8 +139,86 @@ export function contactHref(c: { kind: "phone" | "email"; value: string }): stri
 // FOR LEGAL REVIEW: grievance rows use fixed labels here, not the backend's "Call your insurer" wording, so no row reads as a call button.
 const GRIEVANCE_LABELS = { phone: "Grievance helpline", email: "Grievance e-mail" } as const;
 
+/** Longest mailto: URL offered as a button. Some mail apps and Windows handlers cut longer ones, so past this only "Copy email" is shown. */
+export const MAILTO_MAX_LENGTH = 1800;
+
+/** mailto: with the validated address, subject and body only. Line breaks are CRLF (RFC 6068). Never a cc, bcc or any other header. */
+export function draftHref(to: string, d: { subject: string; body: string }): string {
+  const q = `subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body.replace(/\n/g, "\r\n"))}`;
+  return `mailto:${to}?${q}`;
+}
+
+/** Plain text put on the clipboard: the person pastes it into any mail app. */
+export function draftClipboardText(to: string, d: { subject: string; body: string }): string {
+  return `To: ${to}\nSubject: ${d.subject}\n\n${d.body}`;
+}
+
+// FOR LEGAL REVIEW: every visible word of the e-mail draft controls below is proposed copy, not final.
+const DRAFT_COPY = {
+  send: "Email insurer", // FOR LEGAL REVIEW
+  copy: "Copy email", // FOR LEGAL REVIEW
+  copied: "Copied", // FOR LEGAL REVIEW
+  preview: "See the e-mail", // FOR LEGAL REVIEW
+  tooLong: "This e-mail is long. Copy it into your mail app.", // FOR LEGAL REVIEW
+  selectFallback: "Select the text and copy it.", // FOR LEGAL REVIEW
+} as const;
+
+/**
+ * The prefilled e-mail under an e-mail contact row. The draft lives only in the chat message state: it leaves through the mailto: the person
+ * taps or the clipboard, and is never logged or sent to analytics. The body is shown as text (never HTML) with its line breaks kept.
+ */
+function EmailDraft({ to, draft }: { to: string; draft: { subject: string; body: string } }) {
+  const [note, setNote] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [selectNow, setSelectNow] = useState(false);
+  const preview = useRef<HTMLPreElement>(null);
+  const href = draftHref(to, draft);
+  const fitsMailto = href.length <= MAILTO_MAX_LENGTH;
+  const text = draftClipboardText(to, draft);
+
+  // The preview is only in view once its <details> is open, so the selection waits for that render.
+  useEffect(() => {
+    if (!selectNow || !preview.current) return;
+    const range = document.createRange();
+    range.selectNodeContents(preview.current);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    setSelectNow(false);
+  }, [selectNow]);
+
+  async function copy() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(text);
+      setNote(DRAFT_COPY.copied);
+    } catch {
+      // Non-secure context or permission refused: show the text selected so the person can copy it by hand.
+      setOpen(true);
+      setSelectNow(true);
+      setNote(DRAFT_COPY.selectFallback);
+    }
+  }
+
+  return (
+    <div style={{ flexBasis: "100%" }} data-role="email-draft">
+      <div className={s.row}>
+        {fitsMailto ? <a className="k-btn k-btn--secondary" href={href}>{DRAFT_COPY.send}</a> : null}
+        <button type="button" className="k-btn k-btn--secondary" onClick={() => void copy()}>{DRAFT_COPY.copy}</button>
+      </div>
+      {fitsMailto ? null : <p className={s.quiet}>{DRAFT_COPY.tooLong}</p>}
+      {note ? <p className={s.quiet} role="status">{note}</p> : null}
+      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary>{DRAFT_COPY.preview}</summary>
+        <p className={s.small}>{draft.subject}</p>
+        <pre ref={preview} style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", font: "inherit", margin: 0 }}>{draft.body}</pre>
+      </details>
+    </div>
+  );
+}
+
 function ContactActions({ a }: { a: TurnAnswer }) {
-  const rows = (a.card?.actions ?? []).flatMap((x) => (x.contact ? [{ kind: x.kind, contactId: x.contactId, label: x.kind === "grievance_path" ? GRIEVANCE_LABELS[x.contact.kind] : x.label, contact: x.contact }] : []));
+  const rows = (a.card?.actions ?? []).flatMap((x) => (x.contact ? [{ kind: x.kind, contactId: x.contactId, label: x.kind === "grievance_path" ? GRIEVANCE_LABELS[x.contact.kind] : x.label, contact: x.contact, emailDraft: x.kind === "show_contact" && x.contact.kind === "email" ? x.emailDraft : undefined }] : []));
   if (rows.length === 0) return null;
   return (
     <ul className={s.contacts} aria-label="Insurer contact">
@@ -148,6 +226,7 @@ function ContactActions({ a }: { a: TurnAnswer }) {
         <li key={`${r.kind}-${r.contactId ?? ""}-${i}`}>
           <span>{r.label}</span>
           <a href={contactHref(r.contact)}>{r.contact.value}</a>
+          {r.emailDraft ? <EmailDraft to={r.contact.value} draft={r.emailDraft} /> : null}
         </li>
       ))}
     </ul>

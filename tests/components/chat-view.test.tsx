@@ -177,6 +177,99 @@ describe("ChatView", () => {
   });
 });
 
+describe("ChatView Depends contact card", () => {
+  const draft = { subject: "Question about my Example plan policy", body: "Dear Customer Care team,\n\nPlease tell me if this is covered.\n\nRegards,\n[Your name]" };
+  const phone = { kind: "show_contact", label: "Customer care helpline", contactId: "c-1", contact: { kind: "phone", value: "1800-000-0001" } };
+  const mail = (over: Record<string, unknown> = {}) => ({ kind: "show_contact", label: "Customer care e-mail", contactId: "c-2", contact: { kind: "email", value: "care@example.test" }, emailDraft: draft, ...over });
+
+  async function askWith(card: Record<string, unknown>, text = "Depends - check with your insurer.") {
+    turn.mockReset().mockImplementation(async (_id: string, _in: unknown, on: (e: TurnEvent) => void) => {
+      on(answer({ answer: text, card: { conditions: [], sources: [], followups: [], ...card } }));
+      on({ type: "done", data: {} });
+    });
+    render(<ChatView />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Ask" })).toBeDefined());
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "Is dental covered?" } });
+    await waitFor(() => expect((screen.getByRole("button", { name: "Ask" }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+  }
+
+  it("shows the tel: link, an Email insurer link with the exact mailto, and Copy email with the exact text", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    await askWith({ verdict: "depends", actions: [phone, mail()] });
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    expect(within(rows).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(rows).getByRole("link", { name: "1800-000-0001" }).getAttribute("href")).toBe("tel:18000000001");
+    const expected = `mailto:care@example.test?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.body.replace(/\n/g, "\r\n"))}`;
+    expect(within(rows).getByRole("link", { name: "Email insurer" }).getAttribute("href")).toBe(expected);
+    expect(expected).toContain("%0D%0A");
+    fireEvent.click(within(rows).getByRole("button", { name: "Copy email" }));
+    await waitFor(() => expect(within(rows).getByText("Copied")).toBeDefined());
+    expect(writeText).toHaveBeenCalledWith(`To: care@example.test\nSubject: ${draft.subject}\n\n${draft.body}`);
+  });
+
+  it("keeps the preview collapsed and shows the draft as text with its line breaks", async () => {
+    await askWith({ verdict: "depends", actions: [mail({ emailDraft: { subject: "s", body: "<b>Line one</b>\nLine two" } })] });
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    const details = rows.querySelector("details")!;
+    expect(details.open).toBe(false);
+    expect(within(rows).getByText("See the e-mail")).toBeDefined();
+    const pre = rows.querySelector("pre")!;
+    expect(pre.textContent).toBe("<b>Line one</b>\nLine two");
+    expect(pre.querySelector("b")).toBeNull();
+  });
+
+  it("renders one row for a phone-only and for an e-mail-only answer", async () => {
+    await askWith({ verdict: "depends", actions: [phone] });
+    let rows = await screen.findByRole("list", { name: "Insurer contact" });
+    expect(within(rows).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(rows).queryByRole("button")).toBeNull();
+    cleanup();
+    await askWith({ verdict: "depends", actions: [mail()] });
+    rows = await screen.findByRole("list", { name: "Insurer contact" });
+    expect(within(rows).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(rows).getByRole("link", { name: "Email insurer" })).toBeDefined();
+  });
+
+  it("shows only the plain row for an e-mail without a draft", async () => {
+    await askWith({ verdict: "depends", actions: [mail({ emailDraft: undefined })] });
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    expect(within(rows).queryByRole("link", { name: "Email insurer" })).toBeNull();
+    expect(within(rows).queryByRole("button", { name: "Copy email" })).toBeNull();
+  });
+
+  it("hides Email insurer past 1800 characters and keeps Copy email with the long-mail note", async () => {
+    await askWith({ verdict: "depends", actions: [mail({ emailDraft: { subject: "Question", body: "Please explain this clause.\n".repeat(70) } })] });
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    expect(within(rows).queryByRole("link", { name: "Email insurer" })).toBeNull();
+    expect(within(rows).getByRole("button", { name: "Copy email" })).toBeDefined();
+    expect(within(rows).getByText("This e-mail is long. Copy it into your mail app.")).toBeDefined();
+  });
+
+  it("opens the preview and says to select the text when the clipboard is refused", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) }, configurable: true });
+    await askWith({ verdict: "depends", actions: [mail()] });
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    fireEvent.click(within(rows).getByRole("button", { name: "Copy email" }));
+    await waitFor(() => expect(within(rows).getByText("Select the text and copy it.")).toBeDefined());
+    expect(rows.querySelector("details")!.open).toBe(true);
+    expect(within(rows).queryByText("Copied")).toBeNull();
+  });
+
+  it("renders no contact rows on a Yes/No answer", async () => {
+    await askWith({ verdict: "yes", actions: [] }, "Yes, dental is covered.");
+    await waitFor(() => expect(within(screen.getByRole("log")).getByText("Yes, dental is covered.")).toBeDefined());
+    expect(screen.queryByRole("list", { name: "Insurer contact" })).toBeNull();
+  });
+
+  it("never shows the word call on the contact card", async () => {
+    await askWith({ verdict: "depends", actions: [phone, mail()] });
+    const rows = await screen.findByRole("list", { name: "Insurer contact" });
+    for (const el of Array.from(rows.querySelectorAll("*"))) expect(el.textContent ?? "").not.toMatch(/\bcall\b/i);
+  });
+});
+
 describe("ChatView pending states", () => {
   const hangUntilAbort = () => turn.mockReset().mockImplementation((_i: string, _x: unknown, _on: unknown, signal?: AbortSignal) => new Promise<void>((resolve) => { signal?.addEventListener("abort", () => resolve(), { once: true }); }));
   const state = () => document.querySelector('li[data-role="assistant"]')?.getAttribute("data-state");
