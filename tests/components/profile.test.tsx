@@ -53,7 +53,7 @@ describe("profile page", () => {
   it("renders every section", async () => {
     view();
     await ready();
-    for (const h of ["You", "Contact", "Address", "Location", "Connected sources", "Account"]) {
+    for (const h of ["Your cover", "You", "Contact", "Address", "Location", "Connected sources", "Account"]) {
       expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByRole("button", { name: "Fetch from DigiLocker" })).toBeInTheDocument();
@@ -289,7 +289,7 @@ describe("profile layout", () => {
   it("sections and nav anchors follow one order", async () => {
     view();
     await ready();
-    const order = ["You", "Contact", "Address", "Location", "Connected sources", "Account"];
+    const order = ["Your cover", "You", "Contact", "Address", "Location", "Connected sources", "Account"];
     const heads = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(heads).toEqual(order);
     const links = within(screen.getByRole("navigation", { name: "Profile sections" })).getAllByRole("link");
