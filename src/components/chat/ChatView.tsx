@@ -211,7 +211,7 @@ function EmailDraft({ to, draft }: { to: string; draft: { subject: string; body:
       <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>{DRAFT_COPY.preview}</summary>
         <p className={s.small}>{draft.subject}</p>
-        <pre ref={preview} style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", font: "inherit", margin: 0 }}>{draft.body}</pre>
+        <pre ref={preview} style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "inherit", fontSize: "inherit", fontWeight: "inherit", lineHeight: "inherit", margin: 0 }}>{draft.body}</pre>
       </details>
     </div>
   );
