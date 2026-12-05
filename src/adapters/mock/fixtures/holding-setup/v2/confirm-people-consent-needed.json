@@ -9,7 +9,7 @@
     "why": "We read these names from your policy schedule. Tell us who each person is to you.",
     "items": [
       {
-        "rowId": "row-r1",
+        "rowId": "<rowId:r1>",
         "displayName": "Ravi Verma",
         "question": "How is Ravi Verma related to you?",
         "actions": [
@@ -76,7 +76,7 @@
         "selfQuestion": "Is Ravi Verma you?"
       },
       {
-        "rowId": "row-r2",
+        "rowId": "<rowId:r2>",
         "displayName": "Asha Verma",
         "question": "How is Asha Verma related to you?",
         "actions": [
@@ -143,7 +143,7 @@
         "selfQuestion": null
       },
       {
-        "rowId": "row-r3",
+        "rowId": "<rowId:r3>",
         "displayName": "Kabir Verma",
         "question": "How is Kabir Verma related to you?",
         "actions": [
@@ -204,13 +204,13 @@
             "typedInput": "member_name_fix"
           }
         ],
-        "page": 2,
+        "page": 1,
         "suggestedRelation": "son",
         "ageBand": null,
         "selfQuestion": null
       },
       {
-        "rowId": "row-r4",
+        "rowId": "<rowId:r4>",
         "displayName": "Sunita Verma",
         "question": "How is Sunita Verma related to you?",
         "actions": [
@@ -271,8 +271,8 @@
             "typedInput": "member_name_fix"
           }
         ],
-        "page": null,
-        "suggestedRelation": null,
+        "page": 1,
+        "suggestedRelation": "mother",
         "ageBand": null,
         "selfQuestion": null
       }
@@ -326,8 +326,7 @@
       "reading": "done",
       "wording": "done"
     },
-    "members": [],
-    "holdingId": "holding-1",
+    "holdingId": "<holdingId>",
     "consent": {
       "needed": true,
       "purpose": "profile_intake",
@@ -344,6 +343,7 @@
           }
         ]
       }
-    }
+    },
+    "members": []
   }
 }

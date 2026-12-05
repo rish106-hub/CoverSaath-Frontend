@@ -23,22 +23,22 @@
         "label": "Yes, this is my policy"
       }
     ],
-    "jobs": {
-      "reading": "done",
-      "wording": "done"
-    },
-    "members": [],
-    "holdingId": "holding-1",
-    "consent": {
-      "needed": false,
-      "purpose": "profile_intake",
-      "grantRequest": null
-    },
     "edgeOptions": [
       {
         "value": "something_else",
         "label": "Something else"
       }
-    ]
+    ],
+    "jobs": {
+      "reading": "done",
+      "wording": "done"
+    },
+    "holdingId": "<holdingId>",
+    "consent": {
+      "needed": false,
+      "purpose": "profile_intake",
+      "grantRequest": null
+    },
+    "members": []
   }
 }
