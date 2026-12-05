@@ -289,7 +289,7 @@ describe("profile layout", () => {
   it("sections and nav anchors follow one order", async () => {
     view();
     await ready();
-    const order = ["You", "Contact", "Address", "Location", "Connected sources", "Account"];
+    const order = ["Your cover", "You", "Contact", "Address", "Location", "Connected sources", "Account"];
     const heads = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(heads).toEqual(order);
     const links = within(screen.getByRole("navigation", { name: "Profile sections" })).getAllByRole("link");
