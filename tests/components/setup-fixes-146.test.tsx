@@ -90,10 +90,11 @@ describe("C: item set changes after a revision conflict", () => {
     await screen.findByRole("region", { name: "Asha Verma" });
     expect(screen.queryByRole("region", { name: "Ravi Verma" })).toBeNull();
     h.answer.mockResolvedValueOnce(parse(raw("ready.json")));
+    fireEvent.click(within(row("Asha Verma")).getByRole("checkbox", { name: "Diabetes" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(2));
     const sent = h.answer.mock.calls[1][1];
-    expect(sent).toEqual({ step: "other_conditions", answers: { choice: "save", members: [{ rowId: "row-r2", conditions: [] }] }, inputKind: "tap", ifMatch: 4 });
+    expect(sent).toEqual({ step: "other_conditions", answers: { choice: "save", members: [{ rowId: "row-r2", conditions: ["diabetes"] }] }, inputKind: "tap", ifMatch: 4 });
     expect(answerIn.safeParse(sent).success).toBe(true);
   });
 });
@@ -105,6 +106,7 @@ describe("D: Other chip without its edge", () => {
     render(<SetupSteps />);
     await screen.findByRole("region", { name: "Ravi Verma" });
     expect(within(row("Ravi Verma")).queryByRole("checkbox", { name: "Other" })).toBeNull();
+    fireEvent.click(within(row("Ravi Verma")).getByRole("checkbox", { name: "Diabetes" }));
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(false);
   });
 

@@ -62,6 +62,24 @@ export const STAGE_COPY: Record<ReadingStage, { label: string; h1: string; perce
 export const POLL_MS = 5000;
 export const POLL_MAX = 36;
 
+/** Status text for the two setup jobs. App-owned status wording, not legal wording. The reading row shows only while reading runs. */
+export const SETUP_JOB_COPY = {
+  reading: { queued: "Reading your policy: about to start", running: "Reading your policy" },
+  wording: {
+    queued: "Getting your insurer's wording: on its way",
+    running: "Getting your insurer's wording: on its way",
+    done: "Insurer wording ready",
+    failed: "Insurer wording not available yet",
+  },
+} as const;
+
+/** Where a person or condition on a setup card was read from. Shown only when the backend sends the page or age band. */
+export const SETUP_CARD_COPY = {
+  personPage: (page: number) => `From your policy, page ${page}`,
+  personAge: (band: string) => `Age ${band}`,
+  listedPage: (page: number) => `Read from your policy, page ${page}`,
+};
+
 export type GuideAction = "another" | "retry" | "policies" | "signin" | "later";
 export type GuideStep = { title: string; text: string };
 /** `steps` are the numbered fix cards; empty for a code with no hands-on fix, and then the screen shows the `fix` line instead. */

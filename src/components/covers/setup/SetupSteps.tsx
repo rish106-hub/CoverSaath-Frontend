@@ -14,6 +14,7 @@ import { POLL_MAX, POLL_MS } from "@/components/covers/wizard-copy";
 import { ConditionCards } from "./ConditionCards";
 import { ConsentCard } from "./ConsentCard";
 import { InsurerCard } from "./InsurerCard";
+import { JobRows } from "./JobRows";
 import { OptionalConditions } from "./OptionalConditions";
 import { PeopleCards } from "./PeopleCards";
 import { ReadySummary } from "./ReadySummary";
@@ -32,7 +33,7 @@ const isWait = (v: SetupView): boolean => v.step === PEOPLE_STEP && "reading" in
 // A people view with nobody read and no add-person edge gives the owner no way to name anyone, so it is a Reload state.
 const peopleDeadEnd = (v: SetupView): boolean => isPeople(v) && !v.consent?.needed && v.items.length === 0 && !v.edgeOptions.some((e) => e.value === "add_person");
 
-export function SetupSteps() {
+export function SetupSteps({ logoFiles = {} }: { logoFiles?: Record<string, string> }) {
   const holdingId = useSearchParams().get("holding");
   if (!holdingId) {
     return (
@@ -42,10 +43,10 @@ export function SetupSteps() {
     );
   }
   // Keyed by holding: switching policy remounts the flow, so a late reply for the old policy cannot overwrite the new one.
-  return <SetupFlow key={holdingId} holdingId={holdingId} />;
+  return <SetupFlow key={holdingId} holdingId={holdingId} logoFiles={logoFiles} />;
 }
 
-function SetupFlow({ holdingId }: { holdingId: string }) {
+function SetupFlow({ holdingId, logoFiles }: { holdingId: string; logoFiles: Record<string, string> }) {
   const [view, setView] = useState<SetupView | null>(null);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -133,7 +134,7 @@ function SetupFlow({ holdingId }: { holdingId: string }) {
   if (isWait(view)) {
     body = null;
   } else if (view.step === POLICY_STEP) {
-    body = <InsurerCard view={view} saving={saving} onConfirm={(candidateId) => void send({ step: POLICY_STEP, answers: { choice: "confirm", candidateId }, inputKind: "tap" })} />;
+    body = <InsurerCard view={view} logoFiles={logoFiles} saving={saving} onConfirm={(candidateId) => void send({ step: POLICY_STEP, answers: { choice: "confirm", candidateId }, inputKind: "tap" })} />;
   } else if (peopleDeadEnd(view)) {
     return (
       <main className={s.page}>
@@ -162,6 +163,7 @@ function SetupFlow({ holdingId }: { holdingId: string }) {
   return (
     <main className={s.page} data-step={view.step}>
       {isWait(view) ? <p className={s.lead} role="status">{view.prompt}</p> : (consentShown(view, consentForced) ? null : heading)}
+      {view.step === POLICY_STEP || view.step === "ready" ? null : <JobRows jobs={view.jobs} />}
       {/* Keyed by step and revision: a re-read after a revision conflict starts the step's taps fresh from the new item set. */}
       <Fragment key={`${view.step}:${view.revision}`}>{body}</Fragment>
       {error}
