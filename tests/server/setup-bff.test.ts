@@ -18,9 +18,8 @@ vi.mock("next/headers", () => ({
 import * as setupRoute from "@/app/api/app/covers/holdings/[id]/setup/route";
 import * as profileRoute from "@/app/api/app/covers/cover-profile/route";
 
-// Backend replies are the committed fixtures: v1 from CoverSaath tests/fixtures/fe-contract/holding-setup/v1 (commit ca327b1; real
-// producer output, src/features/holding-setup/index.js describeStep and holding-setup-service.js buildView) and the error fixtures
-// beside them (src/contracts/error-codes.js shapes); v2 and cover-profile are contract-derived. See src/adapters/mock/fixtures/README.md.
+// Backend replies are the committed fixtures: v1 from CoverSaath tests/fixtures/fe-contract/holding-setup/v1 (commit ca327b1), and v2
+// plus cover-profile as byte copies of the backend files at 16cfb34 (real producer output). See src/adapters/mock/fixtures/README.md.
 const FIX = join(__dirname, "../../src/adapters/mock/fixtures");
 const fixture = (path: string) => JSON.parse(readFileSync(join(FIX, `${path}.json`), "utf8")) as { status: number; body: any };
 
@@ -78,7 +77,7 @@ describe("GET setup", () => {
   });
   it("drops unknown keys and ped.inputs", async () => {
     const ready = fixture("holding-setup/v2/ready");
-    ready.body.summary.people[0].conditions[0].ped.inputs = { hidden: "x" };
+    ready.body.summary.people[3].conditions[0].ped.inputs = { hidden: "x" };
     ready.body.internalTrace = "x";
     routes[SETUP] = ready;
     const text = await (await setupRoute.GET(req(URL_), H)).text();
@@ -135,7 +134,7 @@ describe("POST setup (answer)", () => {
   });
   it("keeps the coded setup errors from the real producer fixtures", async () => {
     for (const [file, status, code] of [["error-setup-step-invalid", 409, "SETUP_STEP_INVALID"], ["error-setup-revision-conflict", 409, "SETUP_REVISION_CONFLICT"], ["error-setup-answer-invalid", 400, "SETUP_ANSWER_INVALID"], ["error-consent-required", 403, "CONSENT_REQUIRED"], ["error-holding-not-found", 404, "NOT_FOUND"]] as const) {
-      const f = fixture(`holding-setup/v1/${file}`);
+      const f = fixture(`holding-setup/v2/${file}`);
       routes[ANSWERS] = f;
       const res = await setupRoute.POST(req(URL_, "POST", { json: body }), H);
       const text = await res.text();
@@ -183,8 +182,14 @@ describe("GET cover-profile", () => {
     routes["GET /api/v1/households/h1/cover-profile"] = profile();
     const res = await profileRoute.GET(req("/api/app/covers/cover-profile"));
     expect(res.status).toBe(200);
-    expect((await res.json()).data).toEqual(profile().body);
+    const body = await res.json();
+    // The BFF sends the normalised browser shape: the page object becomes its page number.
+    expect(body.data.holdings[0].facts[0].page).toBe(2);
+    expect(body.data.holdings[0].facts[0].value).toEqual({ amountMinor: 50000000 });
+    expect(body.data.holdings).toHaveLength(profile().body.holdings.length);
+    expect(JSON.stringify(body)).not.toMatch(/pageId|blockIndex|documentKind/);
     expect(calls[0]?.headers.authorization).toBe("Bearer tok-secret");
+    expect(JSON.stringify(body)).not.toContain("tok-secret");
   });
   it("drops unknown keys and refuses any UIN", async () => {
     const withExtra = profile();
