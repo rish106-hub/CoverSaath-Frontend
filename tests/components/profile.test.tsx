@@ -53,7 +53,7 @@ describe("profile page", () => {
   it("renders every section", async () => {
     view();
     await ready();
-    for (const h of ["You", "Contact", "Address", "Location", "Connected sources", "Account"]) {
+    for (const h of ["Your cover", "You", "Contact", "Address", "Location", "Connected sources", "Account"]) {
       expect(screen.getByRole("heading", { name: h })).toBeInTheDocument();
     }
     expect(screen.getByRole("button", { name: "Fetch from DigiLocker" })).toBeInTheDocument();
