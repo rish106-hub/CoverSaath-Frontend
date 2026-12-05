@@ -59,3 +59,14 @@
 .tagOn { color: var(--harbour); border-color: var(--harbour); }
 
 @media (max-width: 600px) { .grid, .placeGrid { grid-template-columns: 1fr; } }
+
+/* Your cover: one card per policy; every row wraps, so nothing scrolls sideways. */
+.coverList { list-style: none; margin: 0; padding: 4px 0 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.coverCard { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+.coverHead { display: flex; align-items: center; gap: 16px; min-width: 0; max-width: 100%; }
+.coverTitle { margin: 0; font: var(--type-body-strong); color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.factList { margin: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.factRow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; min-width: 0; }
+.factRow > dt { margin: 0; }
+.factValue { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font: var(--type-body); color: var(--ink); min-width: 0; }
+.peopleList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
