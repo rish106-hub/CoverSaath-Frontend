@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { adapters, features, addressSchema, mobileSchema, type Address, type PermissionState, type Profile, type SavedPlace, type UiPrefs } from "@/adapters";
 import { SectionHeading } from "@/components/type";
 import { BrandLogo } from "@/components/logos";
+import { CoverProfileSection } from "./CoverProfileSection";
 import { SaveState, useSave } from "@/components/ui/SaveState";
 import { ShimmerBlock, Skeleton } from "@/components/ui/Skeleton";
 import { useMe, invalidateMe } from "@/components/shell";
@@ -501,6 +502,7 @@ function AccountSection() {
 }
 
 export const PROFILE_SECTIONS = [
+  { id: "cover", title: "Your cover" },
   { id: "you", title: "You" },
   { id: "contact", title: "Contact" },
   { id: "address", title: "Address" },
@@ -534,11 +536,11 @@ function SectionNav({ active, onPick }: { active: SectionId; onPick: (id: Sectio
   );
 }
 
-/** `logos` are rendered on the server (OfficialLogo reads public/logos) and passed in. */
-export function ProfileView({ logos }: { logos: Logos }) {
+/** `logos` are rendered on the server (OfficialLogo reads public/logos) and passed in; `logoFiles` is the approved insurer logo file map. */
+export function ProfileView({ logos, logoFiles = {} }: { logos: Logos; logoFiles?: Record<string, string> }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
-  const [active, setActive] = useState<SectionId>("you");
+  const [active, setActive] = useState<SectionId>("cover");
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let live = true;
@@ -568,6 +570,7 @@ export function ProfileView({ logos }: { logos: Logos }) {
     <Skeleton shape="list" />
   );
   const body: Record<SectionId, ReactNode> = {
+    cover: <CoverProfileSection logoFiles={logoFiles} />,
     you: <YouSection />,
     contact: profile ? <ContactSection profile={profile} /> : wait,
     address: profile ? <AddressSection profile={profile} /> : wait,

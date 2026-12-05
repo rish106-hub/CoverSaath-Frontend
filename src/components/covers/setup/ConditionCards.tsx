@@ -8,6 +8,7 @@ import { useState } from "react";
 import type { SetupView } from "@/adapters/setup-contract";
 import { CONDITIONS, type Condition } from "@/adapters/setup-contract";
 import { Button } from "@/components/ui";
+import { SETUP_CARD_COPY } from "@/components/covers/wizard-copy";
 import { ChipGroup } from "./ChipGroup";
 import type { Draft } from "./SetupSteps";
 import { DECLARED_STEP } from "./steps";
@@ -61,6 +62,7 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
             {i.listed.length > 0 ? (
               <ChipGroup legend={i.displayName} name={`listed-${i.rowId}`} mode="many" selected={r.kept} options={i.listed.map((l) => ({ value: l.conditionId, label: l.label }))} onChange={(next) => patch(i.rowId, { kept: next })} />
             ) : null}
+            {i.listed[0]?.page ? <p className={s.muted}>{SETUP_CARD_COPY.listedPage(i.listed[0].page)}</p> : null}
             <ChipGroup
               legend={i.displayName} name={`added-${i.rowId}`} mode="many" selected={r.added}
               options={i.buttons.filter((b) => !listedIds.includes(b.value) && (b.value !== "other" || otherEdge))}

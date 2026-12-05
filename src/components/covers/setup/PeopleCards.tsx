@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { z } from "zod";
 import { RELATIONS, type Relation, type peopleView } from "@/adapters/setup-contract";
 import { Button } from "@/components/ui";
+import { SETUP_CARD_COPY } from "@/components/covers/wizard-copy";
 import { ChipGroup } from "./ChipGroup";
 import type { Draft } from "./SetupSteps";
 import { PEOPLE_STEP } from "./steps";
@@ -48,7 +49,8 @@ export function PeopleCards({ view, saving, saveLabel, onSend }: { view: PeopleV
     const fromHousehold = (view.householdMembers ?? []).filter((m) => picked[m.memberId]).map((m) => ({ name: m.displayName, relationToOwner: picked[m.memberId] as Relation }));
     const typed = addedFilled.map((a) => ({ name: a.name.trim(), relationToOwner: a.relation as Relation }));
     const extra = [...fromHousehold, ...typed];
-    const usedTyping = members.some((m) => "nameFix" in m) || typed.length > 0;
+    // The backend labels every `added` name as typed input, household picks included, so a pick with no keystrokes is still "typed".
+    const usedTyping = members.some((m) => "nameFix" in m) || extra.length > 0;
     onSend({ step: PEOPLE_STEP, answers: { members, ...(extra.length ? { added: extra } : {}) }, inputKind: usedTyping ? "typed" : "tap" });
   };
 
@@ -59,6 +61,8 @@ export function PeopleCards({ view, saving, saveLabel, onSend }: { view: PeopleV
         return (
           <section key={i.rowId} className={s.card} aria-label={i.displayName}>
             <h2 className={s.cardTitle}>{i.displayName}</h2>
+            {i.page ? <p className={s.muted}>{SETUP_CARD_COPY.personPage(i.page)}</p> : null}
+            {i.ageBand ? <p className={s.muted}>{SETUP_CARD_COPY.personAge(i.ageBand)}</p> : null}
             {i.selfQuestion ? <p className={s.muted}>{i.selfQuestion}</p> : null}
             <ChipGroup legend={i.displayName} name={`action-${i.rowId}`} mode="one" selected={[r.action]} options={i.actions.map((a) => ({ value: a.value, label: a.label }))} onChange={([v]) => patch(i.rowId, { action: v })} />
             {r.action === "confirm" ? (

@@ -9,12 +9,12 @@ type ReadyStep = Extract<SetupView, { step: "ready" }>;
 
 export function ReadySummary({ view, holdingId }: { view: ReadyStep; holdingId: string }) {
   const id = encodeURIComponent(holdingId);
-  const { lines, detailLines, suggestedQuestions } = view.summary;
+  const { lines, people, suggestedQuestions } = view.summary;
   return (
     <div className={s.stack}>
       <section className={s.card}>
-        <ul className={s.list}>{lines.map((l, n) => <li key={n}>{l}</li>)}</ul>
-        {detailLines.length > 0 ? <ul className={s.list}>{detailLines.map((l, n) => <li key={n}>{l}</li>)}</ul> : null}
+        {/* One set of lines: the per-person lines, or the summary lines when the backend sent no people. Showing both repeated everything. */}
+        <ul className={s.list}>{(people.length > 0 ? people.map((p) => p.line) : lines).map((l, n) => <li key={n}>{l}</li>)}</ul>
         {suggestedQuestions.length > 0 ? <ul className={s.list}>{suggestedQuestions.map((q, n) => <li key={n}>{q}</li>)}</ul> : null}
       </section>
       <div className={s.row}>
