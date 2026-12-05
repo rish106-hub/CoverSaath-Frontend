@@ -45,6 +45,21 @@ function scriptFor(message: string): Script {
       card: { status: "evidence_found", headline: "Claims helpline", conditions: [], sources: [], actions: [{ kind: "show_contact", label: "Claims helpline", contactId: "c-mock-claims", contact: { kind: "phone", value: "1800-000-0001" } }], followups: [] },
     };
   }
+  if (/depends|partly covered|dental|cataract/.test(m)) {
+    // Synthetic Depends turn: both contact actions, the e-mail one with a draft. Shape follows CoverSaath PR #416; never a real insurer address.
+    return {
+      status: "evidence_found", intent: "coverage_check", retrieval: "facts_only",
+      answer: "Depends - check with your insurer. Your documents do not settle this.", factsUsed: [], computed: null, openConflicts: [],
+      card: {
+        status: "evidence_found", verdict: "depends", headline: "Depends on your plan terms", conditions: [], sources: [],
+        actions: [
+          { kind: "show_contact", label: "Customer care helpline", contactId: "c-1", contact: { kind: "phone", value: "1800-000-0001" } },
+          { kind: "show_contact", label: "Customer care e-mail", contactId: "c-2", contact: { kind: "email", value: "care@example.test" }, emailDraft: { subject: "Question about my Example Health plan policy", body: "Dear Customer Care team,\n\nI would like to know whether my policy covers this treatment.\n\nPolicy number: [Your policy number]\n\nRegards,\n[Your name]" } },
+        ],
+        followups: [],
+      },
+    };
+  }
   if (/clause|co-?pay|terms|sub-?limit|exclusion/.test(m)) {
     const copay: FactUsed = { factId: "f-copay", factKey: "copay_percent", label: "Co-payment", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "10% on claims after age 60", checkWithInsurer: false, citation: { documentKind: "policy_wording", page: 7 } };
     const si: FactUsed = { ...FACTS.si!, citation: { documentKind: "policy_schedule", page: 1 } };

@@ -13,7 +13,7 @@
     "prompt": "We are about to read your policy. Your family list will show up here once it is read.",
     "items": [],
     "members": [],
-    "holdingId": "holding-1",
+    "holdingId": "<holdingId>",
     "consent": {
       "needed": false,
       "purpose": "profile_intake",

@@ -88,19 +88,25 @@ describe("answers are one POST with the contract's shape", () => {
     return view;
   }
   const none = (name: string) => fireEvent.click(within(row(name)).getByRole("checkbox", { name: "None" }));
+  const PEOPLE = ["Ravi Verma", "Asha Verma", "Kabir Verma", "Sunita Verma"];
+  // None on every row except the one a test is working on.
+  const noneExcept = (who: string) => { for (const name of PEOPLE) if (name !== who) none(name); };
 
   it("keeps the listed chip and taps None on every row", async () => {
     await mountDeclared();
-    expect((within(row("Ravi Verma")).getByRole("checkbox", { name: "Diabetes" }) as HTMLInputElement).checked).toBe(true);
-    none("Ravi Verma");
-    none("Asha Verma");
+    // The backend fixture lists Diabetes for Sunita only: it starts ticked, and None on the same row keeps it as keptListed.
+    expect((within(row("Sunita Verma")).getByRole("checkbox", { name: "Diabetes" }) as HTMLInputElement).checked).toBe(true);
+    expect((within(row("Ravi Verma")).getByRole("checkbox", { name: "Diabetes" }) as HTMLInputElement).checked).toBe(false);
+    for (const who of PEOPLE) none(who);
     h.answer.mockResolvedValue(parsed("ready.json"));
     fireEvent.click(main());
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
     const sent = { step: "declared_conditions", answers: { members: [
-      { rowId: "row-r1", keptListed: ["diabetes"], added: ["none"] },
-      { rowId: "row-r2", keptListed: [], added: ["none"] },
-    ] }, inputKind: "tap", ifMatch: 3 };
+      { rowId: "<rowId:r1>", keptListed: [], added: ["none"] },
+      { rowId: "<rowId:r2>", keptListed: [], added: ["none"] },
+      { rowId: "<rowId:r3>", keptListed: [], added: ["none"] },
+      { rowId: "<rowId:r4>", keptListed: ["diabetes"], added: ["none"] },
+    ] }, inputKind: "tap", ifMatch: 1 };
     expect(h.answer).toHaveBeenCalledWith("holding-s7-test", sent);
     expect(answerIn.safeParse(sent).success).toBe(true);
   });
@@ -108,15 +114,17 @@ describe("answers are one POST with the contract's shape", () => {
   it("keeps the main button disabled while a row is unanswered", async () => {
     await mountDeclared();
     expect(main().disabled).toBe(true);
-    none("Ravi Verma");
-    expect(main().disabled).toBe(true);
-    none("Asha Verma");
+    for (const who of PEOPLE.slice(0, 3)) {
+      none(who);
+      expect(main().disabled).toBe(true);
+    }
+    none("Sunita Verma");
     expect(main().disabled).toBe(false);
   });
 
   it("Other with a 2-60 character label sends otherLabel as typed", async () => {
     await mountDeclared();
-    none("Ravi Verma");
+    noneExcept("Asha Verma");
     fireEvent.click(within(row("Asha Verma")).getByRole("checkbox", { name: "Other" }));
     expect(main().disabled).toBe(true);
     fireEvent.change(within(row("Asha Verma")).getByRole("textbox", { name: "Other condition" }), { target: { value: "Migraine" } });
@@ -126,7 +134,7 @@ describe("answers are one POST with the contract's shape", () => {
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
     const sent = h.answer.mock.calls[0][1];
     expect(sent.inputKind).toBe("typed");
-    expect(sent.answers.members[1]).toEqual({ rowId: "row-r2", keptListed: [], added: ["other"], otherLabel: "Migraine" });
+    expect(sent.answers.members[1]).toEqual({ rowId: "<rowId:r2>", keptListed: [], added: ["other"], otherLabel: "Migraine" });
     expect(answerIn.safeParse(sent).success).toBe(true);
   });
 
@@ -149,20 +157,20 @@ describe("answers are one POST with the contract's shape", () => {
 
   it("Not sure rides with a real condition: added keeps it and notSure is true", async () => {
     await mountDeclared();
-    none("Ravi Verma");
+    noneExcept("Asha Verma");
     fireEvent.click(chip("Diabetes"));
     fireEvent.click(chip("Not sure"));
     h.answer.mockResolvedValue(parsed("ready.json"));
     fireEvent.click(main());
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
     const sent = h.answer.mock.calls[0][1];
-    expect(sent.answers.members[1]).toEqual({ rowId: "row-r2", keptListed: [], added: ["diabetes"], notSure: true });
+    expect(sent.answers.members[1]).toEqual({ rowId: "<rowId:r2>", keptListed: [], added: ["diabetes"], notSure: true });
     expect(answerIn.safeParse(sent).success).toBe(true);
   });
 
   it("ticking None after Not sure clears it and sends no notSure key", async () => {
     await mountDeclared();
-    none("Ravi Verma");
+    noneExcept("Asha Verma");
     fireEvent.click(chip("Diabetes"));
     fireEvent.click(chip("Not sure"));
     fireEvent.click(chip("None"));
@@ -171,13 +179,13 @@ describe("answers are one POST with the contract's shape", () => {
     fireEvent.click(main());
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
     const member = h.answer.mock.calls[0][1].answers.members[1];
-    expect(member).toEqual({ rowId: "row-r2", keptListed: [], added: ["none"] });
+    expect(member).toEqual({ rowId: "<rowId:r2>", keptListed: [], added: ["none"] });
     expect("notSure" in member).toBe(false);
   });
 
   it("Not sure alone cannot be ticked and does not answer the row", async () => {
     await mountDeclared();
-    none("Ravi Verma");
+    noneExcept("Asha Verma");
     expect(chip("Not sure").disabled).toBe(true);
     expect(chip("Not sure").checked).toBe(false);
     expect(main().disabled).toBe(true);
@@ -190,7 +198,11 @@ describe("answers are one POST with the contract's shape", () => {
   });
 
   it("confirm_people needs an action per row and a relation for confirm; the suggestion is preselected", async () => {
+    // The backend fixture suggests a relation for every person. One row is built here without a suggestion (value change on the parsed
+    // fixture, no new keys) to prove that confirm still needs a relation.
     const view = parsed("confirm-people.json");
+    if (view.step !== "confirm_people") throw new Error("fixture");
+    view.items[3]!.suggestedRelation = null;
     h.view.mockResolvedValue(view);
     render(<SetupSteps />);
     await screen.findByRole("region", { name: "Ravi Verma" });
@@ -208,10 +220,10 @@ describe("answers are one POST with the contract's shape", () => {
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
     const sent = h.answer.mock.calls[0][1];
     expect(sent).toEqual({ step: "confirm_people", answers: { members: [
-      { rowId: "row-r1", action: "confirm", relationToOwner: "self" },
-      { rowId: "row-r2", action: "confirm", relationToOwner: "spouse" },
-      { rowId: "row-r3", action: "confirm", relationToOwner: "son" },
-      { rowId: "row-r4", action: "confirm", relationToOwner: "mother" },
+      { rowId: "<rowId:r1>", action: "confirm", relationToOwner: "self" },
+      { rowId: "<rowId:r2>", action: "confirm", relationToOwner: "spouse" },
+      { rowId: "<rowId:r3>", action: "confirm", relationToOwner: "son" },
+      { rowId: "<rowId:r4>", action: "confirm", relationToOwner: "mother" },
     ] }, inputKind: "tap", ifMatch: 0 });
     expect(answerIn.safeParse(sent).success).toBe(true);
   });
@@ -222,7 +234,7 @@ describe("coded errors", () => {
     h.view.mockResolvedValue(parsed("declared-conditions.json"));
     render(<SetupSteps />);
     await screen.findByRole("region", { name: "Ravi Verma" });
-    for (const who of ["Ravi Verma", "Asha Verma"]) fireEvent.click(within(row(who)).getByRole("checkbox", { name: "None" }));
+    for (const who of ["Ravi Verma", "Asha Verma", "Kabir Verma", "Sunita Verma"]) fireEvent.click(within(row(who)).getByRole("checkbox", { name: "None" }));
     fireEvent.click(main());
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));
   }

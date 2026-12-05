@@ -32,9 +32,18 @@ export async function finishSetup(page: Page): Promise<void> {
   await page.getByRole("region", { name: "Sunita Verma" }).getByRole("radio", { name: "Not on this policy" }).check();
   await save.click();
   await expect(save).toBeDisabled();
-  for (const who of ["Ravi Verma", "Asha Verma"]) {
-    await page.getByRole("region", { name: who }).getByRole("checkbox", { name: "None" }).check();
-  }
+  // Every region of the declared step gets "None": the backend fixture lists a condition for one person, and that person needs an answer too.
+  await tickNoneInEveryRegion(page);
   await save.click();
   await expect(page.getByRole("link", { name: "Open chat" })).toBeVisible();
+}
+
+/** Ticks "None" in every region of the conditions step, whatever the number of people. */
+export async function tickNoneInEveryRegion(page: Page): Promise<void> {
+  const regions = page.getByRole("region").filter({ has: page.getByRole("checkbox", { name: "None" }) });
+  await expect(regions.first()).toBeVisible();
+  const count = await regions.count();
+  for (let i = 0; i < count; i++) {
+    await regions.nth(i).getByRole("checkbox", { name: "None" }).check();
+  }
 }

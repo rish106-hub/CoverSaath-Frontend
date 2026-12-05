@@ -1,25 +1,74 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { answerIn, containsUinOutsideConfirmItem, coverProfileIn, grantRequest, setupConsentBody, setupView } from "@/adapters/setup-contract";
+import { answerIn, containsUinOutsideConfirmItem, coverProfileIn, coverProfileWire, grantRequest, normaliseCoverProfile, setupConsentBody, setupView } from "@/adapters/setup-contract";
 import { UIN_ID, containsUin } from "@/adapters/covers-contract";
 
-// Fixture folders: v1 is copied unchanged from CoverSaath tests/fixtures/fe-contract/holding-setup/v1 (backend commit ca327b1, written by
-// the backend from real producers: src/features/holding-setup/index.js describeStep, src/backend/services/holding-setup-service.js
-// buildView). v2 adds only the contract NEW fields; declared/other/ready and cover-profile are contract-derived (see fixtures/README.md).
+// Fixture folders: v1 is copied unchanged from CoverSaath tests/fixtures/fe-contract/holding-setup/v1 (backend commit ca327b1).
+// holding-setup/v2 (18 files) and cover-profile/v1 are byte copies of the backend files at 16cfb34 (see fixtures/README.md); the sha256 list
+// below pins them, so the mock can never drift from what the backend tests write.
 const ROOT = join(__dirname, "../../src/adapters/mock/fixtures");
 const load = (dir: string) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(".json")).sort().map((f) => ({ name: f, ...(JSON.parse(readFileSync(join(ROOT, dir, f), "utf8")) as { status: number; body: any }) }));
 const one = (dir: string, name: string) => load(dir).find((f) => f.name === `${name}.json`)!.body;
 
 const V1 = load("holding-setup/v1");
 const V2 = load("holding-setup/v2");
+const V2_VIEWS = V2.filter((x) => x.status === 200);
+
+const BACKEND_SHA256_16CFB34: Record<string, string> = {
+  "holding-setup/v2/confirm-people-consent-needed.json": "5974012f4287a7dc23000cd791b8f3e3efbd80c4284c843c4754194f160e9d43",
+  "holding-setup/v2/confirm-people-fallback-none-found.json": "4f225002e63d9341e8f023ef40bd3fb91c955ed576757708c334466eab0775f4",
+  "holding-setup/v2/confirm-people-fallback-not-read.json": "b39495db6161359e6ec73cae7b85205bdf5909e9a2d4f4582076b1cd7841fcc9",
+  "holding-setup/v2/confirm-people-fallback-read-failed.json": "474c2715dd3cb48a28f5a4765a3c67de81ab39a68ee213079b85327032430e7f",
+  "holding-setup/v2/confirm-people.json": "28a4d08dedbd467c22ed01fbe390db5a3ecc74086277b10c51ba40826455b1e3",
+  "holding-setup/v2/confirm-policy-no-candidate.json": "e5180c9110b2d8efca8cbb0038052e889fac8a6afbf32b6de32faf988bbdba96",
+  "holding-setup/v2/confirm-policy-null-uin.json": "dd89924a566896422c2b3aa3daa490cb2683b572856b48ac097b6182c5187123",
+  "holding-setup/v2/confirm-policy-with-uin.json": "630a61964ff48a3ce43ecdcadab9565ee10af024061470d86d71c186229b90e3",
+  "holding-setup/v2/declared-conditions.json": "74447768bd1e2cda151d7a15bc827f251dd5f3d9c2a98904b7245b563ae0949b",
+  "holding-setup/v2/error-consent-required.json": "b6e2bdc73c483f3cf9558b374e17eee9834ebce626af2edd46f453c7f444760e",
+  "holding-setup/v2/error-holding-not-found.json": "a1f58b8f77571da79280da3c08c3612d2eb1a3e84fdaf1dfd28a2d1ecede4e78",
+  "holding-setup/v2/error-setup-answer-invalid.json": "4c171bf740ed42cdf76abcda17b0fe8e75373ea57143f0cac821e4ec8ee9258b",
+  "holding-setup/v2/error-setup-revision-conflict.json": "bab70c52c55ec25a494baccac3bb69d4934ac7ca9b2af23048027758f48de193",
+  "holding-setup/v2/error-setup-step-invalid.json": "77aabb8796aee101d65c12c5781c8e803f0663c73a9e2c8d789e3d3da0dc33d8",
+  "holding-setup/v2/other-conditions.json": "8894fd6cb8b1ed65b1d17488155a813374cd3023b0427bc0b54201fecb805921",
+  "holding-setup/v2/ready.json": "cd10872a839ba93d33d487055407c717f13eeff3ae4eb0511fe9a4f1a0742c99",
+  "holding-setup/v2/wait-queued.json": "341aed85b7dcd6acc4e545ddaaddafd465843f0eb4c7e48d1a803092da2f8307",
+  "holding-setup/v2/wait-running.json": "9905fbec04d84a739fa9cb289fd5b66aa56082907249a433d8fdcdca6f0e49ff",
+  "cover-profile/v1/two-holdings.json": "2d6b0f4cdb384bdd37198d6222efda5b29d37b0eba33335739483cdc7971ddcf",
+};
+
+describe("E11 mock fixtures are the backend bytes at 16cfb34", () => {
+  it("pins 19 files: 18 holding-setup/v2 plus cover-profile/v1/two-holdings", () => {
+    expect(Object.keys(BACKEND_SHA256_16CFB34)).toHaveLength(19);
+    expect(readdirSync(join(ROOT, "holding-setup/v2")).filter((f) => f.endsWith(".json"))).toHaveLength(18);
+    expect(readdirSync(join(ROOT, "cover-profile/v1")).filter((f) => f.endsWith(".json"))).toEqual(["two-holdings.json"]);
+  });
+  for (const [path, sha] of Object.entries(BACKEND_SHA256_16CFB34)) {
+    it(`sha256 ${path}`, () => expect(createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex")).toBe(sha));
+  }
+});
 
 describe("one parse test per fixture: the parsed view equals the source bytes", () => {
   for (const f of V1.filter((x) => x.status === 200)) it(`v1 ${f.name}`, () => expect(setupView.parse(f.body)).toEqual(f.body));
-  for (const f of V2) it(`v2 ${f.name}`, () => expect(setupView.parse(f.body)).toEqual(f.body));
-  it("cover-profile two-holdings", () => {
+  // ped.inputs is rule-internal: the backend sends it, the contract drops it on purpose, so the bytes match without that one key.
+  const withoutPedInputs = (body: any) => {
+    const copy = structuredClone(body);
+    for (const person of copy.summary?.people ?? []) for (const c of person.conditions) delete c.ped.inputs;
+    return copy;
+  };
+  for (const f of V2_VIEWS) it(`v2 ${f.name}`, () => expect(setupView.parse(f.body)).toEqual(withoutPedInputs(f.body)));
+  it("v2 error fixtures carry the coded error shape and are not views", () => {
+    const errors = V2.filter((x) => x.status !== 200);
+    expect(errors.map((e) => e.body.error.code).sort()).toEqual(["CONSENT_REQUIRED", "HOLDING_NOT_FOUND", "SETUP_ANSWER_INVALID", "SETUP_REVISION_CONFLICT", "SETUP_STEP_INVALID"]);
+  });
+  it("cover-profile two-holdings: the real backend shape parses and normalises to the browser shape", () => {
     const f = load("cover-profile/v1")[0]!;
-    expect(coverProfileIn.parse(f.body)).toEqual(f.body);
+    const wire = coverProfileWire.parse(f.body);
+    const out = coverProfileIn.parse(normaliseCoverProfile(wire));
+    expect(out.holdings[0]!.facts[0]).toMatchObject({ factKey: "sum_insured", page: 2, value: { amountMinor: 50000000 } });
+    expect(out.holdings[0]!.people[0]).toMatchObject({ memberId: null, relationToOwner: null });
+    expect(JSON.stringify(out)).not.toMatch(/pageId|blockIndex|documentKind/);
   });
 });
 
@@ -40,22 +89,22 @@ describe("every step shape parses under its own variant", () => {
   });
   it("confirm_people carries the NEW item fields as given", () => {
     const v = stepOf("confirm-people");
-    expect(v).toMatchObject({ step: "confirm_people", items: [{ page: 1, suggestedRelation: "self", ageBand: null, selfQuestion: "Is Ravi Verma you?" }, { suggestedRelation: "spouse" }, { page: 2, suggestedRelation: "son" }, { page: null, suggestedRelation: null, selfQuestion: null }] });
+    expect(v).toMatchObject({ step: "confirm_people", items: [{ page: 1, suggestedRelation: "self", ageBand: null, selfQuestion: "Is Ravi Verma you?" }, { suggestedRelation: "spouse" }, { page: 1, suggestedRelation: "son" }, { page: 1, suggestedRelation: "mother" }] });
   });
   it("confirm_people fallback keeps householdMembers and each householdMembersReason", () => {
     for (const reason of ["none_found", "not_read", "read_failed"]) {
       const v = stepOf(`confirm-people-fallback-${reason.replace("_", "-")}`);
-      expect(v).toMatchObject({ step: "confirm_people", items: [], householdMembersReason: reason, householdMembers: [{ memberId: "member-owner", displayName: "Ravi Verma" }] });
+      expect(v).toMatchObject({ step: "confirm_people", items: [], householdMembersReason: reason, householdMembers: [{ memberId: "<memberId:owner>", displayName: "Ravi Verma" }] });
     }
   });
   it("declared_conditions, other_conditions and ready", () => {
-    expect(stepOf("declared-conditions")).toMatchObject({ step: "declared_conditions", items: [{ listed: [{ conditionId: "diabetes", page: 2 }] }, { listed: [] }] });
+    expect(stepOf("declared-conditions")).toMatchObject({ step: "declared_conditions", items: [{ listed: [] }, { listed: [] }, { listed: [] }, { listed: [{ conditionId: "diabetes", page: 1 }] }] });
     expect(stepOf("other-conditions")).toMatchObject({ step: "other_conditions", buttons: [{ value: "save" }, { value: "skip" }] });
-    expect(stepOf("ready")).toMatchObject({ step: "ready", summary: { suggestedQuestions: expect.any(Array), people: [{ conditions: [{ ped: { waitingDays: 1096 } }] }, { conditions: [] }] } });
+    expect(stepOf("ready")).toMatchObject({ step: "ready", summary: { suggestedQuestions: expect.any(Array), people: [{ conditions: [] }, { conditions: [] }, { conditions: [] }, { conditions: [{ ped: { waitingDays: 1095 } }] }] } });
   });
   it("drops ped.inputs and unknown keys", () => {
     const body = structuredClone(one("holding-setup/v2", "ready"));
-    body.summary.people[0].conditions[0].ped.inputs = { secret: "x" };
+    body.summary.people[3].conditions[0].ped.inputs = { secret: "x" };
     body.extra = "dropped";
     const v = setupView.parse(body);
     expect(JSON.stringify(v)).not.toContain("secret");
@@ -126,7 +175,7 @@ describe("UIN: allowed on the confirm item only", () => {
   it("the cover profile has no UIN exception", () => {
     const profile = structuredClone(load("cover-profile/v1")[0]!.body);
     profile.holdings[0].productName = "SYNTHHLIP00001V012526";
-    expect(containsUin(coverProfileIn.parse(profile))).toBe(true);
+    expect(containsUin(normaliseCoverProfile(coverProfileWire.parse(profile)))).toBe(true);
   });
 });
 
@@ -178,11 +227,15 @@ describe("answer body (POST)", () => {
 });
 
 describe("review of #136", () => {
-  it("profile fact values are registry-typed only; a nested object is refused", async () => {
+  it("profile fact values are registry-typed only; nested keys are stripped and an unreadable value degrades to null", async () => {
     const { profileFact } = await import("@/adapters/setup-contract");
     expect(profileFact.safeParse({ factKey: "sum_insured", status: "user_confirmed", value: { amountMinor: 50000000, currency: "INR" } }).success).toBe(true);
     expect(profileFact.safeParse({ factKey: "sum_insured", status: "user_confirmed", value: { amountMinor: 1, currency: "INR", note: { secret: "x" } } }).data?.value).toEqual({ amountMinor: 1, currency: "INR" });
-    expect(profileFact.safeParse({ factKey: "start_date", status: "user_confirmed", value: { arbitrary: { deep: true } } }).success).toBe(false);
+    expect(profileFact.safeParse({ factKey: "start_date", status: "user_confirmed", value: { iso: "2025-04-01", note: { secret: "x" } } }).data?.value).toEqual({ iso: "2025-04-01" });
+    expect(profileFact.safeParse({ factKey: "seller_type", status: "user_confirmed", value: { value: "agent" } }).data?.value).toEqual({ value: "agent" });
+    const unreadable = profileFact.safeParse({ factKey: "start_date", status: "user_confirmed", value: { arbitrary: { deep: true } } });
+    expect(unreadable.success).toBe(true);
+    expect(unreadable.data?.value).toBeNull();
   });
   it("the browser cannot send a consentGrantId with a setup answer", async () => {
     const { answerIn } = await import("@/adapters/setup-contract");

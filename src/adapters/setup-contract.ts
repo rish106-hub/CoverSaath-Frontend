@@ -218,25 +218,61 @@ export const consentGrantedIn = z.object({ consent: z.literal(true) });
 // people (the ready summary, at any step). Read only; there is no UIN in it, so the app-wide containsUin refusal applies to the whole body.
 export const PROFILE_FACT_KEYS = ["sum_insured", "premium_total", "start_date", "end_date", "renewal_date", "seller_type", "purchase_channel"] as const;
 export const PROFILE_SETUP_STEPS = ["confirm_policy", "confirm_people", "declared_conditions", "other_conditions", "ready"] as const;
-export const profileFact = z.object({
+// The backend's own typed values (CoverSaath memory-document.js:65-77): money { amountMinor[, currency] }, date { iso }, enum { value }.
+// Nested objects are stripped to these keys. `.catch(null)`: one value this reader cannot read degrades that fact to "no value" instead of
+// failing the whole profile with a 502 (decision D3).
+const factValue = z
+  .union([
+    z.object({ amountMinor: z.number().int(), currency: z.string().regex(/^[A-Z]{3}$/).optional() }),
+    z.object({ iso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+    z.object({ value: z.string().max(60) }),
+  ])
+  .nullable()
+  .optional()
+  .catch(null);
+// Producer shape of `page` is an object (holdings-service.js:131,364); the contract doc says a number. Both are read, only the number is kept.
+const pageWire = z.union([page, z.object({ pageNumber: page })]).optional();
+const factBase = {
   factKey: z.enum(PROFILE_FACT_KEYS),
   status: z.enum(RESOLVED_STATUSES),
-  // Fact registry typed values only (CoverSaath src/contracts/policy-facts.js): money as { amountMinor, currency } (chat-v1-service.js:355), ISO dates, enum strings. No nested objects reach the browser.
-  value: z.union([z.object({ amountMinor: z.number().int(), currency: z.string().regex(/^[A-Z]{3}$/) }), z.number(), z.string().max(200), z.boolean()]).nullable().optional(),
+  value: factValue,
   sourceTier: z.enum(["own_pdf", "ida_wording", "user_declaration"]).nullable().optional(),
-  page: page.optional(),
   addable: z.boolean().optional(),
-});
-export const coverProfileHolding = z.object({
+};
+export const profileFactWire = z.object({ ...factBase, page: pageWire });
+/** Browser shape: `page` is a plain number or null. */
+export const profileFact = z.object({ ...factBase, page: page.optional() });
+// A person on a profile holding can lack a member id and a relation (a name read from the policy that is not confirmed yet).
+const profilePerson = readyPerson.extend({ memberId: sid.nullable(), relationToOwner: relation.nullable() });
+const holdingBase = {
   holdingId: sid,
   status: z.enum(HOLDING_STATUSES),
   insurerName: z.string().max(200).nullable(),
   productName: z.string().max(200).nullable(),
   insurerSlug: z.string().max(60).nullable().optional(),
   setupStep: z.enum(PROFILE_SETUP_STEPS),
-  facts: z.array(profileFact).max(PROFILE_FACT_KEYS.length),
-  people: z.array(readyPerson).max(50),
-});
-export const coverProfileIn = z.object({ version: z.literal("cover-profile/v1"), householdId: sid, holdings: z.array(coverProfileHolding).max(200) });
+  people: z.array(profilePerson).max(50),
+};
+const profileBase = { version: z.literal("cover-profile/v1"), householdId: sid };
+export const coverProfileHoldingWire = z.object({ ...holdingBase, facts: z.array(profileFactWire).max(PROFILE_FACT_KEYS.length) });
+export const coverProfileHolding = z.object({ ...holdingBase, facts: z.array(profileFact).max(PROFILE_FACT_KEYS.length) });
+/** What the backend sends. Parsed by the BFF and by the mock, then normalised. */
+export const coverProfileWire = z.object({ ...profileBase, holdings: z.array(coverProfileHoldingWire).max(200) });
+/** What the browser receives and the adapter parses again. */
+export const coverProfileIn = z.object({ ...profileBase, holdings: z.array(coverProfileHolding).max(200) });
 export type CoverProfile = z.infer<typeof coverProfileIn>;
 export type CoverProfileHolding = z.infer<typeof coverProfileHolding>;
+
+/**
+ * Wire shape to browser shape. Both the BFF and the mock call this, so they cannot differ: `page` becomes its page number, and
+ * `pageId`, `blockIndex` and `documentKind` never reach the browser.
+ */
+export function normaliseCoverProfile(wire: z.infer<typeof coverProfileWire>): CoverProfile {
+  return {
+    ...wire,
+    holdings: wire.holdings.map((h) => ({
+      ...h,
+      facts: h.facts.map((f) => ({ ...f, page: f.page === undefined ? undefined : typeof f.page === "number" || f.page === null ? f.page : f.page.pageNumber })),
+    })),
+  };
+}

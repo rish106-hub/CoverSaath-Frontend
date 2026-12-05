@@ -41,7 +41,7 @@ export function OptionalConditions({ view, saving, onSend }: { view: OtherStep; 
         return (
           <section key={i.rowId} className={s.card} aria-label={i.displayName}>
             <h2 className={s.cardTitle}>{i.displayName}</h2>
-            <ChipGroup legend={i.displayName} name={`other-${i.rowId}`} mode="many" selected={r.picked} options={i.buttons} onChange={(next) => patch(i.rowId, { picked: next })} />
+            <ChipGroup legend={i.displayName} name={`other-${i.rowId}`} mode="many" selected={r.picked} options={i.buttons.filter((b) => b.value !== "other" || otherEdge)} onChange={(next) => patch(i.rowId, { picked: next })} />
             {r.picked.includes("other") && otherEdge ? (
               <input className={s.textField} aria-label={otherEdge.label} minLength={2} maxLength={60} value={r.other} onChange={(ev) => patch(i.rowId, { other: ev.target.value })} />
             ) : null}

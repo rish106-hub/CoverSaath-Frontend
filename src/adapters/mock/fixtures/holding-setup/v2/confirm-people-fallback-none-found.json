@@ -57,19 +57,19 @@
       "reading": "done",
       "wording": "running"
     },
-    "householdMembers": [
-      {
-        "memberId": "member-owner",
-        "displayName": "Ravi Verma"
-      }
-    ],
-    "householdMembersReason": "none_found",
-    "members": [],
-    "holdingId": "holding-1",
+    "holdingId": "<holdingId>",
     "consent": {
       "needed": false,
       "purpose": "profile_intake",
       "grantRequest": null
-    }
+    },
+    "householdMembers": [
+      {
+        "memberId": "<memberId:owner>",
+        "displayName": "Ravi Verma"
+      }
+    ],
+    "householdMembersReason": "none_found",
+    "members": []
   }
 }
