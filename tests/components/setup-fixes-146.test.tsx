@@ -106,6 +106,7 @@ describe("D: Other chip without its edge", () => {
     render(<SetupSteps />);
     await screen.findByRole("region", { name: "Ravi Verma" });
     expect(within(row("Ravi Verma")).queryByRole("checkbox", { name: "Other" })).toBeNull();
+    fireEvent.click(within(row("Ravi Verma")).getByRole("checkbox", { name: "Diabetes" }));
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
