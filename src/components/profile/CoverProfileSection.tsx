@@ -16,6 +16,7 @@ type Fact = Holding["facts"][number];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const NOT_FOUND = "Not found in your policy";
+const CONFLICTING = "Your documents show different values";
 
 // The ISO date is split by hand: new Date("2025-04-01") is UTC and can show the day before in a western time zone.
 function longDate(iso: string): string | null {
@@ -27,6 +28,7 @@ function longDate(iso: string): string | null {
 
 function factText(fact: Fact): string {
   const v = fact.value;
+  if (fact.status === "conflicting" && !v) return CONFLICTING;
   if (fact.status === "unknown" || !v) return NOT_FOUND;
   if ("amountMinor" in v) return rupees(v.amountMinor);
   if ("iso" in v) return longDate(v.iso) ?? NOT_FOUND;

@@ -65,6 +65,18 @@ describe("Your cover section (E19)", () => {
     expect(within(item).getAllByText("Example Insurer").length).toBeGreaterThan(0);
   });
 
+  it("shows a conflicting fact with no value as different values, never as not found", async () => {
+    const base = await adapters.coverProfile.get();
+    const h = structuredClone(base.holdings[0]);
+    h.facts = h.facts.filter((f) => f.factKey === "end_date");
+    expect(h.facts[0].status).toBe("conflicting");
+    vi.spyOn(adapters.coverProfile, "get").mockResolvedValue({ ...base, holdings: [h] });
+    render(<CoverProfileSection logoFiles={{}} />);
+    const item = await screen.findByRole("listitem", { name: "Your policy" });
+    expect(within(item).getByText("Your documents show different values")).toBeInTheDocument();
+    expect(within(item).queryByText("Not found in your policy")).toBeNull();
+  });
+
   it("never calls fetch in mock mode", async () => {
     const spy = vi.spyOn(globalThis, "fetch");
     render(<CoverProfileSection logoFiles={{}} />);
