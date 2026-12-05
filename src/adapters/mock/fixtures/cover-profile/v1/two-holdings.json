@@ -2,52 +2,55 @@
   "status": 200,
   "body": {
     "version": "cover-profile/v1",
-    "householdId": "household-1",
+    "householdId": "<householdId>",
     "holdings": [
       {
-        "holdingId": "holding-1",
-        "status": "ready",
-        "insurerName": "Synthetic Insurer",
-        "productName": "Synthetic Plan",
-        "insurerSlug": "synthetic-insurer",
-        "setupStep": "ready",
+        "holdingId": "<holdingId>",
+        "status": "parsed",
+        "insurerName": null,
+        "productName": null,
+        "insurerSlug": null,
+        "setupStep": "confirm_people",
         "facts": [
           {
             "factKey": "sum_insured",
             "status": "extracted_unverified",
             "value": {
-              "amountMinor": 50000000,
-              "currency": "INR"
+              "amountMinor": 50000000
             },
             "sourceTier": "own_pdf",
-            "page": 1,
+            "page": {
+              "pageId": "<pageId>",
+              "blockIndex": 3,
+              "documentKind": "policy_schedule",
+              "pageNumber": 2
+            },
             "addable": false
           },
           {
             "factKey": "premium_total",
-            "status": "extracted_unverified",
-            "value": {
-              "amountMinor": 1850000,
-              "currency": "INR"
-            },
-            "sourceTier": "own_pdf",
-            "page": 1,
+            "status": "unknown",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
             "addable": false
           },
           {
             "factKey": "start_date",
-            "status": "extracted_unverified",
-            "value": "2026-04-01",
-            "sourceTier": "own_pdf",
-            "page": 1,
+            "status": "user_confirmed",
+            "value": {
+              "iso": "2025-04-01"
+            },
+            "sourceTier": "user_declaration",
+            "page": null,
             "addable": false
           },
           {
             "factKey": "end_date",
-            "status": "extracted_unverified",
-            "value": "2027-03-31",
-            "sourceTier": "own_pdf",
-            "page": 1,
+            "status": "conflicting",
+            "value": null,
+            "sourceTier": null,
+            "page": null,
             "addable": false
           },
           {
@@ -77,45 +80,22 @@
         ],
         "people": [
           {
-            "rowId": "row-r1",
-            "memberId": "member-owner",
+            "rowId": "<rowId:r1>",
+            "memberId": null,
             "displayName": "Ravi Verma",
-            "relationToOwner": "self",
-            "conditions": [
-              {
-                "conditionId": "diabetes",
-                "label": "Diabetes",
-                "listedInPolicy": true,
-                "declaredToInsurer": null,
-                "ped": {
-                  "ruleResultId": "rule-result-1",
-                  "state": "waiting",
-                  "verdict": "waiting_period_applies",
-                  "coveredFrom": "2029-04-01",
-                  "waitingDays": 1096
-                },
-                "line": "Diabetes - listed in your policy - PED wait 1096 days, covered from 1 Apr 2029"
-              }
-            ],
-            "line": "Me (Ravi Verma) - Diabetes - listed in your policy - PED wait 1096 days, covered from 1 Apr 2029"
-          },
-          {
-            "rowId": "row-r2",
-            "memberId": "member-r2",
-            "displayName": "Asha Verma",
-            "relationToOwner": "spouse",
+            "relationToOwner": null,
             "conditions": [],
-            "line": "Spouse (Asha Verma) - no conditions declared"
+            "line": "Someone else (Ravi Verma) - no conditions declared"
           }
         ]
       },
       {
-        "holdingId": "holding-2",
+        "holdingId": "<holdingId:2>",
         "status": "parsed",
-        "insurerName": "Synthetic Insurer",
-        "productName": "Synthetic Family Plan",
-        "insurerSlug": "synthetic-insurer",
-        "setupStep": "confirm_people",
+        "insurerName": null,
+        "productName": null,
+        "insurerSlug": null,
+        "setupStep": "ready",
         "facts": [
           {
             "factKey": "sum_insured",
@@ -174,7 +154,16 @@
             "addable": true
           }
         ],
-        "people": []
+        "people": [
+          {
+            "rowId": "<rowId:r3>",
+            "memberId": null,
+            "displayName": "Kabir Verma",
+            "relationToOwner": "son",
+            "conditions": [],
+            "line": "Son (Kabir Verma) - no conditions declared"
+          }
+        ]
       }
     ]
   }

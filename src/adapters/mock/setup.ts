@@ -23,9 +23,11 @@ import ready from "./fixtures/holding-setup/v2/ready.json";
 // Holding ids pick a state to look at: `holding-wait-queued`, `holding-wait-running`, `holding-no-candidate`, `holding-null-uin`,
 // `holding-fallback-none-found`, `holding-fallback-not-read`, `holding-fallback-read-failed`. Any other id walks the full flow:
 // confirm_policy -> confirm_people (consent card first) -> declared_conditions -> ready. other_conditions is the backend's
-// SETUP_OTHER_CONDITIONS_ENABLED step and is off here, as it is off on the backend until legal review (owner Q2); `holding-other-conditions`
-// shows it. Errors are the coded ones of the backend: SETUP_STEP_INVALID, SETUP_REVISION_CONFLICT (409), SETUP_ANSWER_INVALID (400),
-// CONSENT_REQUIRED (403).
+// SETUP_OTHER_CONDITIONS_ENABLED step and is off in that flow, as it is off on the backend until legal review (owner Q2);
+// `holding-other-conditions` shows it, and any id that starts with `holding-optional-` walks it: ... -> declared_conditions ->
+// other_conditions (skip or save) -> ready. Errors are the coded ones of the backend: SETUP_STEP_INVALID, SETUP_REVISION_CONFLICT (409), SETUP_ANSWER_INVALID (400),
+// CONSENT_REQUIRED (403). Like the backend (features/holding-setup/index.js normalisePeople, checkSetupAnswer), a people answer with any
+// `added` entry is typed input, so it must say inputKind "typed": "tap" gives SETUP_ANSWER_INVALID.
 
 type Fixture = { status: number; body: unknown };
 const CANDIDATE_ID = "cand-1";
@@ -46,7 +48,7 @@ const FIXED: Record<string, Fixture> = {
   "holding-other-conditions": other,
 };
 
-type Flow = { step: "confirm_policy" | "confirm_people" | "declared_conditions" | "ready"; revision: number; consentGranted: boolean };
+type Flow = { step: "confirm_policy" | "confirm_people" | "declared_conditions" | "other_conditions" | "ready"; revision: number; consentGranted: boolean };
 const flows = new Map<string, Flow>();
 const flowOf = (holdingId: string): Flow => {
   let f = flows.get(holdingId);
@@ -62,8 +64,16 @@ function current(holdingId: string): SetupView {
   if (f.step === "confirm_policy") return view(policyWithUin, at);
   if (f.step === "confirm_people") return view(f.consentGranted ? people : peopleConsentNeeded, at);
   if (f.step === "declared_conditions") return view(declared, at);
+  if (f.step === "other_conditions") return view(other, at);
   return view(ready, at);
 }
+
+const hasOptionalStep = (holdingId: string) => holdingId.startsWith("holding-optional-");
+const sameRows = (offered: string[], answered: string[]) => {
+  const a = [...offered].sort();
+  const b = [...answered].sort();
+  return a.length === b.length && a.every((id, i) => id === b[i]);
+};
 
 const bad = (code: string) => new AdapterError(code, false);
 
@@ -84,11 +94,14 @@ export const mockSetup: SetupAdapter = {
     } else if (parsed.data.step === "confirm_people") {
       if (!f.consentGranted) throw bad("CONSENT_REQUIRED");
       if (shown.step !== "confirm_people") throw bad("SETUP_STEP_INVALID");
-      const offered = shown.items.map((i) => i.rowId).sort();
-      const answered = parsed.data.answers.members.map((m) => m.rowId).sort();
-      if (offered.length !== answered.length || offered.some((id, i) => id !== answered[i])) throw bad("SETUP_ANSWER_INVALID");
+      if ((parsed.data.answers.added?.length ?? 0) > 0 && parsed.data.inputKind === "tap") throw bad("SETUP_ANSWER_INVALID");
+      if (!sameRows(shown.items.map((i) => i.rowId), parsed.data.answers.members.map((m) => m.rowId))) throw bad("SETUP_ANSWER_INVALID");
       f.step = "declared_conditions";
     } else if (parsed.data.step === "declared_conditions") {
+      f.step = hasOptionalStep(holdingId) ? "other_conditions" : "ready";
+    } else if (parsed.data.step === "other_conditions" && shown.step === "other_conditions") {
+      const answers = parsed.data.answers;
+      if (answers.choice === "save" && !sameRows(shown.items.map((i) => i.rowId), answers.members.map((m) => m.rowId))) throw bad("SETUP_ANSWER_INVALID");
       f.step = "ready";
     } else {
       throw bad("SETUP_STEP_INVALID");

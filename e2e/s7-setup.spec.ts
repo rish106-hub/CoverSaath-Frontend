@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { addSchedule, finishSetup } from "./add-cover";
+import { addSchedule, finishSetup, tickNoneInEveryRegion } from "./add-cover";
 
 // F1a walk of /covers/setup against the mock adapter (NEXT_PUBLIC_ADAPTERS=mock, no backend): confirm the policy, allow consent,
 // answer every person, answer conditions, reach the ready summary and its "Open chat" link. Any other holding id walks the full flow.
 
 test("walk the setup steps to the ready summary", async ({ page }) => {
   const backendCalls: string[] = [];
-  page.on("request", (r) => { if (/\/api\/v1\//.test(r.url())) backendCalls.push(r.url()); });
+  page.on("request", (r) => { if (/\/api\/v1\/|\/api\/app\/covers\//.test(r.url())) backendCalls.push(r.url()); });
 
   await page.goto("/covers/setup?holding=holding-s7-walk");
 
@@ -33,9 +33,7 @@ test("walk the setup steps to the ready summary", async ({ page }) => {
   // Conditions step: None for each person.
   await expect(page.getByRole("region", { name: "Ravi Verma" })).toBeVisible();
   await expect(save).toBeDisabled();
-  for (const who of ["Ravi Verma", "Asha Verma"]) {
-    await page.getByRole("region", { name: who }).getByRole("checkbox", { name: "None" }).check();
-  }
+  await tickNoneInEveryRegion(page);
   await expect(page.locator("body")).not.toContainText(/SYNTH|\bUIN\b/);
   await save.click();
 
@@ -52,7 +50,7 @@ const SYNTHETIC_PDF = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntra
 
 test("wizard lands on setup, chat gates until setup is ready", async ({ page }) => {
   const backendCalls: string[] = [];
-  page.on("request", (r) => { if (/\/api\/v1\//.test(r.url())) backendCalls.push(r.url()); });
+  page.on("request", (r) => { if (/\/api\/v1\/|\/api\/app\/covers\//.test(r.url())) backendCalls.push(r.url()); });
 
   await addSchedule(page, { name: "policy.pdf", buffer: SYNTHETIC_PDF });
   await expect(page.getByText(/We think this is/)).toBeVisible();

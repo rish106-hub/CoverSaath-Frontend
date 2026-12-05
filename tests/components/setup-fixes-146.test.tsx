@@ -130,7 +130,7 @@ describe("E: failed re-read", () => {
     h.view.mockResolvedValueOnce(parse(raw("declared-conditions.json"))).mockRejectedValueOnce(err("BACKEND_UNREACHABLE"));
     render(<SetupSteps />);
     await screen.findByRole("region", { name: "Ravi Verma" });
-    for (const who of ["Ravi Verma", "Asha Verma"]) fireEvent.click(within(row(who)).getByRole("checkbox", { name: "None" }));
+    for (const who of ["Ravi Verma", "Asha Verma", "Kabir Verma", "Sunita Verma"]) fireEvent.click(within(row(who)).getByRole("checkbox", { name: "None" }));
     h.answer.mockRejectedValueOnce(err("SETUP_REVISION_CONFLICT"));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     const reload = await screen.findByRole("button", { name: "Reload" });

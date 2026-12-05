@@ -2,7 +2,7 @@ import type { CoverProfileAdapter, ProfileAdapter } from "../types";
 import { AdapterError } from "../types";
 import { addressSchema, currentLocationSchema, mobileSchema, placeAddressSchema, type Address, type Profile, type SavedPlace } from "../schemas";
 import { roundCoarse } from "@/lib/india";
-import { coverProfileIn } from "../setup-contract";
+import { coverProfileIn, coverProfileWire, normaliseCoverProfile } from "../setup-contract";
 import { delay } from "./delay";
 import coverProfileFixture from "./fixtures/cover-profile/v1/two-holdings.json";
 
@@ -73,10 +73,12 @@ export function resetMockProfile() {
 }
 
 // The "Your cover" profile (contract cover-profile/v1). Not the contact profile above: this one is the fixture under
-// ./fixtures/cover-profile, parsed with the same contract as the real path. Contract-derived until the backend writes its own fixture.
+// ./fixtures/cover-profile (a byte copy of the backend fixture), read and normalised exactly as the BFF does.
 export const mockCoverProfile: CoverProfileAdapter = {
   async get() {
-    const r = coverProfileIn.safeParse(structuredClone(coverProfileFixture.body));
+    const wire = coverProfileWire.safeParse(structuredClone(coverProfileFixture.body));
+    if (!wire.success) throw new AdapterError("BACKEND_BAD_RESPONSE");
+    const r = coverProfileIn.safeParse(normaliseCoverProfile(wire.data));
     if (!r.success) throw new AdapterError("BACKEND_BAD_RESPONSE");
     return delay(r.data);
   },
