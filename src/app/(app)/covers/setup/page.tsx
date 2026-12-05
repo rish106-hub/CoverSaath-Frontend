@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SetupSteps } from "@/components/covers/setup/SetupSteps";
+import { insurerLogoFiles } from "@/components/logos/server";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export const metadata = { title: "Finish setup" };
@@ -8,7 +9,7 @@ export const metadata = { title: "Finish setup" };
 export default function Page() {
   return (
     <Suspense fallback={<Skeleton shape="list" />}>
-      <SetupSteps />
+      <SetupSteps logoFiles={insurerLogoFiles()} />
     </Suspense>
   );
 }

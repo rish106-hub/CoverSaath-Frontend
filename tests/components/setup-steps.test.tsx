@@ -305,7 +305,9 @@ describe("ready step", () => {
     if (view.step !== "ready") throw new Error("fixture");
     h.view.mockResolvedValue(view);
     render(<SetupSteps />);
-    for (const line of view.summary.lines) expect(await screen.findByText(line)).toBeTruthy();
+    // One set of lines (D11): the per-person lines, not the summary lines.
+    for (const person of view.summary.people) expect(await screen.findByText(person.line)).toBeTruthy();
+    for (const line of view.summary.lines) expect(screen.queryByText(line)).toBeNull();
     expect(screen.getByRole("link", { name: "Open chat" }).getAttribute("href")).toBe("/chat?holding=holding-s7-test");
     expect(screen.getByRole("link", { name: "See what we found" }).getAttribute("href")).toBe("/covers/review?holding=holding-s7-test");
   });

@@ -161,11 +161,12 @@ describe("optional step (E3, E4)", () => {
   it("Save enables after a chip and stays disabled for Other with no label", async () => {
     await mount();
     const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
-    fireEvent.click(screen.getByRole("checkbox", { name: "Other" }));
+    const ravi = within(screen.getByRole("region", { name: "Ravi Verma" }));
+    fireEvent.click(ravi.getByRole("checkbox", { name: "Other" }));
     expect(save.disabled).toBe(true);
-    fireEvent.click(screen.getAllByRole("checkbox", { name: "Diabetes" })[0]);
+    fireEvent.click(ravi.getByRole("checkbox", { name: "Diabetes" }));
     expect(save.disabled).toBe(true);
-    fireEvent.change(screen.getByRole("textbox", { name: "Other condition" }), { target: { value: "Migraine" } });
+    fireEvent.change(ravi.getByRole("textbox", { name: "Other condition" }), { target: { value: "Migraine" } });
     expect(save.disabled).toBe(false);
   });
 });
@@ -178,7 +179,7 @@ describe("ready (E18)", () => {
     await screen.findByRole("link", { name: "Open chat" });
     const people = (body.summary as { people: Array<{ line: string }> }).people;
     for (const p of people) expect(screen.getAllByText(p.line)).toHaveLength(1);
-    for (const l of (body.summary as { detailLines: string[] }).detailLines) expect(screen.queryByText(l)).toBeNull();
+    for (const l of (body.summary as { lines: string[] }).lines) expect(screen.queryByText(l)).toBeNull();
   });
 
   it("falls back to the summary lines when people is empty", async () => {
@@ -252,7 +253,7 @@ describe("zero typing and input kind (E1, E1b, E2)", () => {
     radio("Sunita Verma", "Not on this policy");
     fireEvent.click(screen.getByRole("button", { name: "Add a person" }));
     fireEvent.change(screen.getAllByRole("textbox")[0], { target: { value: "Meera Verma" } });
-    fireEvent.click(screen.getByRole("radio", { name: "Spouse", hidden: false }));
+    fireEvent.click(screen.getAllByRole("radio", { name: "Spouse" }).at(-1)!);
     h.answer.mockResolvedValue(parse(raw("declared-conditions.json")));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(h.answer).toHaveBeenCalledTimes(1));

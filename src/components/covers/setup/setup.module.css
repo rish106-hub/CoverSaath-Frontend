@@ -23,3 +23,5 @@
 .linkOutline { background: var(--sheet); color: var(--ink); border: var(--bw) solid var(--ink); }
 .edge { font-size: 16px; font-weight: 600; color: var(--harbour); }
 .edgeButton { padding: 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--harbour); cursor: pointer; text-align: left; }
+.jobs { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 16px; font-weight: 500; color: var(--muted); }
+.tileRow { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }

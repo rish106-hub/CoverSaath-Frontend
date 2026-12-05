@@ -15,7 +15,7 @@ async function walk(page: Page, holding: string, backendCalls: string[]): Promis
   page.on("request", (r) => { if (/\/api\/v1\/|\/api\/app\/covers\//.test(r.url())) backendCalls.push(r.url()); });
   await page.goto(`/covers/setup?holding=${holding}`);
   await expect(page.getByRole("button", { name: "Yes, this is my policy" })).toBeVisible();
-  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.locator("main").getByRole("textbox")).toHaveCount(0);
   await noSideScroll(page);
   await page.getByRole("button", { name: "Yes, this is my policy" }).click();
 
@@ -25,13 +25,13 @@ async function walk(page: Page, holding: string, backendCalls: string[]): Promis
     await page.getByRole("region", { name: who }).getByRole("radio", { name: "Yes, this person is covered" }).check();
   }
   await page.getByRole("region", { name: "Sunita Verma" }).getByRole("radio", { name: "Not on this policy" }).check();
-  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.locator("main").getByRole("textbox")).toHaveCount(0);
   await noSideScroll(page);
   await page.getByRole("button", { name: "Save" }).click();
 
   await expect(page.getByRole("checkbox", { name: "None" }).first()).toBeVisible();
   await tickNoneInEveryRegion(page);
-  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.locator("main").getByRole("textbox")).toHaveCount(0);
   await noSideScroll(page);
   await page.getByRole("button", { name: "Save" }).click();
 }

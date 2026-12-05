@@ -19,7 +19,8 @@ const labelOk = (v: string) => v.trim().length >= 2 && v.trim().length <= 60;
 export function OptionalConditions({ view, saving, onSend }: { view: OtherStep; saving: boolean; onSend: (draft: Draft) => void }) {
   const [rows, setRows] = useState<Record<string, Row>>(() => Object.fromEntries(view.items.map((i) => [i.rowId, { picked: [], other: "" }])));
   const patch = (rowId: string, p: Partial<Row>) => setRows((r) => ({ ...r, [rowId]: { ...r[rowId], ...p } }));
-  const valid = view.items.every((i) => !rows[i.rowId].picked.includes("other") || labelOk(rows[i.rowId].other));
+  const anyPicked = view.items.some((i) => rows[i.rowId].picked.length > 0);
+  const valid = anyPicked && view.items.every((i) => !rows[i.rowId].picked.includes("other") || labelOk(rows[i.rowId].other));
 
   const save = () => {
     let typed = false;
@@ -49,8 +50,9 @@ export function OptionalConditions({ view, saving, onSend }: { view: OtherStep; 
         );
       })}
       <div className={s.row}>
-        {view.buttons.map((b) => (
-          <Button key={b.value} variant={b.value === "skip" ? "outline" : "primary"} disabled={saving || (b.value === "save" && !valid)} onClick={b.value === "skip" ? skip : save}>{b.label}</Button>
+        {/* Skip leads and is the main action: most owners have nothing more to add, and Save needs a pick. The order does not follow the view. */}
+        {[...view.buttons].sort((a, b) => Number(b.value === "skip") - Number(a.value === "skip")).map((b) => (
+          <Button key={b.value} variant={b.value === "skip" ? "primary" : "outline"} disabled={saving || (b.value === "save" && !valid)} onClick={b.value === "skip" ? skip : save}>{b.label}</Button>
         ))}
       </div>
     </div>
