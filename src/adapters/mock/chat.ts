@@ -37,6 +37,20 @@ function scriptFor(message: string): Script {
       },
     };
   }
+  if (/room rent limit|limit on room rent/.test(m)) {
+    // A limit answer (CoverSaath #570): copied from the backend's real card for an "Actuals up to Sum Insured" room rent line (synthetic page).
+    // `limit: "none"` says the No means "no room rent limit", not "not covered".
+    return {
+      status: "evidence_found", intent: "clause_lookup", retrieval: "keyword",
+      answer: "No. The insurer's wording covers room rent at actuals up to the sum insured, with no per-day room rent limit (page 46).", factsUsed: [], computed: null, openConflicts: [],
+      card: {
+        status: "evidence_found", verdict: "not_covered", limit: "none", headline: "The insurer's wording covers room rent at actuals up to the sum insured, with no...",
+        explanation: "The insurer's wording covers room rent at actuals up to the sum insured, with no per-day room rent limit (page 46).",
+        conditions: [], sources: [{ id: "w-mock-room", factIds: [], tier: "ida_wording", status: "extracted_unverified", quote: "Hospitalization Room Rent Actuals up to Sum Insured Treatment", label: "From the insurer's wording, not checked", page: 46, view: null }],
+        actions: [], followups: [],
+      },
+    };
+  }
   if (/whom .*call|claims? (helpline|number)/.test(m)) {
     // Synthetic toll-free number, never a real insurer line. Shape follows CoverSaath answer-card.js show_contact.
     return {
