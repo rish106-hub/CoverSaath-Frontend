@@ -53,7 +53,13 @@ export const backendPrivacy: PrivacyAdapter = {
     return (await parsed(await call("/api/app/analytics/consent"), analyticsIn)).analytics;
   },
   async setAnalytics(choice) {
-    await call("/api/app/analytics/consent", { method: "POST", json: { choice, requestId: crypto.randomUUID() } });
-    window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+    // Withdrawal must stop the page's trackers at once even if the backend call fails (the BFF expires the cookie either way),
+    // so "denied" notifies in finally; "granted" notifies only after the backend stored the opt-in.
+    try {
+      await call("/api/app/analytics/consent", { method: "POST", json: { choice, requestId: crypto.randomUUID() } });
+      if (choice === "granted") window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+    } finally {
+      if (choice === "denied") window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+    }
   },
 };

@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   const res = await withData(req, async ({ send, session }) => {
     payload = await exportHousehold(send, session);
     return {};
-  });
+  }, 200, { timeoutMs: 30_000 }); // a whole household export outlasts the 5 s default
   if (!res.ok) return res;
   return new Response(JSON.stringify(payload, null, 2), {
     status: 200,

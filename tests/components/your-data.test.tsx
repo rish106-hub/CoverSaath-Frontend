@@ -9,6 +9,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn(), 
 import { adapters } from "@/adapters";
 import { AdapterError } from "@/adapters/types";
 import { resetMockPrivacy } from "@/adapters/mock/privacy";
+import { backendPrivacy } from "@/adapters/privacy";
 import { YourDataView } from "@/components/privacy/YourDataView";
 import { PRIVACY_CONTACT } from "@/lib/privacy-contact";
 
@@ -123,5 +124,49 @@ describe("Y5 YourDataView", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Yes, delete my household" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("demo household");
     expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe("A2F analytics withdrawal and the permission rows", () => {
+  const listenForAnalyticsEvents = () => {
+    const seen: unknown[] = [];
+    const listen = (e: Event) => seen.push((e as CustomEvent).detail);
+    window.addEventListener("knowvia:analytics-consent", listen);
+    return { seen, stop: () => window.removeEventListener("knowvia:analytics-consent", listen) };
+  };
+
+  it("T1 withdrawing analytics fires the event even when the backend fails, and still rejects", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ ok: false, code: "BACKEND_UNREACHABLE" }), { status: 500 }));
+    const { seen, stop } = listenForAnalyticsEvents();
+    try {
+      await expect(backendPrivacy.setAnalytics("denied")).rejects.toBeInstanceOf(AdapterError);
+      expect(seen).toEqual(["denied"]);
+    } finally {
+      stop();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("T2 opting in fires no event when the backend fails", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ ok: false, code: "BACKEND_UNREACHABLE" }), { status: 500 }));
+    const { seen, stop } = listenForAnalyticsEvents();
+    try {
+      await expect(backendPrivacy.setAnalytics("granted")).rejects.toBeInstanceOf(AdapterError);
+      expect(seen).toEqual([]);
+    } finally {
+      stop();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("T8 an active analytics permission has no Withdraw row; the switch still renders", async () => {
+    vi.spyOn(adapters.privacy, "listConsents").mockResolvedValue([
+      { id: "c-doc", purpose: "document_processing", label: "Reading your policy documents", recipients: [], grantedAt: "2026-12-01T00:00:00Z" },
+      { id: "c-an", purpose: "analytics", label: "Usage analytics", recipients: [], grantedAt: "2026-12-01T00:00:00Z" },
+    ]);
+    await ready();
+    expect(screen.queryByRole("button", { name: "Withdraw Usage analytics" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Withdraw / })).toHaveLength(1);
+    expect(screen.getByRole("switch", { name: "Usage analytics" })).toBeInTheDocument();
   });
 });
