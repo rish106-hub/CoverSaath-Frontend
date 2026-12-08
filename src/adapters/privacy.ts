@@ -1,0 +1,59 @@
+import { z } from "zod";
+import { AdapterError, type PrivacyAdapter } from "./types";
+
+// Browser client for the same-origin "Your data" BFF (/api/app/my-data/*, /api/app/analytics/consent). It never sees the
+// backend or the session token. Every JSON body is parsed; a body it cannot read is BACKEND_BAD_RESPONSE.
+
+/** Fired on window after the analytics choice is stored, so the page's trackers can start or stop (A5 listens to this name). */
+export const ANALYTICS_CONSENT_EVENT = "knowvia:analytics-consent";
+
+const consentsIn = z.object({
+  consents: z.array(z.object({ id: z.string(), purpose: z.string(), label: z.string(), recipients: z.array(z.string()), grantedAt: z.string() })),
+});
+const analyticsIn = z.object({ analytics: z.enum(["granted", "denied"]) });
+const eraseIn = z.object({ pending: z.number() });
+
+async function call(path: string, init: { method?: "GET" | "POST" | "DELETE"; json?: unknown } = {}): Promise<Response> {
+  const headers: Record<string, string> = { "x-knowvia-app": "1" };
+  if (init.json !== undefined) headers["content-type"] = "application/json";
+  let res: Response;
+  try {
+    res = await fetch(path, { method: init.method ?? "GET", cache: "no-store", headers, body: init.json === undefined ? undefined : JSON.stringify(init.json) });
+  } catch {
+    throw new AdapterError("BACKEND_UNREACHABLE", true);
+  }
+  if (!res.ok) {
+    const b = ((await res.json().catch(() => null)) ?? {}) as { code?: unknown; retryable?: unknown };
+    throw new AdapterError(typeof b.code === "string" ? b.code : res.status === 401 ? "UNAUTHENTICATED" : "BACKEND_UNREACHABLE", b.retryable === true || res.status >= 500);
+  }
+  return res;
+}
+
+async function parsed<T>(res: Response, schema: z.ZodType<T>): Promise<T> {
+  const r = schema.safeParse(await res.json().catch(() => null));
+  if (!r.success) throw new AdapterError("BACKEND_BAD_RESPONSE");
+  return r.data;
+}
+
+export const backendPrivacy: PrivacyAdapter = {
+  async exportData() {
+    return (await call("/api/app/my-data/export")).blob();
+  },
+  async eraseHousehold() {
+    const out = await parsed(await call("/api/app/my-data/erase", { method: "POST", json: { confirm: "DELETE" } }), eraseIn);
+    return { pending: out.pending };
+  },
+  async listConsents() {
+    return (await parsed(await call("/api/app/my-data/consents"), consentsIn)).consents;
+  },
+  async withdrawConsent(id) {
+    await call(`/api/app/my-data/consents/${encodeURIComponent(id)}`, { method: "DELETE" });
+  },
+  async analytics() {
+    return (await parsed(await call("/api/app/analytics/consent"), analyticsIn)).analytics;
+  },
+  async setAnalytics(choice) {
+    await call("/api/app/analytics/consent", { method: "POST", json: { choice, requestId: crypto.randomUUID() } });
+    window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+  },
+};

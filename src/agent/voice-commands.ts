@@ -17,6 +17,7 @@ export const VOICE_COMMANDS: Record<string, [string, string, string]> = {
   "/assistant": ["What can you do for me?", "Open my money", "Show my open cases"],
   "/shortcuts": ["How do I talk to you?", "Open settings", "Open home"],
   "/settings": ["What have I connected?", "Open profile", "Open home"],
+  "/settings/data": ["Download my data", "Open settings", "Open home"],
   "/profile": ["Why do you need my location?", "Open settings", "Open home"],
   "/covers/add": ["Add my health policy", "Open my policies", "Open home"],
   "/welcome": ["I can’t find my policy", "My employer gives me insurance", "Open home"],

@@ -182,7 +182,7 @@ type BackendDocDto = z.infer<typeof docDto>;
 const caseListDto = z.object({ cases: z.array(z.object({ id: z.string().min(1), policyType: z.string().nullish(), status: z.string().nullish() }).loose()) }).loose();
 const consentListDto = z.object({
   consents: z.array(z.object({
-    id: z.string().min(1), purpose: z.string(), status: z.string(),
+    id: z.string().min(1), purpose: z.string(), status: z.string(), grantedAt: z.string().nullish(),
     scopes: z.array(z.object({ resourceType: z.string(), resourceId: z.string().nullish(), action: z.string(), dataCategory: z.string(), recipient: z.string().nullish() }).loose()),
   }).loose()),
 }).loose();
@@ -326,6 +326,29 @@ export type DocumentsClient = ReturnType<typeof createDocumentsClient>;
 type DocState = { s?: string; m?: string; cg?: string; w?: string; r?: ProgressCode; t?: ProgressCode; f?: StructuringWhy; fa?: number };
 /** c case, pt the policy type the case was started with, cs/rv case status and revision as last seen (revision guards the next transition), g reading grant, v case read grant (lets the owner read the case's source list), d per-document ids and progress, ch grant for chat and search providers, x grants whose revoke has not gone through yet, q grants for questions about documents (revoked with the rest). */
 export type DocsState = { h: string; exp: number; c?: string; pt?: PolicyType; cs?: string; rv?: string; g?: string; v?: string; ch?: string; x?: string[]; q?: string[]; d: Record<string, DocState> };
+
+/** Drops one grant id from every place the sealed state remembers a grant, after the person withdrew it. */
+export function forgetGrant(state: DocsState, id: string): DocsState {
+  const keep = (list: string[] | undefined) => {
+    const rest = (list ?? []).filter((x) => x !== id);
+    return rest.length > 0 ? rest : undefined;
+  };
+  const d: DocsState["d"] = {};
+  for (const [docId, e] of Object.entries(state.d)) {
+    const next = { ...e };
+    for (const k of ["s", "m", "cg"] as const) if (next[k] === id) delete next[k];
+    d[docId] = next;
+  }
+  return {
+    ...state,
+    g: state.g === id ? undefined : state.g,
+    v: state.v === id ? undefined : state.v,
+    ch: state.ch === id ? undefined : state.ch,
+    x: keep(state.x),
+    q: keep(state.q),
+    d,
+  };
+}
 
 export async function readDocsState(secret: string, session: SessionPayload): Promise<DocsState> {
   const v = openValue<DocsState>((await cookies()).get(DOCS_COOKIE)?.value, secret);

@@ -89,6 +89,11 @@ export const PAGE_CONTEXT: Record<string, PageContext> = {
     ex("What does my policy not cover?", ["Your policy", "Reads the exclusions", "Answers with the page it came from"], "/chat", "Ask this"),
     ex("Find a cashless hospital near me", ["Network hospitals", "Search by pincode", "Shows hospitals in your network"], "/hospitals", "Find hospitals"),
   ] },
+  "/settings/data": { route: "/settings/data", page: "Your data", reads: "your policies and this page", examples: [
+    ex("What are my waiting periods?", ["Your policy", "Reads the waiting period section", "Answers with the page it came from"], "/chat", "Ask this"),
+    ex("What does my policy not cover?", ["Your policy", "Reads the exclusions", "Answers with the page it came from"], "/chat", "Ask this"),
+    ex("Find a cashless hospital near me", ["Network hospitals", "Search by pincode", "Shows hospitals in your network"], "/hospitals", "Find hospitals"),
+  ] },
   "/profile": { route: "/profile", page: "Your profile", reads: "your policies and this page", examples: [
     ex("What are my waiting periods?", ["Your policy", "Reads the waiting period section", "Answers with the page it came from"], "/chat", "Ask this"),
     ex("What does my policy not cover?", ["Your policy", "Reads the exclusions", "Answers with the page it came from"], "/chat", "Ask this"),

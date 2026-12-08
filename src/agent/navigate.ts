@@ -19,6 +19,7 @@ const EXTRA: Record<string, { label?: string; say: string[] }> = {
   "/assistant": { say: ["assistant", "ask knowvia", "ask"] },
   "/shortcuts": { say: ["shortcuts", "keyboard shortcuts"] },
   "/settings": { say: ["settings", "preferences"] },
+  "/settings/data": { say: ["your data", "my data", "privacy"] },
   "/profile": { say: ["profile", "my profile", "account"] },
 };
 

@@ -8,6 +8,7 @@ import { mockReference } from "./reference";
 import { mockEvidence } from "./evidence";
 import { mockCovers } from "./covers";
 import { mockChat } from "./chat";
+import { mockPrivacy } from "./privacy";
 import { mockMembers, mockScenarios } from "./scenarios";
 import { respond } from "@/agent/responder";
 import { webVoice } from "@/agent/voice";
@@ -97,4 +98,5 @@ export const mockAdapters: Adapters = {
   setup: mockSetup,
   coverProfile: mockCoverProfile,
   chat: mockChat,
+  privacy: mockPrivacy,
 };
