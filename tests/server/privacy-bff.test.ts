@@ -174,6 +174,29 @@ describe("Y2 erase", () => {
     expect(await res.json()).toEqual({ ok: false, code: "FORBIDDEN", retryable: false });
     expect(jar.get("kv_session")).not.toBe("");
   });
+  it("T3 keeps the blobs and the session when the backend erasure fails", async () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "vercel_blob_rw_test_token";
+    blob.list.mockResolvedValue({ blobs: [{ url: "https://b.test/1", pathname: "a" }], hasMore: false });
+    routes[`POST /api/v1/households/${H}/erasure`] = { status: 500, body: { error: { code: "INTERNAL" } } };
+    const res = await erase();
+    expect(res.ok).toBe(false);
+    expect(blob.list).not.toHaveBeenCalled();
+    expect(blob.del).not.toHaveBeenCalled();
+    expect(jar.get("kv_session")).not.toBe("");
+  });
+  it("T4 deletes the blobs only after the backend erasure answered", async () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "vercel_blob_rw_test_token";
+    blob.list.mockResolvedValue({ blobs: [{ url: "https://b.test/1", pathname: "a" }], hasMore: false });
+    const order: string[] = [];
+    const backendFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (new URL(url).pathname.endsWith("/erasure")) order.push("backend");
+      return backendFetch(url, init);
+    });
+    blob.del.mockImplementation(async () => void order.push("blobs"));
+    expect((await erase()).status).toBe(200);
+    expect(order).toEqual(["backend", "blobs"]);
+  });
   it("maps the other erasure codes", async () => {
     routes[`POST /api/v1/households/${H}/erasure`] = { status: 400, body: { error: { code: "ERASURE_CONFIRMATION_REQUIRED" } } };
     expect(await (await erase()).json()).toMatchObject({ code: "INVALID_INPUT" });
@@ -325,5 +348,53 @@ describe("Y4 analytics opt-in", () => {
   it("rejects a bad requestId", async () => {
     expect((await choose("granted", { requestId: "not-a-uuid" })).status).toBe(400);
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("A2F data route timeout and failure paths", () => {
+  // The backend stub answers OK after 6 s but honours the request's abort signal, like a real fetch.
+  const slowBackend = () => {
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) =>
+      new Promise<Response>((resolve, reject) => {
+        const timer = setTimeout(() => resolve(new Response(JSON.stringify(new URL(url).pathname.endsWith("/erasure") ? { status: "erased", documents: { pending: 0 } } : { household: { id: H } }), { status: 200 })), 6000);
+        init.signal?.addEventListener("abort", () => {
+          clearTimeout(timer);
+          reject(new Error("aborted"));
+        });
+      }),
+    );
+  };
+
+  it("T5 erase and export wait up to 30 s for a slow backend", async () => {
+    vi.useFakeTimers();
+    try {
+      slowBackend();
+      const erasing = eraseRoute.POST(req("/api/app/my-data/erase", "POST", { confirm: "DELETE" }));
+      await vi.advanceTimersByTimeAsync(6000);
+      expect((await erasing).status).toBe(200);
+      signIn();
+      const exporting = exportRoute.GET(req("/api/app/my-data/export"));
+      await vi.advanceTimersByTimeAsync(6000);
+      expect((await exporting).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("T6 permissions list without a session is a coded 401", async () => {
+    jar.delete("kv_session");
+    const res = await consentsRoute.GET(req("/api/app/my-data/consents"));
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ ok: false, code: "UNAUTHENTICATED" });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("T7 a failed revoke answers a coded error and leaves the analytics cookie", async () => {
+    jar.set("kv_analytics", `granted.${ANON}`);
+    routes["POST /api/v1/consents/g-an1/revoke"] = { status: 500, body: { error: { code: "INTERNAL" } } };
+    const res = await consentOne.DELETE(req("/api/app/my-data/consents/g-an1", "DELETE"), { params: Promise.resolve({ id: "g-an1" }) });
+    expect(res.ok).toBe(false);
+    expect(typeof (await res.json()).code).toBe("string");
+    expect(jar.get("kv_analytics")).toBe(`granted.${ANON}`);
   });
 });

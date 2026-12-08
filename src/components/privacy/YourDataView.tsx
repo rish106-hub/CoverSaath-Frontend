@@ -134,7 +134,8 @@ export function YourDataView() {
       <SectionHeading title="Permissions">
         <div className={s.rows}>
           {load === "ready" && consents.length === 0 ? <p className={s.small}>You have no active permissions.</p> : null}
-          {consents.map((c) => (
+          {/* analytics has its own switch below; a second Withdraw row would duplicate it */}
+          {consents.filter((c) => c.purpose !== "analytics").map((c) => (
             <div key={c.id} className={s.row}>
               <span>
                 <span className={s.name}>{c.label}</span>
