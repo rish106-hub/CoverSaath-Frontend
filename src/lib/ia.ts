@@ -197,6 +197,11 @@ export const PAGES: readonly PageDef[] = [
     sections: [{ heading: "Connected sources" }, { heading: "Account" }],
   },
   {
+    route: "/settings/data", href: "/settings/data", tab: "Your data", group: null,
+    title: "Your data", kicker: "Download, permissions, delete",
+    sections: [{ heading: "Download your data" }, { heading: "Permissions" }, { heading: "Delete" }, { heading: "Questions" }],
+  },
+  {
     route: "/profile", href: "/profile", tab: "Profile", group: null,
     title: "Your profile", kicker: "Your details",
     sections: [

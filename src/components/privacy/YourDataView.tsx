@@ -1,0 +1,179 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { adapters } from "@/adapters";
+import { ANALYTICS_CONSENT_EVENT } from "@/adapters/privacy";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { SectionHeading } from "@/components/type";
+import { Switch } from "@/components/ui";
+import { invalidateMe } from "@/components/shell";
+import { PRIVACY_CONTACT } from "@/lib/privacy-contact";
+import { useSingleFlight } from "@/lib/use-single-flight";
+import s from "./YourData.module.css";
+
+type Consent = { id: string; purpose: string; label: string; recipients: string[]; grantedAt: string };
+
+const RECIPIENT_NAMES: Record<string, string> = { sarvam: "Sarvam", gemini: "Gemini", voyage: "Voyage", posthog: "PostHog", gnani: "Gnani", browser_speech: "Your browser" };
+const recipientsText = (r: string[]) => (r.length === 0 ? "Knowvia only" : r.map((x) => RECIPIENT_NAMES[x] ?? x).join(", "));
+const dateText = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+};
+const failText = (e: unknown, what: string) => (e && typeof e === "object" && (e as { code?: unknown }).code === "DEMO_READ_ONLY" ? "This is a demo household, so this is turned off." : `Could not ${what}. Try again.`);
+
+/** Settings > Your data: download, withdraw each permission, usage analytics, delete the household. */
+export function YourDataView() {
+  const router = useRouter();
+  const [consents, setConsents] = useState<Consent[]>([]);
+  const [analytics, setAnalytics] = useState<"granted" | "denied">("denied");
+  const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const act = useSingleFlight();
+
+  const loadAll = useCallback(() => {
+    setLoad("loading");
+    Promise.all([adapters.privacy.listConsents(), adapters.privacy.analytics()]).then(
+      ([list, choice]) => {
+        setConsents(list);
+        setAnalytics(choice);
+        setLoad("ready");
+      },
+      () => setLoad("failed"),
+    );
+  }, []);
+  useEffect(() => {
+    // Data comes from the backend after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadAll();
+  }, [loadAll]);
+
+  const download = () =>
+    act.run(async () => {
+      setNotice(null);
+      try {
+        const file = await adapters.privacy.exportData();
+        const url = URL.createObjectURL(file);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "knowvia-data.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        setNotice(failText(e, "download your data"));
+      }
+    });
+
+  const withdraw = (c: Consent) =>
+    act.run(async () => {
+      setNotice(null);
+      try {
+        await adapters.privacy.withdrawConsent(c.id);
+        setConsents((list) => list.filter((x) => x.id !== c.id));
+        if (c.purpose === "analytics") {
+          // The server has expired the cookie; tell the page's trackers and show the switch as off.
+          setAnalytics("denied");
+          window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: "denied" }));
+        }
+      } catch (e) {
+        setNotice(failText(e, "withdraw this permission"));
+      }
+    });
+
+  const toggleAnalytics = (on: boolean) =>
+    act.run(async () => {
+      setNotice(null);
+      const choice = on ? "granted" : "denied";
+      setAnalytics(choice);
+      try {
+        await adapters.privacy.setAnalytics(choice);
+        setConsents(await adapters.privacy.listConsents().catch(() => consents));
+      } catch (e) {
+        setNotice(failText(e, "change analytics"));
+        // Show what the browser really holds: a failed withdrawal still stops tracking, a failed opt-in never starts it.
+        setAnalytics(await adapters.privacy.analytics().catch(() => "denied" as const));
+      }
+    });
+
+  const erase = () =>
+    act.run(async () => {
+      setNotice(null);
+      try {
+        await adapters.privacy.eraseHousehold();
+      } catch (e) {
+        setNotice(failText(e, "delete your household"));
+        setConfirming(false);
+        return;
+      }
+      invalidateMe();
+      router.push("/");
+    });
+
+  const locked = load !== "ready" || act.busy;
+
+  return (
+    <div className={s.col}>
+      {load === "loading" ? <Skeleton shape="list" /> : null}
+      {load === "failed" ? (
+        <p className={s.small} role="alert">
+          Could not load your data settings. <button type="button" className="k-btn k-btn--sm" onClick={loadAll}>Retry</button>
+        </p>
+      ) : null}
+      {notice ? <p className={s.small} role="alert">{notice}</p> : null}
+
+      <SectionHeading title="Download your data">
+        <div className={s.row}>
+          <span className={s.small}>Everything Knowvia holds for your household, as one file.</span>
+          <button type="button" className="k-btn k-btn--primary" onClick={download} disabled={act.busy}>Download my data</button>
+        </div>
+      </SectionHeading>
+
+      <SectionHeading title="Permissions">
+        <div className={s.rows}>
+          {load === "ready" && consents.length === 0 ? <p className={s.small}>You have no active permissions.</p> : null}
+          {consents.map((c) => (
+            <div key={c.id} className={s.row}>
+              <span>
+                <span className={s.name}>{c.label}</span>
+                <span className={s.small}>{recipientsText(c.recipients)}{dateText(c.grantedAt) ? ` · since ${dateText(c.grantedAt)}` : ""}</span>
+              </span>
+              <button type="button" className="k-btn k-btn--sm" onClick={() => withdraw(c)} disabled={locked} aria-label={`Withdraw ${c.label}`}>Withdraw</button>
+            </div>
+          ))}
+          <div className={s.row}>
+            <span>
+              <span className={s.name}>Usage analytics</span>
+              <span className={s.small}>Counts of which pages you use, with no names or policy details.</span>
+            </span>
+            <fieldset className={s.hit} disabled={locked}>
+              <Switch checked={analytics === "granted"} label="Usage analytics" onChange={toggleAnalytics} />
+            </fieldset>
+          </div>
+        </div>
+      </SectionHeading>
+
+      <SectionHeading title="Delete">
+        <div className={s.row}>
+          <span className={s.small}>Deletes your household, policies and documents. This cannot be undone.</span>
+          {confirming ? (
+            <span className={s.row}>
+              <button type="button" className="k-btn k-btn--primary" onClick={erase} disabled={act.busy}>Yes, delete my household</button>
+              <button type="button" className="k-btn" onClick={() => setConfirming(false)} disabled={act.busy}>Keep my data</button>
+            </span>
+          ) : (
+            <button type="button" className="k-btn" onClick={() => setConfirming(true)} disabled={act.busy}>Delete my household</button>
+          )}
+        </div>
+      </SectionHeading>
+
+      <SectionHeading title="Questions">
+        <p className={s.small}>
+          {PRIVACY_CONTACT.officerTitle}: <a href={`mailto:${PRIVACY_CONTACT.email}`}>{PRIVACY_CONTACT.email}</a>
+        </p>
+      </SectionHeading>
+    </div>
+  );
+}

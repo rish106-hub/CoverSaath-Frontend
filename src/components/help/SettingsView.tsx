@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adapters, features, type UiPrefs } from "@/adapters";
 import { SaveState } from "@/components/ui/SaveState";
@@ -211,6 +212,13 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
               <span className={ui.small}>{me.status === "ready" ? (me.me.owner.email ?? me.me.householdName) : "Signed in"}</span>
             </span>
             <button type="button" className="k-btn k-btn--sm" onClick={signOut} disabled={out.busy}>Sign out</button>
+          </div>
+          <div className={cx(s.row, s.plain)}>
+            <span>
+              <span className={s.name}>Your data</span>
+              <span className={ui.small}>Download, permissions, delete</span>
+            </span>
+            <Link href="/settings/data" className="k-btn k-btn--sm">Open</Link>
           </div>
         </div>
       </SectionHeading>
