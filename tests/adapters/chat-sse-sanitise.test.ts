@@ -65,6 +65,21 @@ describe("chat BFF stream guard", () => {
     expect(String(warn.mock.calls[0]![0])).toContain("CHAT_SSE_EVENT_IGNORED");
   });
 
+  it("passes a limit answer's card.limit, drops an unknown limit value, and leaves a card without one as it was (CoverSaath #570)", async () => {
+    // Copied from the backend's real card for a room rent "Actuals up to Sum Insured" line (synthetic page): verdict not_covered, limit none.
+    const limitCard = { ...CARD, verdict: "not_covered", ruleResultId: "clause_verdict:34c1f372908a7158", limit: "none", conditions: [], choices: undefined };
+    const { events } = await pipe([frame("answer", { ...ANSWER, card: limitCard }), frame("done", {})]);
+    expect((events[0]!.data as Record<string, any>).card).toMatchObject({ verdict: "not_covered", limit: "none" });
+    const capped = await pipe([frame("answer", { ...ANSWER, card: { ...limitCard, verdict: "covered", limit: "applies" } }), frame("done", {})]);
+    expect((capped.events[0]!.data as Record<string, any>).card.limit).toBe("applies");
+    const unknown = await pipe([frame("answer", { ...ANSWER, card: { ...limitCard, limit: "no_limit" } }), frame("done", {})]);
+    const card = (unknown.events[0]!.data as Record<string, any>).card;
+    expect(card.verdict).toBe("not_covered");
+    expect("limit" in card && card.limit !== undefined).toBe(false);
+    const plain = await pipe([frame("answer", ANSWER), frame("done", {})]);
+    expect((plain.events[0]!.data as Record<string, any>).card.limit).toBeUndefined();
+  });
+
   it("keeps elapsedMs, holdingId on facts, sources and conflicts, and the full card", async () => {
     const { events } = await pipe([frame("answer", ANSWER), frame("done", {})]);
     const a = events[0]!.data as Record<string, any>;
