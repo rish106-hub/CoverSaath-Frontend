@@ -10,7 +10,7 @@ import { CHAT_MESSAGE_MAX, type TurnAnswer, type TurnEvent } from "@/adapters/ch
 import { MicGlyph } from "@/components/agent/VoiceIcons";
 import { voiceOnHold } from "@/components/agent/voice-hold";
 import { PageTitle, SectionHeading } from "@/components/type";
-import { FALLBACK_NOTICE } from "@/agent/voice-gnani";
+import { FALLBACK_NOTICE, VOICE_NOTICE } from "@/agent/voice-gnani";
 import { SetupGate } from "./SetupGate";
 import { ChatConsentCard, WithdrawConsent, useChatConsent } from "./ChatConsent";
 import { useHoldings } from "@/components/covers/use-holdings";
@@ -59,9 +59,13 @@ const SETUP_CHECK_MS = 3000;
 
 const codeOf = (e: unknown): string => (e instanceof AdapterError ? e.code : "BACKEND_UNREACHABLE");
 
+/** The two voice codes that ask the person to allow where the audio goes: which permission an Allow button records. */
+const consentKindOf = (code: string): "gnani" | "browser" | null => (code === "VOICE_CONSENT_REQUIRED" ? "gnani" : code === "VOICE_BROWSER_CONSENT_REQUIRED" ? "browser" : null);
+
 /** Spoken-question failures in plain words. FOR LEGAL REVIEW: the notice and fallback wording are not final. */
 function voiceText(code: string): string {
-  if (code === "VOICE_FALLBACK_NOTICE") return `${FALLBACK_NOTICE} Tap the mic to continue.`;
+  if (code === "VOICE_CONSENT_REQUIRED") return VOICE_NOTICE;
+  if (code === "VOICE_BROWSER_CONSENT_REQUIRED") return FALLBACK_NOTICE;
   if (code === "VOICE_MIC_DENIED") return "The microphone is blocked. Type your question, or allow it in your browser.";
   if (code === "VOICE_BAD_AUDIO" || code === "VOICE_TOO_LARGE") return "I could not read that audio. Tap the mic and try again.";
   if (code === "VOICE_BUSY") return "Voice is busy. Try again in a moment.";
@@ -254,6 +258,7 @@ export function ChatView() {
   // False on the server and first paint, then what the browser can do: no hydration mismatch.
   const canSpeak = useSyncExternalStore(() => () => undefined, () => !voiceOnHold() && adapters.voice.supported(), () => false);
   const [note, setNote] = useState<string | null>(null);
+  const [consentAsk, setConsentAsk] = useState<"gnani" | "browser" | null>(null);
   const thread = useRef<{ id: string; holdingId: string | null } | null>(null);
   const abort = useRef<AbortController | null>(null);
   // A ref, not the `busy` state: two submits in the same tick would both read busy=false and send the question twice.
@@ -344,11 +349,24 @@ export function ChatView() {
     if (listening) { adapters.voice.stop?.(); return; }
     if (busy) return;
     setNote(null);
+    setConsentAsk(null);
     setListening(true);
     adapters.voice.listen().then(
       (heard) => { setListening(false); if (heard) void ask(heard, true); else setNote("I did not catch that. Tap the mic and try again."); },
-      (e: unknown) => { setListening(false); setNote(voiceText(codeOf(e))); },
+      (e: unknown) => { setListening(false); const code = codeOf(e); setNote(voiceText(code)); setConsentAsk(consentKindOf(code)); },
     );
+  }
+
+  /** Records the permission the note asks for. Nothing starts listening: the person taps the mic again. */
+  async function allowVoice() {
+    if (!consentAsk) return;
+    try {
+      await adapters.voice.grantConsent?.(consentAsk);
+      setConsentAsk(null);
+      setNote("Allowed. Tap the mic to start.");
+    } catch {
+      setNote("Could not save your choice. Try again.");
+    }
   }
 
   const announcement = announcementOf(msgs);
@@ -438,7 +456,12 @@ export function ChatView() {
         </div>
         {/* FOR LEGAL REVIEW: microphone permission and consent wording, and what is kept. Not final. Only the words are kept with the conversation. */}
         {canSpeak ? <p className={s.quiet}>{adapters.voice.notice ?? ""} The words you speak are saved with this conversation.</p> : null}
-        {note ? <p className={s.note} role="status">{note}</p> : null}
+        {note ? (
+          <p className={s.note} role="status">
+            {note}
+            {consentAsk ? <> <button type="button" className="k-btn k-btn--sm" onClick={() => void allowVoice()}>Allow</button></> : null}
+          </p>
+        ) : null}
       </form>
 
       </>

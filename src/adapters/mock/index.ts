@@ -11,7 +11,7 @@ import { mockChat } from "./chat";
 import { mockPrivacy } from "./privacy";
 import { mockMembers, mockScenarios } from "./scenarios";
 import { respond } from "@/agent/responder";
-import { webVoice } from "@/agent/voice";
+import { createOptInWebVoice } from "@/agent/voice";
 import { summariseReceipts } from "@/lib/reconcile";
 import { deskBoard, rankHospitals, bloodGroups, bloodBanks } from "@/data/mock/help-pages";
 import { household, policies, receipts, deskCases, hospitals, bloodStock, learnPosts, findings, documents } from "@/data/mock";
@@ -58,7 +58,7 @@ export const mockAdapters: Adapters = {
   assistant: {
     ask: (text, page) => delay(respond(text, page)),
   },
-  voice: webVoice,
+  voice: createOptInWebVoice(),
   email: { scan: () => delay({ found: receipts.length, items: receipts }) }, // backend gap
   reconcile: {
     reconcile: (rs) => delay(summariseReceipts(rs)),
