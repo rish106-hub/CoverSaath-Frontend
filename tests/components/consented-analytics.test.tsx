@@ -77,6 +77,15 @@ describe("G1 ConsentedAnalytics", () => {
     emit("denied");
     expect(reload).toHaveBeenCalledTimes(1);
   });
+  it("a denied event that lands before a slow mount fetch answers granted keeps everything out", async () => {
+    let release: (r: Response) => void = () => undefined;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => { release = resolve; })));
+    const { container } = render(<ConsentedAnalytics />);
+    emit("denied");
+    await act(async () => { release(new Response(JSON.stringify({ ok: true, analytics: "granted" }), { status: 200 })); await new Promise((r) => setTimeout(r, 0)); });
+    expect(present(container)).toEqual({ vercel: false, speed: false, cf: false });
+    expect(reload).not.toHaveBeenCalled();
+  });
   it("reloads when denied arrives after the first answer granted", async () => {
     vi.stubGlobal("fetch", answer("granted"));
     render(<ConsentedAnalytics />);

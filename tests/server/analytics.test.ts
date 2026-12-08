@@ -1,9 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { seal } from "@/server/backend/session";
 import { EVENTS, isEventName, sanitizeProperties } from "@/server/analytics/policy";
 import { analyticsConfig } from "@/server/analytics/config";
 import { parseConsent } from "@/server/analytics/consent";
 import { POST as ingest } from "@/app/api/app/ingest/route";
 import { POST as consent } from "@/app/api/app/analytics/consent/route";
+
+// The analytics gate confirms the cookie against the backend grant, so these tests sign in with a stubbed backend (synthetic data only).
+const SECRET = "s".repeat(40);
+const H = "h1";
+const jar = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  headers: async () => ({ get: (n: string) => ({ host: "localhost" })[n.toLowerCase()] ?? null }),
+  cookies: async () => ({
+    get: (n: string) => (jar.has(n) ? { value: jar.get(n) } : undefined),
+    set: (n: string, v: string) => void jar.set(n, v),
+    delete: (n: string) => void jar.delete(n),
+  }),
+}));
+const signIn = (extra: Record<string, unknown> = {}) => jar.set("kv_session", seal({ t: "tok-secret", h: H, m: "m1", a: "adult1", exp: Date.now() + 60_000, ...extra }, SECRET));
+let backendConsents: unknown[];
+let backendStatus: number;
+const analyticsGrant = { id: "g-an1", purpose: "analytics", status: "active", grantedAt: "2026-12-01T00:00:00Z", scopes: [] };
 
 const ID = "a".repeat(32);
 const env = { ANALYTICS_ENABLED: "1", POSTHOG_PROJECT_KEY: "test-key", POSTHOG_HOST: "https://eu.i.posthog.com" };
@@ -16,8 +34,25 @@ const req = (url: string, body: unknown, cookie?: string) =>
 const ev = { event: "page_view", properties: { page: "home", theme: "dark" } };
 
 let fetchMock: ReturnType<typeof vi.fn>;
+// Calls that left for PostHog; backend lookups for the grant are not events.
+const sentToPosthog = () => fetchMock.mock.calls.filter(([u]) => String(u).includes("posthog.com"));
 beforeEach(() => {
-  fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+  process.env.KNOWVIA_API_URL = "http://backend.test";
+  process.env.KNOWVIA_BOOTSTRAP_TOKEN = "boot";
+  process.env.SESSION_COOKIE_SECRET = SECRET;
+  process.env.NEXT_PUBLIC_ADAPTERS = "mock"; // lets the demo session be read
+  jar.clear();
+  signIn();
+  backendConsents = [analyticsGrant];
+  backendStatus = 200;
+  fetchMock = vi.fn(async (url: string) => {
+    if (String(url).startsWith("http://backend.test")) {
+      if (new URL(url).pathname === `/api/v1/households/${H}/consents`) return new Response(JSON.stringify({ householdId: H, consents: backendConsents, truncated: false }), { status: backendStatus });
+      if (new URL(url).pathname === "/api/v1/consents") return new Response(JSON.stringify({ id: "g-new" }), { status: 201 });
+      return new Response("{}", { status: 404 });
+    }
+    return new Response("{}", { status: 200 });
+  });
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => {
@@ -60,7 +95,7 @@ describe("flag", () => {
   it("off: the route answers 204 and sends nothing, even with consent", async () => {
     const res = await ingest(req("/api/app/ingest", ev, `kv_analytics=granted.${ID}`));
     expect(res.status).toBe(204);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled(); // flag off: not even the backend grant lookup
   });
 });
 
@@ -74,14 +109,32 @@ describe("consent gate", () => {
     for (const cookie of [undefined, "kv_analytics=denied", "kv_analytics=granted.bad", "kv_session=x"]) {
       expect((await ingest(req("/api/app/ingest", ev, cookie))).status).toBe(204);
     }
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sentToPosthog()).toHaveLength(0);
+  });
+  it("cookie granted but no active backend grant: 204, nothing sent", async () => {
+    on();
+    backendConsents = [{ ...analyticsGrant, status: "revoked" }, { ...analyticsGrant, id: "g-other", purpose: "chat" }];
+    expect((await ingest(req("/api/app/ingest", ev, `kv_analytics=granted.${ID}`))).status).toBe(204);
+    expect(sentToPosthog()).toHaveLength(0);
+  });
+  it("cookie granted but no session, a demo session or a failed grant lookup: 204, nothing sent", async () => {
+    on();
+    const c = `kv_analytics=granted.${ID}`;
+    jar.delete("kv_session");
+    expect((await ingest(req("/api/app/ingest", ev, c))).status).toBe(204);
+    signIn({ t: "demo", h: "demo", a: undefined, demo: true });
+    expect((await ingest(req("/api/app/ingest", ev, c))).status).toBe(204);
+    signIn();
+    backendStatus = 503;
+    expect((await ingest(req("/api/app/ingest", ev, c))).status).toBe(204);
+    expect(sentToPosthog()).toHaveLength(0);
   });
   it("granted: forwards a scratch-built body with no cookies, ip or extra properties", async () => {
     on();
     const res = await ingest(req("/api/app/ingest", { ...ev, properties: { ...ev.properties, email: "a@b.in" }, distinct_id: "h1" }, `kv_analytics=granted.${ID}`));
     expect(res.status).toBe(204);
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(sentToPosthog()).toHaveLength(1);
+    const [url, init] = sentToPosthog()[0] as [string, RequestInit];
     expect(url).toBe("https://eu.i.posthog.com/capture/");
     expect(init.credentials).toBe("omit");
     const sent = JSON.parse(init.body as string);
@@ -97,12 +150,17 @@ describe("consent gate", () => {
     expect((await ingest(req("/api/app/ingest", "{", c))).status).toBe(400);
     const noHeader = new Request("http://localhost/api/app/ingest", { method: "POST", headers: { cookie: c, host: "localhost" }, body: "{}" });
     expect((await ingest(noHeader)).status).toBe(403);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sentToPosthog()).toHaveLength(0);
   });
   it("a PostHog outage never breaks the caller", async () => {
     on();
-    fetchMock.mockRejectedValueOnce(new Error("down"));
+    const backend = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => Promise<Response>;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (String(url).includes("posthog.com")) throw new Error("down");
+      return backend(url, init);
+    });
     expect((await ingest(req("/api/app/ingest", ev, `kv_analytics=granted.${ID}`))).status).toBe(204);
+    expect(sentToPosthog()).toHaveLength(1);
   });
 });
 
@@ -122,7 +180,17 @@ describe("consent route", () => {
     expect(res.headers.get("set-cookie")).toMatch(/kv_analytics=;.*Max-Age=0/i);
     expect((await consent(req("/api/app/analytics/consent", { choice: "maybe" }))).status).toBe(400);
     expect((await consent(req("/api/app/analytics/consent", { choice: "granted", extra: 1 }))).status).toBe(400);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sentToPosthog()).toHaveLength(0);
+  });
+  it("grant without a non-demo backend session is 403 CONSENT_REQUIRED and sets no cookie", async () => {
+    jar.delete("kv_session");
+    const none = await consent(req("/api/app/analytics/consent", { choice: "granted" }));
+    expect(none.status).toBe(403);
+    expect(none.headers.get("set-cookie")).toBeNull();
+    signIn({ t: "demo", h: "demo", a: undefined, demo: true });
+    const demo = await consent(req("/api/app/analytics/consent", { choice: "granted" }));
+    expect(demo.status).toBe(403);
+    expect(demo.headers.get("set-cookie")).toBeNull();
   });
   it("uses the __Host- name over https", async () => {
     const r = new Request("https://app.example/api/app/analytics/consent", {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { adapters, AdapterError } from "@/adapters";
 import { AgentProvider, useAgent } from "@/components/agent/AgentProvider";
@@ -161,6 +161,33 @@ describe("voice consent Allow button", () => {
     expect(grant).toHaveBeenCalledTimes(1);
     expect(note()).toBe("Could not save your choice. Try again.");
     expect(screen.getByTestId("ask").textContent).toBe("gnani");
+    expect(screen.getByRole("button", { name: "Allow" })).toBeTruthy();
+  });
+  it("no grantConsent on the voice adapter takes the failed-grant path: note, ask kept, Allow stays", async () => {
+    vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError("VOICE_CONSENT_REQUIRED"));
+    const original = adapters.voice.grantConsent;
+    (adapters.voice as { grantConsent?: unknown }).grantConsent = undefined;
+    onTestFinished(() => { adapters.voice.grantConsent = original; });
+    mountPanel();
+    fireEvent.click(screen.getByText("open"));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    await flush();
+    expect(note()).toBe("Could not save your choice. Try again.");
+    expect(screen.getByTestId("ask").textContent).toBe("gnani");
+    expect(screen.getByRole("button", { name: "Allow" })).toBeTruthy();
+  });
+  it("chat page: no grantConsent keeps the ask and says the choice was not saved", async () => {
+    vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError("VOICE_CONSENT_REQUIRED"));
+    const original = adapters.voice.grantConsent;
+    (adapters.voice as { grantConsent?: unknown }).grantConsent = undefined;
+    onTestFinished(() => { adapters.voice.grantConsent = original; });
+    render(<ChatView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ask by voice" }));
+    await flush();
+    fireEvent.click(await screen.findByRole("button", { name: "Allow" }));
+    await flush();
+    expect(screen.getByText("Could not save your choice. Try again.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Allow" })).toBeTruthy();
   });
   it("closing the panel or starting to listen again clears the ask", async () => {

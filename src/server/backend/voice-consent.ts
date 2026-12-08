@@ -22,7 +22,7 @@ const scopeFor = (recipient: VoiceRecipient) => ({ resourceType: "household", re
 
 /** The active voice grant naming this recipient, if any. Withdrawn or other-purpose grants never count. */
 export const findVoiceGrant = (consents: Consents, recipient: VoiceRecipient) =>
-  consents.find((c) => c.status === "active" && c.purpose === VOICE_PURPOSE && c.scopes.some((s) => s.recipient === recipient && s.dataCategory === "voice_audio"));
+  consents.find((c) => c.status === "active" && c.purpose === VOICE_PURPOSE && c.scopes.some((s) => s.resourceType === "household" && s.action === "share" && s.recipient === recipient && s.dataCategory === "voice_audio"));
 
 /**
  * The documents client sends the grant body itself and has no notice field. The backend stores `body.noticeVersion ?? 'v1'`, so a grant

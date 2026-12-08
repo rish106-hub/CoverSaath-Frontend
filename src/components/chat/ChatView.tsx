@@ -361,10 +361,14 @@ export function ChatView() {
   async function allowVoice() {
     if (!consentAsk) return;
     try {
-      await adapters.voice.grantConsent?.(consentAsk);
+      // No way to record the grant means no grant: take the failure path and keep the ask.
+      if (!adapters.voice.grantConsent) throw new Error("VOICE_GRANT_UNAVAILABLE");
+      await adapters.voice.grantConsent(consentAsk);
+      if (!mounted.current) return;
       setConsentAsk(null);
       setNote("Allowed. Tap the mic to start.");
     } catch {
+      if (!mounted.current) return;
       setNote("Could not save your choice. Try again.");
     }
   }

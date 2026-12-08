@@ -283,12 +283,40 @@ describe("Y4 analytics opt-in", () => {
     analyticsConsent.POST(req("/api/app/analytics/consent", "POST", { choice, ...extra }, cookie ? { cookie } : {}));
   const setCookies = (res: Response) => res.headers.getSetCookie();
 
-  it("GET mirrors the cookie and needs no session or backend call", async () => {
-    jar.clear();
-    const off = await (await analyticsConsent.GET(req("/api/app/analytics/consent"))).json();
-    expect(off).toEqual({ ok: true, analytics: "denied" });
-    const on = await (await analyticsConsent.GET(req("/api/app/analytics/consent", "GET", undefined, { cookie: `kv_analytics=granted.${ANON}` }))).json();
-    expect(on).toEqual({ ok: true, analytics: "granted" });
+  const get = (cookie?: string) => analyticsConsent.GET(req("/api/app/analytics/consent", "GET", undefined, cookie ? { cookie } : {}));
+  const COOKIE = `kv_analytics=granted.${ANON}`;
+
+  it("GET: no cookie is denied with no backend call", async () => {
+    const res = await get();
+    expect(await res.json()).toEqual({ ok: true, analytics: "denied" });
+    expect(calls).toHaveLength(0);
+  });
+  it("GET: cookie and an active analytics grant is granted, and the cookie is kept", async () => {
+    const res = await get(COOKIE);
+    expect(await res.json()).toEqual({ ok: true, analytics: "granted" });
+    expect(setCookies(res)).toHaveLength(0);
+  });
+  it("GET: cookie but no active analytics grant is denied and the cookie is expired", async () => {
+    routes[`GET /api/v1/households/${H}/consents`] = { status: 200, body: { householdId: H, consents: [analyticsGrant("g-an-gone", "revoked")], truncated: false } };
+    const res = await get(COOKIE);
+    expect(await res.json()).toEqual({ ok: true, analytics: "denied" });
+    expect(setCookies(res).join("\n")).toMatch(/kv_analytics=;[^\n]*Max-Age=0/i);
+  });
+  it("GET: a failed grant lookup is denied and the cookie is kept", async () => {
+    routes[`GET /api/v1/households/${H}/consents`] = { status: 503, body: {} };
+    const res = await get(COOKIE);
+    expect(await res.json()).toEqual({ ok: true, analytics: "denied" });
+    expect(setCookies(res)).toHaveLength(0);
+  });
+  it("GET: no session or a demo session is denied, the cookie is expired and there is no backend call", async () => {
+    jar.delete("kv_session");
+    const none = await get(COOKIE);
+    expect(await none.json()).toEqual({ ok: true, analytics: "denied" });
+    expect(setCookies(none).join("\n")).toMatch(/kv_analytics=;[^\n]*Max-Age=0/i);
+    signIn({ t: "demo", h: "demo", a: undefined, demo: true });
+    const demo = await get(COOKIE);
+    expect(await demo.json()).toEqual({ ok: true, analytics: "denied" });
+    expect(setCookies(demo).join("\n")).toMatch(/kv_analytics=;[^\n]*Max-Age=0/i);
     expect(calls).toHaveLength(0);
   });
   it("denied with a session expires the cookie, revokes each active analytics grant once, and ingest then forwards nothing", async () => {
@@ -331,19 +359,33 @@ describe("Y4 analytics opt-in", () => {
     expect(res.ok).toBe(false);
     expect(setCookies(res).join("\n")).not.toMatch(/kv_analytics=granted/);
   });
-  it("without a session it changes the cookie only and makes no backend call", async () => {
+  it("granted without a session or with a demo session is 403 CONSENT_REQUIRED, sets no cookie and makes no backend call", async () => {
     jar.delete("kv_session");
-    const on = await choose("granted");
-    expect(on.status).toBe(200);
-    expect(setCookies(on).join("\n")).toMatch(/kv_analytics=granted\./);
-    const off = await choose("denied", {}, `kv_analytics=granted.${ANON}`);
-    expect(off.status).toBe(200);
+    const none = await choose("granted");
+    expect(none.status).toBe(403);
+    expect((await none.json()).code).toBe("CONSENT_REQUIRED");
+    expect(setCookies(none)).toHaveLength(0);
+    signIn({ t: "demo", h: "demo", a: undefined, demo: true });
+    const demo = await choose("granted");
+    expect(demo.status).toBe(403);
+    expect(setCookies(demo)).toHaveLength(0);
     expect(calls).toHaveLength(0);
   });
-  it("a demo session behaves like no session", async () => {
-    signIn({ t: "demo", h: "demo", a: undefined, demo: true });
-    expect((await choose("granted")).status).toBe(200);
+  it("denied without a session still expires the cookie and makes no backend call", async () => {
+    jar.delete("kv_session");
+    const off = await choose("denied", {}, `kv_analytics=granted.${ANON}`);
+    expect(off.status).toBe(200);
+    expect(setCookies(off).join("\n")).toMatch(/kv_analytics=;[^\n]*Max-Age=0/i);
     expect(calls).toHaveLength(0);
+  });
+  it("ingest: cookie without an active grant answers 204 and sends nothing to PostHog", async () => {
+    vi.stubEnv("ANALYTICS_ENABLED", "1");
+    vi.stubEnv("POSTHOG_PROJECT_KEY", "test-key");
+    vi.stubEnv("POSTHOG_HOST", "https://eu.i.posthog.com");
+    routes[`GET /api/v1/households/${H}/consents`] = { status: 200, body: { householdId: H, consents: [analyticsGrant("g-an-gone", "revoked")], truncated: false } };
+    const res = await ingest(req("/api/app/ingest", "POST", { event: "page_view", properties: { page: "home", theme: "dark" } }, { cookie: `kv_analytics=granted.${ANON}` }));
+    expect(res.status).toBe(204);
+    expect(calls.some((c) => c.path === "/capture/")).toBe(false);
   });
   it("rejects a bad requestId", async () => {
     expect((await choose("granted", { requestId: "not-a-uuid" })).status).toBe(400);

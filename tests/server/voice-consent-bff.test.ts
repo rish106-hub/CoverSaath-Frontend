@@ -70,6 +70,14 @@ describe("V2 voice consent route", () => {
     consents = [grant("g1", "gnani"), grant("g2", "browser_speech")];
     expect(await (await voiceConsent.GET()).json()).toEqual({ ok: true, gnani: true, browser: true });
   });
+  it("findVoiceGrant counts only household share grants for the recipient", () => {
+    const base = grant("g1", "gnani");
+    const withScope = (over: Record<string, unknown>) => [{ ...base, scopes: [{ ...base.scopes[0], ...over }] }] as never;
+    expect(findVoiceGrant([base] as never, "gnani")).toBeTruthy();
+    expect(findVoiceGrant(withScope({ resourceType: "case" }), "gnani")).toBeUndefined();
+    expect(findVoiceGrant(withScope({ action: "read" }), "gnani")).toBeUndefined();
+    expect(findVoiceGrant(withScope({ dataCategory: "policy_document" }), "gnani")).toBeUndefined();
+  });
   it("POST gnani and POST browser each make one backend grant with the P7 scope", async () => {
     for (const [kind, recipient] of [["gnani", "gnani"], ["browser", "browser_speech"]] as const) {
       calls = [];
