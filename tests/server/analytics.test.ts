@@ -35,7 +35,7 @@ const ev = { event: "page_view", properties: { page: "home", theme: "dark" } };
 
 let fetchMock: ReturnType<typeof vi.fn>;
 // Calls that left for PostHog; backend lookups for the grant are not events.
-const sentToPosthog = () => fetchMock.mock.calls.filter(([u]) => String(u).includes("posthog.com"));
+const sentToPosthog = () => fetchMock.mock.calls.filter(([u]) => new URL(String(u)).hostname === "eu.i.posthog.com");
 beforeEach(() => {
   process.env.KNOWVIA_API_URL = "http://backend.test";
   process.env.KNOWVIA_BOOTSTRAP_TOKEN = "boot";
@@ -46,7 +46,7 @@ beforeEach(() => {
   backendConsents = [analyticsGrant];
   backendStatus = 200;
   fetchMock = vi.fn(async (url: string) => {
-    if (String(url).startsWith("http://backend.test")) {
+    if (new URL(String(url)).origin === "http://backend.test") {
       if (new URL(url).pathname === `/api/v1/households/${H}/consents`) return new Response(JSON.stringify({ householdId: H, consents: backendConsents, truncated: false }), { status: backendStatus });
       if (new URL(url).pathname === "/api/v1/consents") return new Response(JSON.stringify({ id: "g-new" }), { status: 201 });
       return new Response("{}", { status: 404 });
@@ -156,7 +156,7 @@ describe("consent gate", () => {
     on();
     const backend = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => Promise<Response>;
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
-      if (String(url).includes("posthog.com")) throw new Error("down");
+      if (new URL(String(url)).hostname === "eu.i.posthog.com") throw new Error("down");
       return backend(url, init);
     });
     expect((await ingest(req("/api/app/ingest", ev, `kv_analytics=granted.${ID}`))).status).toBe(204);
