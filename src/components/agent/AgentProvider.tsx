@@ -8,7 +8,7 @@ import { resolveNavigation } from "@/agent/navigate";
 import { holdReducer, initialHold, type Hold } from "@/agent/hold";
 import { isEditable, PAGE_SHORTCUT_EVENT, SHORTCUTS, useShortcuts } from "@/lib/shortcuts";
 import { useTheme } from "@/components/theme";
-import { FALLBACK_NOTICE } from "@/agent/voice-gnani";
+import { FALLBACK_NOTICE, VOICE_NOTICE } from "@/agent/voice-gnani";
 
 export type Anchor = "dock" | "strip";
 export type Mode = "voice" | "text";
@@ -25,6 +25,10 @@ type Ctx = {
   reply: AssistantReply | null;
   done: number;
   note: string;
+  /** Which voice permission the note is asking for, or null. AskPanel shows an Allow button next to the note while it is set. */
+  consentAsk?: "gnani" | "browser" | null;
+  /** Records the permission named by consentAsk. Nothing starts listening: the person taps the mic again. */
+  grantVoiceConsent?: () => Promise<void>;
   paletteOpen: boolean;
   helpOpen: boolean;
   view: View;
@@ -66,6 +70,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const [reply, setReply] = useState<AssistantReply | null>(null);
   const [done, setDone] = useState(0);
   const [note, setNote] = useState("");
+  const [consentAsk, setConsentAsk] = useState<"gnani" | "browser" | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [thread, setThread] = useState<ChatMessage[]>([]);
@@ -164,6 +169,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     }
     stopSpeech();
     setNote("");
+    setConsentAsk(null);
     dispatch({ type: "show" });
     if (!held) dispatch({ type: "open" });
     adapters.voice.listen().then((heard) => {
@@ -173,8 +179,9 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     }).catch((e: unknown) => {
       if (!alive.current) return;
       const code = e instanceof AdapterError ? e.code : "";
-      // FOR LEGAL REVIEW: the fallback notice names where the audio goes. The person starts again on purpose; the panel stays on voice.
-      if (code === "VOICE_FALLBACK_NOTICE") { setNote(`${FALLBACK_NOTICE} Tap the mic to continue.`); dispatch({ type: "rest" }); return; }
+      // FOR LEGAL REVIEW: each notice names where the audio goes and waits for the person's Allow. The panel stays on voice; nothing starts until the mic is tapped again.
+      if (code === "VOICE_CONSENT_REQUIRED") { setNote(VOICE_NOTICE); setConsentAsk("gnani"); dispatch({ type: "rest" }); return; }
+      if (code === "VOICE_BROWSER_CONSENT_REQUIRED") { setNote(FALLBACK_NOTICE); setConsentAsk("browser"); dispatch({ type: "rest" }); return; }
       if (code === "VOICE_BAD_AUDIO") { setNote("I could not read that audio. Tap the mic and try again."); dispatch({ type: "rest" }); return; }
       setNote(code === "VOICE_MIC_DENIED" ? "The microphone is blocked. Type your question, or allow it in your browser."
         : code === "VOICE_BUSY" ? "Voice is busy. Try again in a moment."
@@ -214,7 +221,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "escape" });
     setView("closed");
     setThinking(false);
-    setTranscript(""); setReply(null); setDone(0); setNote("");
+    setTranscript(""); setReply(null); setDone(0); setNote(""); setConsentAsk(null);
     const t = triggerRef.current;
     if (t && t.isConnected) t.focus();
   }, [setView]);
@@ -308,9 +315,24 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     else window.dispatchEvent(new CustomEvent(PAGE_SHORTCUT_EVENT, { detail: { id } }));
   });
 
+  const grantVoiceConsent = useCallback(async () => {
+    if (!consentAsk) return;
+    try {
+      // No way to record the grant means no grant: take the failure path and keep the ask.
+      if (!adapters.voice.grantConsent) throw new Error("VOICE_GRANT_UNAVAILABLE");
+      await adapters.voice.grantConsent(consentAsk);
+      if (!alive.current) return;
+      setConsentAsk(null);
+      setNote("Allowed. Tap the mic to start.");
+    } catch {
+      if (!alive.current) return;
+      setNote("Could not save your choice. Try again.");
+    }
+  }, [consentAsk]);
+
   const value = useMemo<Ctx>(
-    () => ({ hold, mode, view, anchor, anchorRect, transcript, reply, done, note, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit, setPaletteOpen, setHelpOpen }),
-    [hold, mode, view, anchor, anchorRect, transcript, reply, done, note, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit],
+    () => ({ hold, mode, view, anchor, anchorRect, transcript, reply, done, note, consentAsk, grantVoiceConsent, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit, setPaletteOpen, setHelpOpen }),
+    [hold, mode, view, anchor, anchorRect, transcript, reply, done, note, consentAsk, grantVoiceConsent, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit],
   );
   return <AgentContext.Provider value={value}>{children}</AgentContext.Provider>;
 }

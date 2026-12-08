@@ -51,6 +51,8 @@ export interface VoiceAdapter {
   stop?(): void;
   /** Shown beside the microphone when audio leaves the browser. FOR LEGAL REVIEW. */
   notice?: string;
+  /** Records the person's go-ahead for one recipient of the audio. Until it is called, listen() throws VOICE_CONSENT_REQUIRED (gnani) or VOICE_BROWSER_CONSENT_REQUIRED (browser). */
+  grantConsent?(kind: "gnani" | "browser"): Promise<void>;
 }
 export interface EmailAdapter {
   scan(): Promise<S.EmailScan>;

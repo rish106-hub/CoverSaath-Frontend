@@ -9,9 +9,13 @@ import { webVoice } from "./voice";
 // FOR LEGAL REVIEW (not final wording, both strings below): Gnani retention terms are not in its docs, so no promise about storage is made.
 // VOICE_NOTICE is shown next to the microphone while Gnani is the recipient.
 export const VOICE_NOTICE = "Audio is sent to a speech service to turn it into text.";
-// FOR LEGAL REVIEW: shown BEFORE the browser's own speech recognition starts. In Chrome the audio then goes to Google; other browsers
-// differ. The person must start again explicitly after seeing it.
+// FOR LEGAL REVIEW: the consent prompt shown with an Allow button BEFORE the browser's own speech recognition may start. In Chrome the audio then
+// goes to Google; other browsers differ. Nothing starts until the person allows it and taps the mic again.
 export const FALLBACK_NOTICE = "Your browser's speech service will be used instead.";
+// Recorded with each voice grant so the backend keeps which notice the person agreed to (it stores `noticeVersion ?? 'v1'`).
+// FOR LEGAL REVIEW: bump the version whenever the matching text above changes.
+export const VOICE_NOTICE_VERSION = "voice-intake-notice/v1-draft";
+export const FALLBACK_NOTICE_VERSION = "voice-browser-notice/v1-draft";
 
 export const TARGET_RATE = 16_000;
 export const MAX_SECONDS = 30;
@@ -74,13 +78,23 @@ export function createGnaniVoice(deps: Deps = {}): VoiceAdapter & { notice: stri
   let stopNow: (() => void) | null = null;
   let useFallback = false; // sticky only once the BFF says speech is not configured here (VOICE_NOT_CONFIGURED)
   let usingBrowser = false; // the browser's own speech service is (or is about to be) the recipient of the audio
-  let fallbackSeen = false; // the person has seen FALLBACK_NOTICE and started again
 
-  /** Browser speech, but only after FALLBACK_NOTICE was shown once: the first attempt throws a coded error, the next explicit start goes ahead. */
+  /** Whether the person allowed the browser's speech service. Any failure to find out counts as no: nothing starts on a doubt. */
+  async function browserAllowed(): Promise<boolean> {
+    try {
+      const res = await doFetch("/api/app/voice/consent", { headers: { "x-knowvia-app": "1" }, cache: "no-store" });
+      const body = (await res.json().catch(() => null)) as { browser?: unknown } | null;
+      return res.ok && body?.browser === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Browser speech, only with the person's recorded browser-speech consent. Without it nothing starts and a coded error asks for it. */
   async function viaFallback(): Promise<string> {
     if (!fallback.supported()) throw new AdapterError("VOICE_UNSUPPORTED");
     usingBrowser = true;
-    if (!fallbackSeen) { fallbackSeen = true; throw new AdapterError("VOICE_FALLBACK_NOTICE"); }
+    if (!(await browserAllowed())) throw new AdapterError("VOICE_BROWSER_CONSENT_REQUIRED");
     return fallback.listen();
   }
 
@@ -94,6 +108,7 @@ export function createGnaniVoice(deps: Deps = {}): VoiceAdapter & { notice: stri
     }
     const body = (await res.json().catch(() => ({}))) as { transcript?: unknown; code?: unknown; retryable?: unknown };
     if (res.ok && typeof body.transcript === "string") return body.transcript.trim();
+    if (res.status === 403 && body.code === "CONSENT_REQUIRED") throw new AdapterError("VOICE_CONSENT_REQUIRED");
     throw new AdapterError(typeof body.code === "string" ? body.code : "VOICE_UPSTREAM_FAILED", body.retryable === true);
   }
 
@@ -171,12 +186,12 @@ export function createGnaniVoice(deps: Deps = {}): VoiceAdapter & { notice: stri
       const wav = encodeWav(downsample(all, rate));
       try {
         const text = await upload(wav);
-        usingBrowser = false; fallbackSeen = false;
+        usingBrowser = false;
         return text;
       } catch (e) {
         const code = e instanceof AdapterError ? e.code : "";
         // Speech service not set up here (sticky), the call was refused for a demo session, or the network is down: the browser's own speech
-        // service is the next option, but only after its notice. Bad audio, busy, rate-limited and upstream failures surface as they are.
+        // service is the next option, but only with the person's recorded browser-speech consent. Bad audio, busy, rate-limited and upstream failures surface as they are.
         if (code === "VOICE_NOT_CONFIGURED") { useFallback = true; return viaFallback(); }
         if (code === "DEMO_READ_ONLY" || code === "BACKEND_UNREACHABLE") return viaFallback();
         throw e;
@@ -185,6 +200,18 @@ export function createGnaniVoice(deps: Deps = {}): VoiceAdapter & { notice: stri
     stop() {
       if (stopNow) stopNow();
       else fallback.stop?.();
+    },
+    async grantConsent(kind) {
+      let res: Response;
+      try {
+        res = await doFetch("/api/app/voice/consent", { method: "POST", headers: { "content-type": "application/json", "x-knowvia-app": "1" }, body: JSON.stringify({ kind, requestId: crypto.randomUUID() }), cache: "no-store" });
+      } catch {
+        throw new AdapterError("BACKEND_UNREACHABLE", true);
+      }
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { code?: unknown; retryable?: unknown };
+        throw new AdapterError(typeof body.code === "string" ? body.code : "BACKEND_UNREACHABLE", body.retryable === true);
+      }
     },
   };
 }

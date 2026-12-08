@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { ThemeProvider } from "@/components/theme";
 import { AppShell } from "@/components/shell";
 import { stagger } from "@/lib/motion";
+import { adapters } from "@/adapters";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -57,6 +58,7 @@ describe("Ask Knowvia panel, voice first", () => {
 
   const openVoice = async () => {
     installVoice();
+    await adapters.voice.grantConsent?.("browser"); // the mic starts only after the browser speech permission
     shell();
     await flush();
     fireEvent.click(dockBtn());

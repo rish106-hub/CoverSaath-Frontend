@@ -1,3 +1,5 @@
 1a24995b18823b609d557e0680cd7b74500b120e:tests/user-data-bff.test.ts:generic-api-key:14
 # Cloudflare Web Analytics beacon token (#73): public by design, shipped in every page, not a secret.
 45967c74d3f6e1db354fd011c9699acbf8863af4:src/app/layout.tsx:generic-api-key:18
+# Same Cloudflare Web Analytics beacon token, moved into ConsentedAnalytics (A5): public by design, not a secret.
+c0f45afb5e04ac3be137bfccedc93318b377da40:src/components/analytics/ConsentedAnalytics.tsx:generic-api-key:13
