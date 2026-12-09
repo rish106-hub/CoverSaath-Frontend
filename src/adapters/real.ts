@@ -11,6 +11,7 @@ import { backendCovers } from "./covers";
 import { backendCoverProfile, backendSetup } from "./setup";
 import { realPolicy, realReading } from "./real-policy";
 import { backendChat } from "./threads";
+import { backendPrivacy } from "./privacy";
 import { backendAssistant } from "./chat";
 import { createGnaniVoice } from "@/agent/voice-gnani";
 import { detectWalletPlatform } from "@/lib/wallet-detect";
@@ -73,4 +74,5 @@ export const realAdapters: Adapters = {
   setup: backendSetup,
   coverProfile: backendCoverProfile,
   chat: backendChat,
+  privacy: backendPrivacy,
 };

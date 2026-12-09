@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Newsreader, Geist, Geist_Mono, Source_Sans_3 } from "next/font/google";
 import { ThemeProvider, themeInitScript, CapabilityInit } from "@/components/theme";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Analytics } from "@vercel/analytics/next";
+import { ConsentedAnalytics } from "@/components/analytics/ConsentedAnalytics";
 import { MotionRoot } from "@/components/ui/MotionRoot";
 import "@/styles/globals.css";
 
@@ -16,9 +15,6 @@ export const metadata: Metadata = {
   description: "Your family's health cover, explained in rupees.",
 };
 
-// Cloudflare Web Analytics token: public by design, ships in the page. Cookieless.
-const CF_BEACON = JSON.stringify({ token: "4ca4716292c644ef8ca736a08800b726" });
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" data-theme="light" className={`${newsreader.variable} ${geist.variable} ${geistMono.variable} ${sourceSans.variable}`} suppressHydrationWarning>
@@ -28,11 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider><MotionRoot>{children}</MotionRoot></ThemeProvider>
         <CapabilityInit />
-        <SpeedInsights />
-        <Analytics />
-        {process.env.NODE_ENV === "production" && (
-          <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={CF_BEACON} />
-        )}
+        <ConsentedAnalytics />
       </body>
     </html>
   );

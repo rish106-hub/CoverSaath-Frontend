@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { AppError } from "./errors";
+import { DOCUMENT_NOTICE_VERSION } from "@/lib/privacy-notice";
 import { containsUin, holdingDocumentsIn } from "@/adapters/covers-contract";
 import { gen, hydrateDocsState, need, withDocuments, withReadGrant, writeDocsState, type Ctx } from "./documents";
 import { passagesOut, passagesQueryIn, PATH_ID, IDEMPOTENCY_KEY, type AskQuestion, type CatalogueReview, type ConfirmPolicyProfile, type CoveragePreview, type HandoffQuery, type PassThrough } from "@/adapters/evidence-contract";
@@ -77,7 +78,7 @@ export async function askQuestion(ctx: Ctx, caseId: string, input: AskQuestion, 
   if (q.length >= MAX_QUESTION_GRANTS) throw new AppError(429, "RATE_LIMITED");
   const set = createHash("sha256").update(documentIds.join(",")).digest("hex").slice(0, 16);
   const grantId = await ctx.client.grant(ctx.session.t, {
-    householdId: ctx.session.h, adultId, key: `ask-${caseId}-${set}-${gen(ctx.state)}`, purpose: "document_processing", grantedToActor: GEMINI,
+    householdId: ctx.session.h, adultId, key: `ask-${caseId}-${set}-${gen(ctx.state)}`, purpose: "document_processing", noticeVersion: DOCUMENT_NOTICE_VERSION, grantedToActor: GEMINI,
     scope: { resourceType: "document", resourceId: documentIds[0] as string, action: "derive", dataCategory: "insurance_question", recipient: GEMINI },
     scopes: documentIds.map((resourceId) => ({ resourceType: "document", resourceId, action: "derive", dataCategory: "insurance_question", recipient: GEMINI })),
   });

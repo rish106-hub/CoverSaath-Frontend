@@ -33,3 +33,18 @@ export const webVoice: VoiceAdapter = {
     }),
   stop: () => { active?.stop(); },
 };
+
+/**
+ * Browser speech for the demo: the same recognizer, but listen() refuses until the person allows it. Demo sessions never reach the
+ * backend, so the choice is an in-memory flag that is gone on reload (nothing is recorded, nothing is stored).
+ */
+export function createOptInWebVoice(): VoiceAdapter {
+  let optedIn = false;
+  return {
+    supported: () => webVoice.supported(),
+    // An unsupported browser still answers VOICE_UNSUPPORTED (there is nothing to consent to); a supported one waits for the opt-in.
+    listen: () => (optedIn || !webVoice.supported() ? webVoice.listen() : Promise.reject(new AdapterError("VOICE_BROWSER_CONSENT_REQUIRED"))),
+    stop: () => webVoice.stop?.(),
+    grantConsent: async (kind) => { if (kind === "browser") optedIn = true; },
+  };
+}

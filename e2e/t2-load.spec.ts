@@ -18,9 +18,15 @@ async function signIn(page: Page) {
 }
 
 async function slowApi(page: Page, ms = 800) {
+  // Drop any earlier handler first: stacked handlers both call continue() and the second throws "Route is already handled".
+  await page.unroute("**/api/**");
   await page.route("**/api/**", async (route) => {
     await new Promise((r) => setTimeout(r, ms));
-    await route.continue();
+    try {
+      await route.continue();
+    } catch (error) {
+      if (!(error instanceof Error && error.message.includes("Route is already handled"))) throw error;
+    }
   });
 }
 
