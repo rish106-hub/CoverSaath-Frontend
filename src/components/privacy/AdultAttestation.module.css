@@ -1,0 +1,12 @@
+/* Adult attestation card: flat palette tokens, nothing under 16px, 44px+ hit areas. */
+.overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--paper); }
+.card { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 440px; padding: 28px; border: 1.5px solid var(--line); border-radius: var(--r-btn); background: var(--sheet); color: var(--ink); font-family: var(--font-sans); }
+.h { margin: 0; font: var(--type-body-strong); }
+.row { display: flex; align-items: center; gap: 12px; min-height: 44px; font: var(--type-body); cursor: pointer; }
+.row input { width: 24px; height: 24px; accent-color: var(--harbour); cursor: pointer; }
+.row input:focus-visible { outline: 2px solid var(--harbour); outline-offset: 2px; }
+.err { margin: 0; font: var(--type-body); color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border-radius: var(--r-btn); border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font: var(--type-body-strong); cursor: pointer; }
+.btn:hover:not(:disabled) { background: var(--harbour); border-color: var(--harbour); color: var(--on-harbour); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--harbour); outline-offset: 2px; }

@@ -6,6 +6,7 @@ import { AppError } from "@/server/backend/errors";
 import { expiring, type CookieFlags } from "@/server/backend/cookie-policy";
 import { createDocumentsClient, need } from "@/server/backend/documents";
 import { listActiveConsents } from "@/server/backend/privacy";
+import { ANALYTICS_NOTICE_VERSION } from "@/lib/privacy-notice";
 import { BACKEND_ANALYTICS_CONSENT_SCOPE, BACKEND_ANALYTICS_PURPOSE } from "@/lib/analytics-allowlist";
 import { CONSENT_MAX_AGE_S, confirmedConsent, consentCookieName, newAnonymousId, readConsent, requestIsSecure } from "@/server/analytics/consent";
 
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
       const { session } = backend;
       // Same call shape as grantChatConsent (documents.ts): one household-wide grant, replay-safe by key.
       await client.grant(session.t, {
-        householdId: session.h, adultId: need(session), key: requestId ?? crypto.randomUUID(), purpose: BACKEND_ANALYTICS_PURPOSE,
+        householdId: session.h, adultId: need(session), key: requestId ?? crypto.randomUUID(), purpose: BACKEND_ANALYTICS_PURPOSE, noticeVersion: ANALYTICS_NOTICE_VERSION,
         scope: { ...BACKEND_ANALYTICS_CONSENT_SCOPE, resourceId: null }, scopes: [{ ...BACKEND_ANALYTICS_CONSENT_SCOPE, resourceId: null }],
       });
       const res = NextResponse.json({ ok: true, analytics: "granted" }, { headers: { "cache-control": "no-store" } });

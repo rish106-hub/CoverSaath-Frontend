@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { adapters, type UiOnboarding } from "@/adapters";
 import { SaveState } from "@/components/ui/SaveState";
 import { useMe } from "@/components/shell/useMe";
+import { AdultAttestationCard, useAdultAttestation } from "@/components/privacy/AdultAttestation";
 import { ErrorPanel } from "@/components/shell/ErrorPanel";
 import { useAutosave } from "@/lib/use-autosave";
 import { Kicker } from "@/components/type";
@@ -30,6 +31,9 @@ export function OnboardingFlow({ slug }: { slug: string }) {
   const demo = me.status === "ready" && me.me.source !== "backend";
   const last = idx === WELCOME_STEPS.length - 1;
   const ob = useOnboarding(idx);
+  // B21: the first step cannot be left until the person has confirmed they are 18 or older. Demo sessions are never asked.
+  const attestation = useAdultAttestation();
+  const mustAttest = idx === 0 && attestation.status !== "attested" && attestation.status !== "off";
   const go = (i: number) => router.push(`/welcome/${WELCOME_STEPS[i]!.slug}`);
 
   return (
@@ -59,12 +63,13 @@ export function OnboardingFlow({ slug }: { slug: string }) {
         {slug === "reading" ? <ReadingStep /> : null}
         {slug === "people" ? <PeopleStep people={ob.state.people} onToggle={(id, v) => ob.patch({ people: { ...defaultPeople(), ...ob.state.people, [id]: v } })} status={ob.status} onRetry={ob.retry} /> : null}
         {slug === "ready" ? <ReadyStep demo={demo} onWallet={() => setWalletOpen(true)} /> : null}
+        {mustAttest && attestation.status !== "loading" ? <AdultAttestationCard surface="onboarding" onAttested={attestation.markAttested} /> : null}
         <div className={styles.nav}>
           <button type="button" className={`${styles.btn} ${idx === 0 ? styles.btnHidden : ""}`} onClick={() => go(idx - 1)} tabIndex={idx === 0 ? -1 : 0}>Back</button>
           {last ? (
             <Link href="/home" className={`${styles.btn} ${styles.btnPrimary}`} onClick={() => ob.patch({ completed: true })}>Go to my home</Link>
           ) : (
-            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={() => go(idx + 1)}>{idx === 0 ? "Read it" : idx === 1 ? "Continue" : "Looks right"}</button>
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} disabled={mustAttest} onClick={() => go(idx + 1)}>{idx === 0 ? "Read it" : idx === 1 ? "Continue" : "Looks right"}</button>
           )}
         </div>
       </main>
