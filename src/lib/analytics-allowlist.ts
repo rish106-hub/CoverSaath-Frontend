@@ -34,7 +34,7 @@ export const BACKEND_ANALYTICS_EVENTS = {
   parse_completed: { facts: count(10_000), conflicts: count(10_000), ms: count(86_400_000) },
   conflict_resolved: { choice: oneOf("primary", "alternative") },
   reading_confirmed: { fact_class: oneOf("personal_value", "product_term") },
-  declaration_added: { kind: oneOf("pre_existing_disease", "prior_condition", "habit", "occupation", "nominee", "other") },
+  declaration_added: { kind: oneOf("health", "other") },
   premium_recorded: {
     channel: oneOf("upi", "card", "netbanking", "cheque", "cash", "salary_deduction", "unknown"),
     via: oneOf("self", "agent", "employer", "bank"),
