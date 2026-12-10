@@ -58,7 +58,7 @@ describe("Still Water colour tokens", () => {
   }
 });
 
-// Ratchet: hex literals that already exist outside src/styles are baselined as "file:line:hex";
+// Ratchet: hex literals that already exist outside src/styles are baselined as "file:hex" (no line numbers, so edits that move a line do not break CI);
 // new ones fail. 6/8-digit forms always count; 3/4-digit forms only when they contain a letter,
 // so issue references like "#104" in comments are not read as colours.
 const HEX_LITERAL = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8}|(?=[0-9]*[a-fA-F])[0-9a-fA-F]{3,4})\b/g;
@@ -69,11 +69,11 @@ function collectHexLiterals(): string[] {
     const rel = relative(".", file);
     if (/^src\/styles\/[^/]+\.css$/.test(rel)) continue;
     if (!/\.(tsx?|css|svg)$/.test(rel)) continue;
-    readFileSync(file, "utf8").split("\n").forEach((line, index) => {
-      for (const [hex] of line.matchAll(HEX_LITERAL)) found.push(`${rel}:${index + 1}:${hex}`);
+    readFileSync(file, "utf8").split("\n").forEach((line) => {
+      for (const [hex] of line.matchAll(HEX_LITERAL)) found.push(`${rel}:${hex.toLowerCase()}`);
     });
   }
-  return found.sort();
+  return [...new Set(found)].sort();
 }
 
 describe("raw colour literals", () => {
