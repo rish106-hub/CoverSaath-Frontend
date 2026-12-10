@@ -1,0 +1,21 @@
+/* Saathi mascot styles. Colours come only from the --sw-saathi-* and --sw-* tokens; only transform and opacity ever animate. */
+.wrap { position: relative; display: inline-block; line-height: 0; }
+.figure { display: block; width: 100%; height: 100%; }
+.svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.svg g { transform-box: fill-box; transform-origin: 50% 100%; }
+.svg .leaf { transform-origin: 0% 100%; }
+.svg .eyes g { transform-origin: 50% 50%; }
+
+.bubble {
+  position: absolute; bottom: 100%; left: 50%;
+  margin: 0; padding: var(--sw-s1) var(--sw-s2); border-radius: var(--sw-r16);
+  transform: translate(-50%, -8px) scale(.9); opacity: 0;
+  background: var(--sw-page); color: var(--sw-ink);
+  font-size: 16px; font-weight: 500; line-height: 1.4; font-family: inherit;
+  white-space: nowrap; max-width: 280px; pointer-events: none;
+  outline: 2px solid var(--sw-t3);
+  transition: opacity 300ms var(--sw-ease-soft), transform 300ms var(--sw-ease-soft);
+}
+.bubble[data-visible="true"] { opacity: 1; transform: translate(-50%, -12px) scale(1); }
+
+@media (forced-colors: active) { .bubble { outline: 1px solid CanvasText; } }
