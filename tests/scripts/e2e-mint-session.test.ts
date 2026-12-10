@@ -91,9 +91,10 @@ describe("mint", () => {
     await seed.chmod(0o644);
     await seed.close();
     const fetch = async () => new Response(JSON.stringify({ returning: false, household: { id: "hh1" }, memberId: "m1", session: { token: TOKEN, expiresAt: new Date(Date.now() + 60_000).toISOString() } }), { status: 200 });
-    await mint({ persona: "a", env, fetch, outDir });
-    // One handle for both checks (no stat-then-read race). Inode numbers are not compared: Linux reuses a freed inode at once.
-    const after = await open(existing, "r");
+    const result = await mint({ persona: "a", env, fetch, outDir });
+    expect(result.statePath).toBe(existing);
+    // Read back through the path mint() returns, with one handle for both checks. Inode numbers are not compared: Linux reuses a freed inode at once.
+    const after = await open(result.statePath, "r");
     const info = await after.stat();
     const content = await after.readFile("utf8");
     await after.close();
