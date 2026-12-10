@@ -19,10 +19,14 @@ export async function GET(req: Request, { params }: P): Promise<Response> {
   try {
     assertSameOrigin(req);
     const { config } = runtime();
-    const session = await readSession(config.cookieSecret);
-    if (!session) throw new AppError(401, "UNAUTHENTICATED");
     const { id } = await params;
     if (!DOCUMENT_ID.test(id)) throw new AppError(404, "NOT_FOUND");
+    // A cross-site or same-site-but-cross-origin request must not be able to probe documents with the person's cookie.
+    // It gets the same 404 as a bad id so the answer reveals nothing. "none" (typed URL, bookmark) and a missing header are allowed.
+    const fetchSite = req.headers.get("sec-fetch-site");
+    if (fetchSite === "cross-site" || fetchSite === "same-site") throw new AppError(404, "NOT_FOUND");
+    const session = await readSession(config.cookieSecret);
+    if (!session) throw new AppError(401, "UNAUTHENTICATED");
     documentId = id;
     token = session.t;
     apiUrl = config.apiUrl;

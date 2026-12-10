@@ -148,13 +148,20 @@ describe("document pdf BFF", () => {
     expect(res.status).toBe(200);
   });
 
-  // assertSameOrigin returns early for GET (src/server/backend/guard.ts:6), so no GET doc route rejects cross-site.
-  // This row pins parity with the sibling doc GET route rather than an invented rejection.
-  it("treats a cross-site GET exactly as the sibling document GET route does", async () => {
-    const h = { "sec-fetch-site": "cross-site" };
-    const res = await get("doc-1", h);
-    const ref = await docRoute.GET(req(h), params("doc-1"));
-    expect(res.status).toBe(200);
-    expect(ref.status).not.toBe(403);
+  it("refuses cross-site and same-site requests with the bad-id answer and never calls the backend", async () => {
+    const ref = await get("bad id/../x");
+    const refBody = await ref.json();
+    for (const site of ["cross-site", "same-site"]) {
+      const res = await get("doc-1", { "sec-fetch-site": site });
+      expect(res.status).toBe(404);
+      expect(res.status).toBe(ref.status);
+      expect(await res.json()).toEqual(refBody);
+    }
+    expect(calls).toHaveLength(0);
+  });
+
+  it("allows sec-fetch-site none (typed URL) and an absent header", async () => {
+    expect((await get("doc-1", { "sec-fetch-site": "none" })).status).toBe(200);
+    expect((await get("doc-1")).status).toBe(200);
   });
 });
