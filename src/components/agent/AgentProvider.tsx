@@ -9,12 +9,16 @@ import { holdReducer, initialHold, type Hold } from "@/agent/hold";
 import { isEditable, PAGE_SHORTCUT_EVENT, SHORTCUTS, useShortcuts } from "@/lib/shortcuts";
 import { useTheme } from "@/components/theme";
 import { FALLBACK_NOTICE, VOICE_NOTICE } from "@/agent/voice-gnani";
+import { useBackend } from "@/adapters/mode";
+import { isDemoSession } from "@/adapters/demo";
+import { errorText } from "@/adapters/documents-contract";
+import { CHAT_MESSAGE_MAX, type TurnAnswer, type TurnEvent } from "@/adapters/chat-contract";
 
 export type Anchor = "dock" | "strip";
 export type Mode = "voice" | "text";
 /** One panel, three states: closed, voice (primary) and chat (the same panel expanded upward). */
 export type View = "closed" | "voice" | "chat";
-export type ChatMessage = { id: number; role: "user" | "assistant"; text: string; route?: string; goLabel?: string; answerStatus?: AssistantReply["answerStatus"]; sources?: AssistantReply["sources"] };
+export type ChatMessage = { id: number; role: "user" | "assistant"; text: string; route?: string; goLabel?: string; answerStatus?: AssistantReply["answerStatus"]; sources?: AssistantReply["sources"]; answer?: TurnAnswer; error?: string };
 
 type Ctx = {
   hold: Hold;
@@ -23,6 +27,8 @@ type Ctx = {
   anchorRect: DOMRect | null;
   transcript: string;
   reply: AssistantReply | null;
+  /** The last chat v1 answer, for the voice view extras. Null for demo sessions and before the first answer. */
+  answer: TurnAnswer | null;
   done: number;
   note: string;
   /** Which voice permission the note is asking for, or null. AskPanel shows an Allow button next to the note while it is set. */
@@ -68,6 +74,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
   const [transcript, setTranscript] = useState("");
   const [reply, setReply] = useState<AssistantReply | null>(null);
+  const [answer, setAnswer] = useState<TurnAnswer | null>(null);
   const [done, setDone] = useState(0);
   const [note, setNote] = useState("");
   const [consentAsk, setConsentAsk] = useState<"gnani" | "browser" | null>(null);
@@ -85,6 +92,10 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   const triggerRef = useRef<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const run = useRef(0);
+  const threadRef = useRef<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const consentRef = useRef<boolean | null>(null);
+  const v1 = useBackend && !isDemoSession();
   const pathRef = useRef(pathname);
   const spokenRef = useRef(false);
   useEffect(() => { holdRef.current = hold; pathRef.current = pathname; });
@@ -111,6 +122,74 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     synth.speak(u);
   }, []);
 
+  /**
+   * Real accounts ask through chat v1, the same threads and turns as /chat, so the panel and the page give the same answer. The household-wide
+   * thread is opened once and kept. The backend owns the answer text: it is shown as sent, and no lead or "check with the insurer" is added here.
+   */
+  const askV1 = useCallback(async (message: string, id: number, fromVoice: boolean) => {
+    // A newer question ends an older turn, so one thread never runs two turns.
+    abortRef.current?.abort();
+    const fail = (aid: number, code: string, line: string) => {
+      setThread((t) => t.map((m) => (m.id === aid ? { ...m, text: line, error: code } : m)));
+      setNote(line);
+      setThinking(false);
+      dispatch({ type: "rest" });
+    };
+    // Without the question go-ahead the backend still answers, but rules-only. Ask for it first, as the chat page does.
+    if (consentRef.current !== true) {
+      consentRef.current = await adapters.chat.consent().catch(() => false);
+      if (id !== run.current || !alive.current) return;
+      if (consentRef.current !== true) {
+        const line = errorText("CONSENT_REQUIRED");
+        setThread((t) => [...t, { id: ++msgId.current, role: "assistant", text: line, error: "CONSENT_REQUIRED" }]);
+        setView("chat");
+        setThinking(false);
+        dispatch({ type: "rest" });
+        return;
+      }
+    }
+    const aid = ++msgId.current;
+    setThread((t) => [...t, { id: aid, role: "assistant", text: "" }]);
+    const ac = new AbortController();
+    abortRef.current = ac;
+    let settled = false; // true once the message has its answer or its error
+    const onEvent = (e: TurnEvent) => {
+      if (id !== run.current || !alive.current) return;
+      if (e.type === "delta") {
+        setThread((t) => t.map((m) => (m.id === aid ? { ...m, text: m.text + e.data.text } : m)));
+        setThinking(false);
+      } else if (e.type === "answer") {
+        settled = true;
+        setThread((t) => t.map((m) => (m.id === aid ? { ...m, text: e.data.answer, answer: e.data } : m)));
+        setAnswer(e.data);
+        setReply({ reply: e.data.answer, steps: ["Read your question", "Looked in your documents", "Answer ready"] });
+        setThinking(false);
+        setDone(3);
+        dispatch({ type: "finish" });
+        if (fromVoice) speak(e.data.answer);
+      }
+    };
+    try {
+      if (!threadRef.current) threadRef.current = (await adapters.chat.startThread()).id;
+      await adapters.chat.turn(threadRef.current, { message, inputKind: fromVoice ? "voice" : "text" }, onEvent, ac.signal);
+    } catch (e) {
+      const code = e instanceof AdapterError ? e.code : "BACKEND_UNREACHABLE";
+      if (code === "NOT_FOUND") threadRef.current = null; // the thread is gone: the next question opens a new one
+      if (code === "CONSENT_REQUIRED") consentRef.current = null; // withdrawn or expired: check again next time
+      if (id === run.current && alive.current) {
+        settled = true;
+        if (code === "CONSENT_REQUIRED") setView("chat");
+        fail(aid, code, code === "CONSENT_REQUIRED" ? errorText("CONSENT_REQUIRED") : code === "MEMORY_DISABLED" || code === "CHAT_NOT_CONFIGURED" ? "Chat is not switched on yet." : "That did not work. Try again.");
+      }
+    } finally {
+      // No partial streamed text is kept, the same as /chat: a turn that ended without an answer or an error leaves no message behind.
+      if (!settled && alive.current) {
+        setThread((t) => t.filter((m) => m.id !== aid));
+        if (id === run.current) setThinking(false);
+      }
+    }
+  }, [speak, setView]);
+
   /** One path for typed and spoken questions: the thread keeps both, the voice view also ticks its steps. */
   const submit = useCallback((text: string) => {
     const said = text.trim();
@@ -123,6 +202,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     setThread((t) => [...t, { id: ++msgId.current, role: "user", text: said }]);
     setTranscript(said);
     setReply(null);
+    setAnswer(null);
     setDone(0);
     setNote("");
     setThinking(true);
@@ -139,6 +219,10 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       dispatch({ type: "finish" });
       if (fromVoice) speak(line);
       router.push(nav.href);
+      return;
+    }
+    if (v1) {
+      void askV1(said.slice(0, CHAT_MESSAGE_MAX), id, fromVoice);
       return;
     }
     adapters.assistant.ask(said, pathRef.current).then((r) => {
@@ -158,7 +242,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
       setNote(line);
       dispatch({ type: "rest" });
     });
-  }, [speak, router]);
+  }, [speak, router, v1, askV1]);
 
   const listen = useCallback((held = false) => {
     if (!adapters.voice.supported()) {
@@ -215,6 +299,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
 
   const close = useCallback(() => {
     run.current += 1;
+    abortRef.current?.abort();
     clearTimer();
     stopSpeech();
     adapters.voice.stop?.();
@@ -331,8 +416,8 @@ export function AgentProvider({ children }: { children: ReactNode }) {
   }, [consentAsk]);
 
   const value = useMemo<Ctx>(
-    () => ({ hold, mode, view, anchor, anchorRect, transcript, reply, done, note, consentAsk, grantVoiceConsent, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit, setPaletteOpen, setHelpOpen }),
-    [hold, mode, view, anchor, anchorRect, transcript, reply, done, note, consentAsk, grantVoiceConsent, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit],
+    () => ({ hold, mode, view, anchor, anchorRect, transcript, reply, answer, done, note, consentAsk, grantVoiceConsent, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit, setPaletteOpen, setHelpOpen }),
+    [hold, mode, view, anchor, anchorRect, transcript, reply, answer, done, note, consentAsk, grantVoiceConsent, paletteOpen, helpOpen, chatOpen, thread, thinking, speaking, setChat, closeChat, toggleMic, dictate, open, close, submit],
   );
   return <AgentContext.Provider value={value}>{children}</AgentContext.Provider>;
 }

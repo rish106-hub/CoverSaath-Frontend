@@ -8,8 +8,12 @@ import { usePageContext } from "@/agent/page-context";
 import { useBackend } from "@/adapters/mode";
 import { isDemoSession } from "@/adapters/demo";
 import { ChatConsentCard, useChatConsent } from "@/components/chat/ChatConsent";
+import { AnswerExtras } from "@/components/chat/AnswerParts";
 import { useAgent } from "./AgentProvider";
 import styles from "./AskChat.module.css";
+
+// FOR LEGAL REVIEW: the same sentence the /chat page shows. Real sessions keep the spoken words with the conversation.
+const VOICE_SAVED = " The words you speak are saved with this conversation.";
 
 /** The chat half of the Ask Knowvia panel: shared thread, one input, mic for dictation. Loaded on first expand. */
 export function AskChatPane() {
@@ -54,15 +58,16 @@ export function AskChatPane() {
             </div>
           </div>
         ) : null}
-        {thread.map((m) => (
+        {thread.map((m) => (m.role === "assistant" && !m.text && !m.error ? null : (
           <div key={m.id} className={`${styles.msg} ${m.role === "user" ? styles.mine : styles.theirs}`}>
-            <p>{m.text}</p>
-            {m.role === "assistant" ? <SourceLine sources={m.sources} status={m.answerStatus} /> : null}
+            {m.error ? <p role="alert">{m.text}</p> : m.text ? <p>{m.text}</p> : null}
+            {m.answer ? <AnswerExtras a={m.answer} onNavigate={close} /> : null}
+            {m.role === "assistant" && !m.answer && !m.error ? <SourceLine sources={m.sources} status={m.answerStatus} /> : null}
             {m.route ? (
               <Link href={m.route} className="k-btn k-btn--sm" onClick={close}>{m.goLabel ?? "Open"}</Link>
             ) : null}
           </div>
-        ))}
+        )))}
         {thinking ? <div className={`${styles.msg} ${styles.theirs} ${styles.dots}`} role="status" aria-label="Knowvia is replying"><i /><i /><i /></div> : null}
         <div ref={end} />
       </div>
@@ -77,7 +82,7 @@ export function AskChatPane() {
         <button type="submit" className="k-btn k-btn--primary" disabled={needConsent || !text.trim()}>Send</button>
       </form>
       {/* FOR LEGAL REVIEW: names where the audio goes. The region stays mounted so a change of recipient is announced. */}
-      <p className={styles.source} role="status" aria-live="polite">{canSpeak ? adapters.voice.notice ?? "" : ""}</p>
+      <p className={styles.source} role="status" aria-live="polite">{canSpeak ? `${adapters.voice.notice ?? ""}${useBackend && !isDemoSession() ? VOICE_SAVED : ""}` : ""}</p>
     </>
   );
 }

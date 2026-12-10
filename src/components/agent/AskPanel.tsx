@@ -11,6 +11,9 @@ import { adapters } from "@/adapters";
 import { useAgent } from "./AgentProvider";
 import { KeyHint } from "./KeyHint";
 import { SourceLine } from "./SourceLine";
+import { AnswerExtras } from "@/components/chat/AnswerParts";
+import { useBackend } from "@/adapters/mode";
+import { isDemoSession } from "@/adapters/demo";
 import { Icon } from "@/components/ui/Icon";
 import styles from "./AskPanel.module.css";
 
@@ -27,7 +30,7 @@ function MicIcon() {
 
 /** Ask Knowvia: one panel. Voice is the default; the arrow expands the same panel upward into chat. */
 export function AskPanel() {
-  const { view, hold, speaking, transcript, reply, done, note, consentAsk, grantVoiceConsent, thinking, close, setChat, toggleMic, submit } = useAgent();
+  const { view, hold, speaking, transcript, reply, answer, done, note, consentAsk, grantVoiceConsent, thinking, close, setChat, toggleMic, submit } = useAgent();
   const ctx = usePageContext();
   const commands = commandsFor(usePathname() ?? "/home");
   const mic = useRef<HTMLButtonElement>(null);
@@ -74,8 +77,8 @@ export function AskPanel() {
           <span className={styles.label}>{label}</span>
           {state === "idle" && !chat && adapters.voice.supported() ? <span className={styles.holdHint}>Or hold <KeyHint /> and speak</span> : null}
           {transcript && !chat ? <div className={styles.say}>{transcript}</div> : null}
-          {reply && done >= 3 && !chat ? <div className={styles.reply}>{reply.reply}<SourceLine sources={reply.sources} status={reply.answerStatus} /></div> : null}
-          {listening && !chat && adapters.voice.notice ? <div className={styles.note}>{adapters.voice.notice}</div> : null}
+          {reply && done >= 3 && !chat ? <div className={styles.reply}>{reply.reply}{answer ? <AnswerExtras a={answer} onNavigate={close} /> : <SourceLine sources={reply.sources} status={reply.answerStatus} />}</div> : null}
+          {listening && !chat && adapters.voice.notice ? <div className={styles.note}>{adapters.voice.notice}{useBackend && !isDemoSession() ? " The words you speak are saved with this conversation." : ""}</div> : null}
           {note ? (
             <div className={styles.note}>
               {note}
