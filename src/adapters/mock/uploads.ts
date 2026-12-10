@@ -32,7 +32,7 @@ export const mockUploads: UploadAdapter = {
     if (!(DOCUMENT_KINDS as readonly string[]).includes(kind) || !POLICY_TYPES.includes(type)) throw new AdapterError("INVALID_INPUT");
     const same = docs.find((d) => d.key === key);
     if (same) return viewOf(same);
-    if (docs.some((d) => d.kind === kind && kind !== "endorsement")) throw new AdapterError("DUPLICATE_DOCUMENT");
+    if (docs.some((d) => d.kind === kind && kind !== "endorsement" && kind !== "member_card")) throw new AdapterError("DUPLICATE_DOCUMENT");
     policyType ??= type;
     n += 1;
     const e: Entry = { id: `doc-mock-${n}`, kind, size: file.size, key, stage: 0, at: new Date().toISOString() };

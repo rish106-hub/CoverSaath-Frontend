@@ -12,7 +12,7 @@ export const BLOB_TOKEN_TTL_MS = 5 * 60_000;
 /** Blob names under the household folder: random, PDF only. The folder itself is issued by the server. */
 export const BLOB_NAME = /^[A-Za-z0-9_-]{8,100}\.pdf$/;
 export const BLOB_PREFIX = /^uploads\/[a-f0-9]{24}\/$/;
-export const DOCUMENT_KINDS = ["policy_wording", "policy_schedule", "endorsement"] as const;
+export const DOCUMENT_KINDS = ["policy_wording", "policy_schedule", "endorsement", "member_card"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 /**
