@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BackendClient } from "@/server/backend/client";
 import { checkDemoLogin, demoCredentials, demoEnabled, isDemoEmail } from "@/server/backend/demo";
 import { open, seal } from "@/server/backend/session";
@@ -45,7 +45,9 @@ describe("demo login", () => {
 });
 
 describe("grantAccess with the demo email", () => {
+  afterEach(() => vi.unstubAllEnvs());
   it("creates a sealed demo session and never calls the backend", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ADAPTERS", "mock");
     const { session, firstName } = await grantAccess(forbidden, { name: "Anyone", email: "demo@demo.com", password: "demo123" });
     expect(session.demo).toBe(true);
     expect(session.t).toBe("");
@@ -60,6 +62,7 @@ describe("grantAccess with the demo email", () => {
     await expect(grantAccess(forbidden, { name: "x", email: "DEMO@demo.com", password: "" })).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
   });
   it("answers me() from the demo session without the backend", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ADAPTERS", "mock");
     const { session } = await grantAccess(forbidden, { name: "x", email: "demo@demo.com", password: "demo123" });
     const me = await readMe(forbidden, session);
     expect(me.source).toBe("mock");

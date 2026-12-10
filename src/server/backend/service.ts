@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AppError } from "./errors";
 import type { BackendClient } from "./client";
 import type { SessionPayload } from "./session";
-import { DEMO_NAME, checkDemoLogin, demoMe as demoMeView, demoSession, isDemoEmail } from "./demo";
+import { DEMO_NAME, checkDemoLogin, demoMe as demoMeView, demoEnabled, demoSession, isDemoEmail } from "./demo";
 
 export const accessInput = z.object({ name: z.string().trim().min(1).max(120), email: z.string().trim().email().max(254), password: z.string().max(200).optional() });
 
@@ -13,6 +13,8 @@ export async function grantAccess(client: BackendClient, raw: unknown): Promise<
   if (!parsed.success) throw new AppError(400, "INVALID_INPUT");
   // The demo email is reserved: it signs in with its password or not at all, and never creates a real household.
   if (isDemoEmail(parsed.data.email)) {
+    // Same error as a wrong password so the response does not reveal whether the demo switch is on.
+    if (!demoEnabled()) throw new AppError(401, "INVALID_CREDENTIALS");
     if (!checkDemoLogin(parsed.data.email, parsed.data.password)) throw new AppError(401, "INVALID_CREDENTIALS");
     return { session: demoSession(), firstName: DEMO_NAME.split(" ")[0] };
   }

@@ -162,7 +162,7 @@ export const PAGES: readonly PageDef[] = [
   {
     route: "/desk", href: "/desk", tab: "Claims and insurer talks", group: "help",
     demoOnly: true,
-    title: "We talk to the TPA and insurer. You get updates.", kicker: "Claims and insurer talks",
+    title: "Claims help is coming soon.", kicker: "Claims and insurer talks",
     sections: [
       { heading: "Your cases" },
       { heading: "If they say no, here is where we go next" },
