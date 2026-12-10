@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, open, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, open } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,7 +30,10 @@ describe("mint", () => {
     expect(seen[0]?.body).toMatchObject({ issuer: E2E_ISSUER, displayName: "Synthetic Persona A", contactEmail: null });
     expect((seen[0]?.body as { subject: string }).subject).toMatch(/^run-a-/);
     expect(result).toEqual({ persona: "a", returning: false, householdId: "hh1", statePath: path.join(outDir, "state-a.json") });
-    const state = JSON.parse(await readFile(result.statePath, "utf8"));
+    const handle = await open(result.statePath, "r");
+    const fileInfo = await handle.stat();
+    const state = JSON.parse(await handle.readFile("utf8"));
+    await handle.close();
     const cookie = state.cookies[0];
     expect(cookie).toMatchObject({ name: "kv_session", domain: "localhost", path: "/", httpOnly: true, secure: false, sameSite: "Lax" });
     expect(state.origins).toEqual([]);
@@ -38,7 +41,7 @@ describe("mint", () => {
     expect(opened?.payload).toMatchObject({ t: TOKEN, h: "hh1", m: "m1", a: "ad1" });
     expect(opened?.payload.exp).toBe(Date.parse(expiresAt));
     expect(cookie.expires).toBe(Math.floor(Date.parse(expiresAt) / 1000));
-    expect((await stat(result.statePath)).mode & 0o777).toBe(0o600);
+    expect(fileInfo.mode & 0o777).toBe(0o600);
     const printed = JSON.stringify([result, log.mock.calls, err.mock.calls]);
     expect(printed).not.toContain(TOKEN);
     expect(printed).not.toContain(IDENTITY_TOKEN);
@@ -83,8 +86,10 @@ describe("mint", () => {
   it("replaces a pre-existing loose-permission state file with a 0600 one", async () => {
     const outDir = await mkdtemp(path.join(tmpdir(), "mint-"));
     const existing = path.join(outDir, "state-a.json");
-    await writeFile(existing, "old", { mode: 0o644 });
-    await chmod(existing, 0o644);
+    const seed = await open(existing, "w", 0o644);
+    await seed.writeFile("old");
+    await seed.chmod(0o644);
+    await seed.close();
     const fetch = async () => new Response(JSON.stringify({ returning: false, household: { id: "hh1" }, memberId: "m1", session: { token: TOKEN, expiresAt: new Date(Date.now() + 60_000).toISOString() } }), { status: 200 });
     await mint({ persona: "a", env, fetch, outDir });
     // One handle for both checks (no stat-then-read race). Inode numbers are not compared: Linux reuses a freed inode at once.
