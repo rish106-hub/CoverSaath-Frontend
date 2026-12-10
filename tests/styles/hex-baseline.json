@@ -1,14 +1,11 @@
 [
-  "src/app/global-error.tsx:14:#16130f",
-  "src/app/global-error.tsx:14:#f7f5f0",
-  "src/app/global-error.tsx:17:#5f5a52",
-  "src/app/global-error.tsx:18:#0e4f4a",
-  "src/app/global-error.tsx:18:#f7f5f0",
-  "src/app/icon.svg:1:#163F42",
-  "src/app/icon.svg:1:#E0A02B",
-  "src/app/icon.svg:1:#E0A02B",
-  "src/app/icon.svg:1:#F3F7F6",
-  "src/components/shell/AppSidebar.module.css:13:#ffb4a6",
-  "src/data/mock/home.ts:40:#16130f",
-  "src/data/mock/home.ts:41:#16130f"
+  "src/app/global-error.tsx:#0e4f4a",
+  "src/app/global-error.tsx:#16130f",
+  "src/app/global-error.tsx:#5f5a52",
+  "src/app/global-error.tsx:#f7f5f0",
+  "src/app/icon.svg:#163f42",
+  "src/app/icon.svg:#e0a02b",
+  "src/app/icon.svg:#f3f7f6",
+  "src/components/shell/AppSidebar.module.css:#ffb4a6",
+  "src/data/mock/home.ts:#16130f"
 ]
