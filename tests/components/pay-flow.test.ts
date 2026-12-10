@@ -160,3 +160,25 @@ describe("pay flow", () => {
     expect(confirm).toMatchObject({ kind: "stopped", code: "PAYMENT_UNCONFIRMED", canPayAgain: false, proof });
   });
 });
+
+describe("pay flow with PAYMENT_PENDING", () => {
+  it("retries PAYMENT_PENDING like a transient code and then reports paid", async () => {
+    const verify = vi.fn<PayDeps["verify"]>()
+      .mockRejectedValueOnce(new AdapterError("PAYMENT_PENDING"))
+      .mockRejectedValueOnce(new AdapterError("PAYMENT_PENDING"))
+      .mockResolvedValue(free);
+    const d = deps({ verify });
+    const { last } = await run(d);
+    expect(verify).toHaveBeenCalledTimes(3);
+    expect(d.wait).toHaveBeenCalledWith(VERIFY_WAIT_MS);
+    expect(last).toEqual({ kind: "paid", slots: free });
+  });
+
+  it("PAYMENT_PENDING on every try with no free slot stops as PAYMENT_UNCONFIRMED and keeps the proof", async () => {
+    const verify = vi.fn(async (): Promise<PolicySlots> => { throw new AdapterError("PAYMENT_PENDING"); });
+    const d = deps({ verify, slots: vi.fn(async () => full) });
+    const { last } = await run(d);
+    expect(verify).toHaveBeenCalledTimes(VERIFY_TRIES);
+    expect(last).toEqual({ kind: "stopped", code: "PAYMENT_UNCONFIRMED", reason: null, canPayAgain: false, proof });
+  });
+});
