@@ -16,6 +16,7 @@ describe("assertMintAllowed", () => {
     ["https APP_ORIGIN", { APP_ORIGIN: "https://x" }, LOCAL],
     ["fly host with trailing dot allow-listed", { E2E_BACKEND_ALLOWLIST: "knowvia-api.fly.dev." }, "http://knowvia-api.fly.dev."],
     ["sslip host with trailing dot allow-listed", { E2E_BACKEND_ALLOWLIST: "x.sslip.io." }, "http://x.sslip.io."],
+    ["bare sslip apex allow-listed", { E2E_BACKEND_ALLOWLIST: "sslip.io" }, "http://sslip.io"],
     ["fly host allow-listed", { E2E_BACKEND_ALLOWLIST: "knowvia-api.fly.dev" }, "http://knowvia-api.fly.dev"],
     ["ftp protocol", {}, "ftp://127.0.0.1"],
     ["javascript protocol", {}, "javascript://localhost/%0a"],

@@ -43,7 +43,7 @@ export function assertMintAllowed(env: MintEnv, backendOrigin: string): void {
   if (host === "::1") host = "[::1]";
 
   // Hard refusals: never overridable by the allow-list.
-  if (host.endsWith(".sslip.io")) refuse("backend host is an sslip.io production-style host");
+  if (host === "sslip.io" || host.endsWith(".sslip.io")) refuse("backend host is an sslip.io production-style host");
   if (host === "knowvia-api.fly.dev") refuse("backend host is the production API");
   if (host.split(".").some((segment) => segment === "prod" || segment === "production")) refuse("backend host looks like production");
 
