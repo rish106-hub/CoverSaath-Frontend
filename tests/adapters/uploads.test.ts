@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { backendUploads, precheck } from "@/adapters/uploads";
 import { AdapterError } from "@/adapters/types";
 import { ADVANCE_TIMEOUT_MS } from "@/adapters/uploads";
-import { MAX_LARGE_UPLOAD_BYTES, MAX_UPLOAD_BYTES, PROVIDER_RECHECK_AFTER_MS, QUARANTINE_AFTER_MS, ERROR_TEXT, deriveView } from "@/adapters/documents-contract";
+import { DOCUMENT_KINDS, MAX_LARGE_UPLOAD_BYTES, MAX_UPLOAD_BYTES, PROVIDER_RECHECK_AFTER_MS, QUARANTINE_AFTER_MS, ERROR_TEXT, deriveView } from "@/adapters/documents-contract";
 
 const blobClient = vi.hoisted(() => ({ upload: vi.fn() }));
 vi.mock("@vercel/blob/client", () => ({ upload: blobClient.upload }));
@@ -131,6 +131,16 @@ describe("backendUploads", () => {
     expect(url).toBe("/api/app/documents");
     expect(init?.headers).toMatchObject({ "x-knowvia-app": "1", "content-type": "application/pdf", "x-document-kind": "policy_schedule", "x-policy-type": "personal_health", "idempotency-key": "key-12345678", "x-filename": "my%20policy.pdf" });
     expect(init?.body).toBe(file);
+  });
+  it("accepts member_card as a document kind and sends it in the kind header", async () => {
+    const f = stub(201, { ok: true, document: view });
+    const file = new File([new Uint8Array([37, 80, 68, 70, 45])], "ecard.pdf", { type: "application/pdf" });
+    await backendUploads.upload(file, "member_card", "key-12345678", "personal_health");
+    expect(f.mock.calls[0][1]?.headers).toMatchObject({ "x-document-kind": "member_card" });
+  });
+  it("keeps the kind list equal to the backend upload kinds and rejects id_card", () => {
+    expect([...DOCUMENT_KINDS]).toEqual(["policy_wording", "policy_schedule", "endorsement", "member_card"]);
+    expect((DOCUMENT_KINDS as readonly string[]).includes("id_card")).toBe(false);
   });
   it("refuses a wrong file without calling the server", async () => {
     const f = stub(200, {});
