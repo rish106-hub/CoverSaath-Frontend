@@ -2,7 +2,6 @@
   {
     "file": "src/components/covers/covers.module.css",
     "rules": [
-      "shadow",
       "tint",
       "legacy-token",
       "type-size"

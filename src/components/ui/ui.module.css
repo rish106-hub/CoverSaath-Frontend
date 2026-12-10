@@ -1,10 +1,8 @@
-/* Loading skeleton styles. Shimmer moves background-position only, so it never triggers layout. */
+/* Loading skeleton styles. Static placeholder: decorative infinite loops are not allowed (see tests/styles/motion-guard.test.ts). */
 .shimmer {
   background: linear-gradient(90deg, var(--sunken) 0%, var(--line) 50%, var(--sunken) 100%);
   background-size: 200% 100%;
-  animation: shimmer 2000ms linear infinite;
 }
-@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .block { border-radius: 14px; }
 .root { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .bar { height: 44px; width: 60%; border-radius: 14px; }
