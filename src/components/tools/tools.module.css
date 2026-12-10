@@ -36,7 +36,6 @@
 .bars { display: flex; flex-direction: column; gap: 12px; }
 .barRow { display: grid; grid-template-columns: minmax(70px, 110px) minmax(0, 1fr) minmax(90px, 150px); gap: 12px; align-items: center; font: var(--type-label); }
 .stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; background: var(--sunken); }
-.stack span { transition: width var(--t-xslow) var(--ease); }
 .legendRow { display: flex; gap: 16px; font: var(--type-label); color: var(--graphite); flex-wrap: wrap; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
 .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
