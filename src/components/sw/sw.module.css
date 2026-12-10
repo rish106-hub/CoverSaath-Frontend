@@ -1,0 +1,162 @@
+/* Still Water primitives: flat (no shadow, gradient or visible border), --sw-* tokens only.
+   Spacing uses the 8px scale tokens; px literals are limited to hairlines, outlines and touch-target floors. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--sw-s3);
+  border: 1px solid transparent;
+  border-radius: var(--sw-r12);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--sw-t-hover) var(--sw-ease),
+    background-color var(--sw-t-hover) var(--sw-ease);
+}
+
+.primary {
+  background: var(--sw-harbour);
+  color: var(--sw-on-accent);
+}
+.primary:hover:not(:disabled) {
+  background: var(--sw-harbour-h);
+}
+
+.secondary {
+  background: var(--sw-sel);
+  color: var(--sw-tide);
+}
+.secondary:hover:not(:disabled) {
+  background: var(--sw-sel-h);
+}
+
+.quiet {
+  background: transparent;
+  color: var(--sw-harbour);
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+  transition-duration: var(--sw-t-press);
+}
+.button:focus-visible,
+.chip:focus-visible,
+.cardLink:focus-visible {
+  outline: 2px solid var(--sw-harbour);
+  outline-offset: 2px;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sw-s1);
+  min-height: 44px;
+  padding: 0 var(--sw-s2);
+  border: 1px solid transparent;
+  border-radius: var(--sw-pill);
+  background: var(--sw-t2);
+  color: var(--sw-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--sw-t-hover) var(--sw-ease);
+}
+.chipSelected {
+  background: var(--sw-sel);
+  color: var(--sw-tide);
+}
+.chipSelected:hover {
+  background: var(--sw-sel-h);
+}
+
+.card {
+  display: block;
+  padding: var(--sw-s3);
+  border: 1px solid transparent;
+  border-radius: var(--sw-r24);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--sw-t-hover) var(--sw-ease);
+}
+.tint {
+  background: var(--sw-t1);
+}
+.raised {
+  background: var(--sw-page);
+}
+.cardLink:hover {
+  transform: translateY(-2px);
+}
+
+.soon {
+  opacity: 0.6;
+  cursor: default;
+}
+.soonHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sw-s2);
+}
+.soonTitle {
+  font-weight: 600;
+}
+.soonBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  padding: 0 var(--sw-s1);
+  border-radius: var(--sw-pill);
+  background: var(--sw-t2);
+  color: var(--sw-ink2);
+  font-size: 16px;
+  font-weight: 600;
+}
+.soonLine {
+  margin: 0;
+  color: var(--sw-ink2);
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Reduced motion: the app-level switch and the OS preference both drop movement. */
+:global(html[data-motion="reduced"]) .button,
+:global(html[data-motion="reduced"]) .chip,
+:global(html[data-motion="reduced"]) .card {
+  transition: none;
+}
+:global(html[data-motion="reduced"]) .button:hover:not(:disabled),
+:global(html[data-motion="reduced"]) .button:active:not(:disabled),
+:global(html[data-motion="reduced"]) .cardLink:hover {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .chip,
+  .card {
+    transition: none;
+  }
+  .button:hover:not(:disabled),
+  .button:active:not(:disabled),
+  .cardLink:hover {
+    transform: none;
+  }
+}
