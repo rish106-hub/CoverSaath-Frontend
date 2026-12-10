@@ -23,9 +23,17 @@ const streamed = (chunks: Uint8Array[], headers: Record<string, string> = {}) =>
   } as RequestInit);
 
 type Call = { url: string; headers: Record<string, string>; form: FormData };
-let calls: Call[];
+let calls: Call[]; // Gnani calls only
+let consentLookups: number; // backend GET /consents calls
+let voiceGrants: unknown[]; // what the backend lists as the household's consents
+const activeVoiceGrant = (recipient: string, status = "active") => ({ id: `g-${recipient}`, purpose: "voice_intake", status, grantedAt: "2026-12-01T00:00:00Z", scopes: [{ resourceType: "household", resourceId: null, action: "share", dataCategory: "voice_audio", recipient }] });
 let up: { status: number; body: unknown } | "throw" | "hang";
 const spies: ReturnType<typeof vi.spyOn>[] = [];
+
+/** Replaces the Gnani side of the fetch stub; the backend consent lookup still answers from `voiceGrants`. */
+const stubGnani = (f: (url: string, init: RequestInit) => Promise<Response>) =>
+  vi.stubGlobal("fetch", (url: string, init: RequestInit) =>
+    url.startsWith("http://backend.test/") ? Promise.resolve(new Response(JSON.stringify({ consents: voiceGrants }), { status: 200 })) : f(url, init));
 
 beforeEach(() => {
   process.env.KNOWVIA_API_URL = "http://backend.test";
@@ -37,11 +45,17 @@ beforeEach(() => {
   delete process.env.GNANI_STT_PER_DAY;
   cookieValue = seal({ t: "tok-123456789012345", h: "h1", m: "m1", exp: Date.now() + 60_000 }, SECRET);
   calls = [];
+  consentLookups = 0;
+  voiceGrants = [activeVoiceGrant("gnani")];
   up = { status: 200, body: { transcript: " is cataract covered ", language_code: "en-IN" } };
   _resetVoiceLocks();
   _resetVoiceQuota();
   for (const m of ["log", "info", "warn", "error", "debug"] as const) spies.push(vi.spyOn(console, m).mockImplementation(() => {}));
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url.startsWith("http://backend.test/")) {
+      consentLookups += 1;
+      return new Response(JSON.stringify({ consents: voiceGrants }), { status: 200 });
+    }
     calls.push({ url, headers: init.headers as Record<string, string>, form: init.body as FormData });
     if (up === "throw") throw new Error(`network down ${KEY} ${url}`);
     if (up === "hang") return new Promise<Response>(() => {});
@@ -105,7 +119,7 @@ describe("voice transcribe BFF", () => {
   });
   it("allows one request at a time per session (429 VOICE_BUSY) and frees the lock after", async () => {
     let release: (r: Response) => void = () => {};
-    vi.stubGlobal("fetch", () => new Promise<Response>((r) => { release = r; }));
+    stubGnani(() => new Promise<Response>((r) => { release = r; }));
     const first = POST(req());
     await new Promise((r) => setTimeout(r, 20));
     const second = await POST(req());
@@ -113,7 +127,7 @@ describe("voice transcribe BFF", () => {
     expect((await second.json()).code).toBe("VOICE_BUSY");
     release(new Response(JSON.stringify({ transcript: "ok" }), { status: 200 }));
     expect((await first).status).toBe(200);
-    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ transcript: "again" }), { status: 200 }));
+    stubGnani(async () => new Response(JSON.stringify({ transcript: "again" }), { status: 200 }));
     expect((await POST(req())).status).toBe(200);
   });
   it("maps upstream errors without leaking bodies, and frees the lock after a failure", async () => {
@@ -213,13 +227,13 @@ describe("voice transcribe BFF", () => {
   it("aborts a hanging Gnani call on timeout (fake timers) and releases the session lock", async () => {
     vi.useFakeTimers();
     try {
-      vi.stubGlobal("fetch", (_u: string, init: RequestInit) => new Promise<Response>((_r, rej) => { init.signal?.addEventListener("abort", () => rej(new Error("aborted"))); }));
+      stubGnani((_u, init) => new Promise<Response>((_r, rej) => { init.signal?.addEventListener("abort", () => rej(new Error("aborted"))); }));
       const p = POST(req());
       await vi.advanceTimersByTimeAsync(20_001);
       const res = await p;
       expect(res.status).toBe(502);
       expect((await res.json()).code).toBe("VOICE_UPSTREAM_FAILED");
-      vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ transcript: "after" }), { status: 200 }));
+      stubGnani(async () => new Response(JSON.stringify({ transcript: "after" }), { status: 200 }));
       expect((await POST(req())).status).toBe(200); // lock was released
     } finally {
       vi.useRealTimers();
@@ -236,5 +250,39 @@ describe("voice transcribe BFF", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // V1: voice consent gate (DPDP s6). Order is session, spend gate, consent, body.
+  it("answers 403 CONSENT_REQUIRED and never calls Gnani without an active gnani grant", async () => {
+    const none: unknown[][] = [[], [activeVoiceGrant("gnani", "revoked")], [activeVoiceGrant("browser_speech")], [{ ...activeVoiceGrant("gnani"), purpose: "analytics" }]];
+    for (const list of none) {
+      voiceGrants = list;
+      const res = await POST(req());
+      expect(res.status).toBe(403);
+      expect((await res.json()).code).toBe("CONSENT_REQUIRED");
+    }
+    expect(calls).toHaveLength(0);
+  });
+  it("makes exactly one Gnani call when the gnani grant is active", async () => {
+    const res = await POST(req());
+    expect(res.status).toBe(200);
+    expect(calls).toHaveLength(1);
+    expect(consentLookups).toBe(1);
+  });
+  it("treats a failed consent lookup as no consent: nothing reaches Gnani", async () => {
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.startsWith("http://backend.test/")) throw new Error("backend down");
+      calls.push({ url, headers: {}, form: new FormData() });
+      return new Response("{}", { status: 200 });
+    });
+    const res = await POST(req());
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(calls).toHaveLength(0);
+  });
+  it("checks the spend gate before the consent lookup (VOICE_NOT_CONFIGURED, no backend call)", async () => {
+    delete process.env.GNANI_API_KEY;
+    const res = await POST(req());
+    expect((await res.json()).code).toBe("VOICE_NOT_CONFIGURED");
+    expect(consentLookups).toBe(0);
   });
 });

@@ -8,7 +8,7 @@ import { MAX_LARGE_UPLOAD_BYTES, MAX_UPLOAD_BYTES, NOTE_TEXT, POLICY_TYPES, POLI
 import { PageTitle, SectionHeading } from "@/components/type";
 import styles from "./UploadView.module.css";
 
-const KIND_LABEL: Record<DocumentKind, string> = { policy_wording: "Terms and conditions", policy_schedule: "Policy schedule", endorsement: "Endorsement" };
+const KIND_LABEL: Record<DocumentKind, string> = { policy_wording: "Terms and conditions", policy_schedule: "Policy schedule", endorsement: "Endorsement", member_card: "Member e-card" };
 const STEPS = [
   ["uploaded", "Uploaded"],
   ["scanned", "Checked"],

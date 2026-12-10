@@ -16,6 +16,7 @@ import { POST as signout } from "@/app/api/app/signout/route";
 import { GET as me } from "@/app/api/app/me/route";
 import { GET as placesGet } from "@/app/api/app/places/route";
 import { readSession, readAnySession } from "@/server/backend";
+import { grantAccess } from "@/server/backend/service";
 import { seal } from "@/server/backend/session";
 import { MAX_TRACKED, demoCredentialsMatch, clientIp, demoNoteFailure, demoRateLimited, demoResetLimits, demoTracked } from "@/server/backend/demo";
 
@@ -169,5 +170,27 @@ describe("demo login", () => {
     for (let i = 0; i < 8; i++) demoNoteFailure("ip2000");
     expect(demoRateLimited("ip2000")).toBe(true);
     expect(demoRateLimited("ip0")).toBe(false); // evicted
+  });
+
+  describe("grantAccess gate on the demo email", () => {
+    const creds = { name: "Anyone", email: "demo@demo.com", password: "demo123" };
+    const unreachableClient = {} as Parameters<typeof grantAccess>[0];
+
+    it("D1: refuses with INVALID_CREDENTIALS when NEXT_PUBLIC_ADAPTERS is unset", async () => {
+      vi.stubEnv("NEXT_PUBLIC_ADAPTERS", "");
+      await expect(grantAccess(unreachableClient, creds)).rejects.toMatchObject({ status: 401, code: "INVALID_CREDENTIALS" });
+    });
+
+    it("D2: refuses with INVALID_CREDENTIALS when DEMO_LOGIN_ENABLED=false", async () => {
+      vi.stubEnv("NEXT_PUBLIC_ADAPTERS", "mock");
+      vi.stubEnv("DEMO_LOGIN_ENABLED", "false");
+      await expect(grantAccess(unreachableClient, creds)).rejects.toMatchObject({ status: 401, code: "INVALID_CREDENTIALS" });
+    });
+
+    it("D3: yields the demo session when mock adapters are on and demo is enabled", async () => {
+      vi.stubEnv("NEXT_PUBLIC_ADAPTERS", "mock");
+      const { session } = await grantAccess(unreachableClient, creds);
+      expect(session.demo).toBe(true);
+    });
   });
 });

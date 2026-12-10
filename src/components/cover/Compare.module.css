@@ -22,7 +22,7 @@
 .fitRow .name { color: inherit; }
 .fitMid { display: flex; flex-direction: column; gap: 8px; }
 .fitTrack { display: block; height: 8px; border-radius: 4px; background: var(--tide-line); }
-.fitTrack span { display: block; height: 8px; border-radius: 4px; transition: width var(--t-xslow) var(--ease); }
+.fitTrack span { display: block; height: 8px; border-radius: 4px; }
 .fitScore { font: var(--type-num); font-variant-numeric: tabular-nums lining-nums; text-align: right; }
 .verdict { font: var(--type-h3); padding-top: 16px; border-top: var(--bw, 1.5px) solid var(--tide-line); }
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; align-items: stretch; }
@@ -42,7 +42,6 @@
 .youRow { display: flex; justify-content: space-between; gap: 8px; font: var(--type-label); color: var(--graphite); }
 .split, .billBar { display: flex; overflow: hidden; background: var(--sunken); }
 .split { height: 10px; border-radius: 5px; }
-.split span, .billBar span { transition: width var(--t-xslow) var(--ease); }
 .legend { display: inline-flex; flex-wrap: wrap; gap: 16px; font: var(--type-label); color: var(--graphite); }
 .legend span, .keyline span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i, .keyline i { width: 10px; height: 10px; border-radius: 50%; }

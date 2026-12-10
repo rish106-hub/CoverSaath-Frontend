@@ -1,3 +1,4 @@
+@import "./still-water.css";
 @import "./tokens.css";
 @import "./buttons.css";
 @import "./app-theme.css";
@@ -22,14 +23,14 @@ h1, h2, h3, p { margin: 0; }
 
 /* Shared motion helpers. Zero specificity so any module class can override. */
 :where(button, a[class], summary, [role="button"], [role="tab"]) {
-  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-base) var(--ease), transform var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), filter var(--t-fast) var(--ease);
 }
 /* One calm stage: content fades in by opacity only (200ms, ease-out-quart). No transform, so nothing shifts. */
 @keyframes k-fade { from { opacity: 0; } to { opacity: 1; } }
 .k-content > * { animation: k-fade 200ms cubic-bezier(0.25, 1, 0.5, 1) both; }
 .k-content > .k-no-fade { animation: none; }
 /* Lift on hover for clickable cards and tiles. */
-.k-lift { transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
+.k-lift { transition: transform var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
 .k-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
 .k-lift:active { transform: translateY(0) scale(0.99); box-shadow: var(--shadow-sm); }
 @media (prefers-reduced-motion: reduce) {

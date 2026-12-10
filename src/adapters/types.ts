@@ -51,6 +51,8 @@ export interface VoiceAdapter {
   stop?(): void;
   /** Shown beside the microphone when audio leaves the browser. FOR LEGAL REVIEW. */
   notice?: string;
+  /** Records the person's go-ahead for one recipient of the audio. Until it is called, listen() throws VOICE_CONSENT_REQUIRED (gnani) or VOICE_BROWSER_CONSENT_REQUIRED (browser). */
+  grantConsent?(kind: "gnani" | "browser"): Promise<void>;
 }
 export interface EmailAdapter {
   scan(): Promise<S.EmailScan>;
@@ -242,6 +244,18 @@ export interface ChatAdapter {
   revokeConsent(): Promise<void>;
 }
 
+/** Settings > Your data: download, withdraw, analytics opt-in, delete the household. */
+export interface PrivacyAdapter {
+  exportData(): Promise<Blob>;
+  /** Resolves with how many stored documents are still waiting for removal from storage. */
+  eraseHousehold(): Promise<{ pending: number }>;
+  listConsents(): Promise<{ id: string; purpose: string; label: string; recipients: string[]; grantedAt: string }[]>;
+  withdrawConsent(id: string): Promise<void>;
+  analytics(): Promise<"granted" | "denied">;
+  /** Sets the cookie and the backend grant together, then fires the `knowvia:analytics-consent` window event. */
+  setAnalytics(choice: "granted" | "denied"): Promise<void>;
+}
+
 export type Adapters = {
   auth: AuthAdapter;
   access: AccessAdapter;
@@ -271,6 +285,7 @@ export type Adapters = {
   setup: SetupAdapter;
   coverProfile: CoverProfileAdapter;
   chat: ChatAdapter;
+  privacy: PrivacyAdapter;
 };
 
 export * from "./uploads";

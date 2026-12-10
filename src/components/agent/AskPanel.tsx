@@ -27,7 +27,7 @@ function MicIcon() {
 
 /** Ask Knowvia: one panel. Voice is the default; the arrow expands the same panel upward into chat. */
 export function AskPanel() {
-  const { view, hold, speaking, transcript, reply, done, note, thinking, close, setChat, toggleMic, submit } = useAgent();
+  const { view, hold, speaking, transcript, reply, done, note, consentAsk, grantVoiceConsent, thinking, close, setChat, toggleMic, submit } = useAgent();
   const ctx = usePageContext();
   const commands = commandsFor(usePathname() ?? "/home");
   const mic = useRef<HTMLButtonElement>(null);
@@ -76,7 +76,12 @@ export function AskPanel() {
           {transcript && !chat ? <div className={styles.say}>{transcript}</div> : null}
           {reply && done >= 3 && !chat ? <div className={styles.reply}>{reply.reply}<SourceLine sources={reply.sources} status={reply.answerStatus} /></div> : null}
           {listening && !chat && adapters.voice.notice ? <div className={styles.note}>{adapters.voice.notice}</div> : null}
-          {note ? <div className={styles.note}>{note}</div> : null}
+          {note ? (
+            <div className={styles.note}>
+              {note}
+              {consentAsk ? <> <button type="button" className="k-btn k-btn--sm" onClick={() => void grantVoiceConsent?.()}>Allow</button></> : null}
+            </div>
+          ) : null}
         </div>
 
         {!chat && steps.length ? (

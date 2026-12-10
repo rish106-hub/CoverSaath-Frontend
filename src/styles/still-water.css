@@ -1,0 +1,55 @@
+/* Still Water semantic tokens. Day = light, Dusk = dark. New screens use only --sw-* names. Old names in tokens.css stay until T8. */
+
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --sw-page:#FFFFFF; --sw-t1:#F5F6F6; --sw-t2:#ECEFEF; --sw-t3:#E2E6E6; --sw-t4:#D5DBDB;
+  --sw-ink:#1C2526; --sw-ink2:#4A5557; --sw-muted:#5E686A; --sw-on-accent:#FFFFFF;
+  --sw-harbour:#176F69; --sw-harbour-h:#125B56; --sw-tide:#163F42;
+  --sw-sel:#E3EFEE; --sw-sel-h:#D6E8E6; --sw-gold:#E0A02B; --sw-gold-ink:#163F42; --sw-lime:#C8E6A0;
+  --sw-good:#1E6B45; --sw-good-bg:#E6F2EA;
+  --sw-warn:#7A4E00; --sw-warn-bg:#FBF0DA;
+  --sw-weak:#A8231B; --sw-weak-bg:#FCEBE9;
+  --sw-unk:#4A5557;  --sw-unk-bg:#ECEFEF;
+  /* area identity: bg = band/disc fill, ink = icon + accent text on that bg (all >= 4.5:1) */
+  --sw-cover-bg:#DDEFEA;  --sw-cover-ink:#1E5A52;
+  --sw-family-bg:#F7E6DC; --sw-family-ink:#8A4B2F;
+  --sw-money-bg:#FBEFD6;  --sw-money-ink:#7A4E00;
+  --sw-help-bg:#DFEBF7;   --sw-help-ink:#2A4E73;
+  --sw-memory-bg:#E8F3D9; --sw-memory-ink:#3F6212;
+  --sw-rating-bg:#EDEBE4; --sw-rating-ink:#4E4A3C;
+  /* mascot */
+  --sw-saathi-body:#163F42; --sw-saathi-eye:#F3F7F6; --sw-saathi-leaf:#E0A02B; --sw-saathi-cheek:#E8B7A0;
+  /* front door scene */
+  --sw-sky:#E8F2EF; --sw-water:#CFE4DF; --sw-hill:#B9D8CF; --sw-sun:#F2C46B;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --sw-page:#0F2A2C; --sw-t1:#14333A; --sw-t2:#1A3D44; --sw-t3:#22494F; --sw-t4:#2B555B;
+  --sw-ink:#EAF2F0; --sw-ink2:#B8CBC8; --sw-muted:#9DB3B0; --sw-on-accent:#0F2A2C;
+  --sw-harbour:#5FB8AE; --sw-harbour-h:#7CC9C0; --sw-tide:#A9DCD5;
+  --sw-sel:#1F4B4D; --sw-sel-h:#275A5C; --sw-gold:#E9B451; --sw-gold-ink:#0F2A2C; --sw-lime:#9CC47A;
+  --sw-good:#8FD4A8; --sw-good-bg:#1D3F33;
+  --sw-warn:#F0C56E; --sw-warn-bg:#3F3420;
+  --sw-weak:#F19A90; --sw-weak-bg:#4A2725;
+  --sw-unk:#C2D0CE;  --sw-unk-bg:#22404A;
+  --sw-cover-bg:#1B4440;  --sw-cover-ink:#9FD8CC;
+  --sw-family-bg:#45302A; --sw-family-ink:#F2C2A6;
+  --sw-money-bg:#45391F;  --sw-money-ink:#F0C56E;
+  --sw-help-bg:#20374D;   --sw-help-ink:#A9CBEB;
+  --sw-memory-bg:#2E4021; --sw-memory-ink:#BFE09B;
+  --sw-rating-bg:#38362F; --sw-rating-ink:#DAD4C2;
+  --sw-saathi-body:#5FB8AE; --sw-saathi-eye:#0F2A2C; --sw-saathi-leaf:#E9B451; --sw-saathi-cheek:#C98C74;
+  --sw-sky:#123236; --sw-water:#184046; --sw-hill:#1F4E50; --sw-sun:#E9B451;
+}
+
+:root {
+  --sw-r8: 8px; --sw-r12: 12px; --sw-r16: 16px; --sw-r24: 24px; --sw-pill: 999px;
+  --sw-ease:cubic-bezier(.4,0,.2,1);
+  --sw-ease-enter:cubic-bezier(0,0,.2,1);
+  --sw-ease-exit:cubic-bezier(.8,0,1,1);
+  --sw-ease-soft:cubic-bezier(.22,1,.36,1);
+  --sw-ease-sheet:cubic-bezier(.32,.72,0,1);
+  --sw-t-hover:150ms; --sw-t-press:80ms; --sw-t-enter:250ms; --sw-t-expand:300ms; --sw-t-page:200ms;
+  --sw-s-half: 4px; --sw-s1: 8px; --sw-s2: 16px; --sw-s3: 24px; --sw-s4: 32px; --sw-s5: 40px; --sw-s6: 48px; --sw-s8: 64px; --sw-s10: 80px;
+}

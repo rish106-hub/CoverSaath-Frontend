@@ -38,5 +38,9 @@ export async function verifyPayment(ctx: Ctx, body: unknown): Promise<{ data: un
   const parsed = verifyIn.safeParse(body);
   if (!parsed.success) throw new AppError(400, "INVALID_INPUT");
   const r = await ctx.client.send("POST", `/api/v1/households/${enc(ctx.session.h)}/policy-slots/verify`, ctx.session.t, { json: parsed.data });
-  return { data: shape(slotsOut.extend({ paid: z.literal(true) }), r.body) };
+  const verified = shape(slotsOut.extend({ paid: z.boolean(), status: z.string().max(40) }), r.body);
+  // A valid signature with the order not yet marked paid means the bank has the money but the backend has not caught up.
+  // Report it as pending and retryable so the client re-confirms instead of showing a bad-response error.
+  if (!verified.paid) throw new AppError(409, "PAYMENT_PENDING", true);
+  return { data: verified };
 }

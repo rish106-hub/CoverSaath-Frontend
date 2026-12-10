@@ -1,5 +1,9 @@
 import "server-only";
 import { isSecureRequest } from "@/server/backend/cookie-policy";
+import { readAnySession, runtime } from "@/server/backend";
+import { createDocumentsClient } from "@/server/backend/documents";
+import { listActiveConsents } from "@/server/backend/privacy";
+import { BACKEND_ANALYTICS_PURPOSE } from "@/lib/analytics-allowlist";
 
 /**
  * Analytics consent cookie. Non-essential: it is set only after the person makes a choice, never by default.
@@ -39,4 +43,28 @@ export function requestIsSecure(req: Request): boolean {
 
 export function newAnonymousId(): string {
   return crypto.randomUUID().replaceAll("-", "");
+}
+
+/**
+ * Analytics consent confirmed against the backend grant, not the cookie alone. A cookie is per device, so a withdrawal made
+ * on another device would otherwise leave this one tracking. Granted only when the cookie says granted AND a signed-in,
+ * non-demo session holds an active `analytics` grant. Any doubt is denied. `expire` tells the caller the cookie is stale
+ * (no session, demo, or no active grant) and should be removed; a failed lookup keeps the cookie so a backend outage does
+ * not erase a valid choice.
+ */
+export type ConfirmedConsent = { granted: true; id: string } | { granted: false; expire: boolean };
+
+export async function confirmedConsent(req: Request): Promise<ConfirmedConsent> {
+  const cookie = readConsent(req);
+  if (!cookie.granted) return { granted: false, expire: false };
+  try {
+    const { config } = runtime();
+    const session = await readAnySession(config.cookieSecret);
+    if (!session || session.demo) return { granted: false, expire: true };
+    const client = createDocumentsClient({ baseUrl: config.apiUrl });
+    const active = (await listActiveConsents(client, session)).some((c) => c.purpose === BACKEND_ANALYTICS_PURPOSE);
+    return active ? { granted: true, id: cookie.id } : { granted: false, expire: true };
+  } catch {
+    return { granted: false, expire: false };
+  }
 }

@@ -9,6 +9,7 @@ import { assertSameOrigin } from "./guard";
 import { runtime, readSession, clearSession, json, failure } from "./index";
 import { openValue, sealValue, type SessionPayload } from "./session";
 import type { FetchLike } from "./client";
+import { CHAT_NOTICE_VERSION, DOCUMENT_NOTICE_VERSION } from "@/lib/privacy-notice";
 import { guardedFetch } from "./resilience";
 import { BLOB_NAME, BLOB_TOKEN_TTL_MS, DOCUMENT_KINDS, MAX_LARGE_UPLOAD_BYTES, MAX_UPLOAD_BYTES, deriveView, policyType, whyFromBackendCode, type DocView, type PolicyType, type ProgressCode, type StructuringWhy } from "@/adapters/documents-contract";
 
@@ -40,6 +41,8 @@ const BY_CODE: Record<string, [number, AppError["code"], boolean]> = {
   PAYMENT_PROVIDER_UNAVAILABLE: [502, "PAYMENT_PROVIDER_UNAVAILABLE", true],
   PAYMENT_PROVIDER_ERROR: [502, "PAYMENT_PROVIDER_UNAVAILABLE", true],
   PAYMENT_PROVIDER_AUTH: [502, "PAYMENT_PROVIDER_UNAVAILABLE", false],
+  // B21: the backend refuses a consent grant until the adult has confirmed they are 18 or older (flag ADULT_ATTESTATION_REQUIRED).
+  ADULT_ATTESTATION_REQUIRED: [403, "ADULT_ATTESTATION_REQUIRED", false],
   DOCUMENT_VERSION_EXISTS: [409, "DUPLICATE_DOCUMENT", false],
   FILE_TOO_LARGE: [413, "FILE_TOO_LARGE", false],
   PDF_PASSWORD_REQUIRED: [422, "PDF_PROTECTED", false],
@@ -182,7 +185,7 @@ type BackendDocDto = z.infer<typeof docDto>;
 const caseListDto = z.object({ cases: z.array(z.object({ id: z.string().min(1), policyType: z.string().nullish(), status: z.string().nullish() }).loose()) }).loose();
 const consentListDto = z.object({
   consents: z.array(z.object({
-    id: z.string().min(1), purpose: z.string(), status: z.string(),
+    id: z.string().min(1), purpose: z.string(), status: z.string(), grantedAt: z.string().nullish(),
     scopes: z.array(z.object({ resourceType: z.string(), resourceId: z.string().nullish(), action: z.string(), dataCategory: z.string(), recipient: z.string().nullish() }).loose()),
   }).loose()),
 }).loose();
@@ -267,11 +270,11 @@ export function createDocumentsClient(opts: { baseUrl: string; fetch?: FetchLike
       const c = parse(caseDto, (await send("GET", `/api/v1/cases/${encodeURIComponent(caseId)}`, token)).body);
       return { status: c.status ?? null, revision: c.revision ?? null };
     },
-    /** Replay-safe: the same key returns the same grant. */
-    async grant(token: string, g: { householdId: string; adultId: string; key: string; purpose: string; grantedToActor?: string; scope: GrantScope; scopes?: GrantScope[] }): Promise<string> {
+    /** Replay-safe: the same key returns the same grant. `noticeVersion` is the notice the person saw; the backend would otherwise record 'v1'. */
+    async grant(token: string, g: { householdId: string; adultId: string; key: string; purpose: string; noticeVersion: string; grantedToActor?: string; scope: GrantScope; scopes?: GrantScope[] }): Promise<string> {
       const r = await send("POST", "/api/v1/consents", token, {
         headers: idem(g.key),
-        json: { householdId: g.householdId, subjectAdultId: g.adultId, purpose: g.purpose, ...(g.grantedToActor ? { grantedToActor: g.grantedToActor } : {}), evidenceMethod: "typed", scopes: g.scopes ?? [g.scope] },
+        json: { householdId: g.householdId, subjectAdultId: g.adultId, purpose: g.purpose, noticeVersion: g.noticeVersion, ...(g.grantedToActor ? { grantedToActor: g.grantedToActor } : {}), evidenceMethod: "typed", scopes: g.scopes ?? [g.scope] },
       });
       return parse(idOnly, r.body).id;
     },
@@ -326,6 +329,29 @@ export type DocumentsClient = ReturnType<typeof createDocumentsClient>;
 type DocState = { s?: string; m?: string; cg?: string; w?: string; r?: ProgressCode; t?: ProgressCode; f?: StructuringWhy; fa?: number };
 /** c case, pt the policy type the case was started with, cs/rv case status and revision as last seen (revision guards the next transition), g reading grant, v case read grant (lets the owner read the case's source list), d per-document ids and progress, ch grant for chat and search providers, x grants whose revoke has not gone through yet, q grants for questions about documents (revoked with the rest). */
 export type DocsState = { h: string; exp: number; c?: string; pt?: PolicyType; cs?: string; rv?: string; g?: string; v?: string; ch?: string; x?: string[]; q?: string[]; d: Record<string, DocState> };
+
+/** Drops one grant id from every place the sealed state remembers a grant, after the person withdrew it. */
+export function forgetGrant(state: DocsState, id: string): DocsState {
+  const keep = (list: string[] | undefined) => {
+    const rest = (list ?? []).filter((x) => x !== id);
+    return rest.length > 0 ? rest : undefined;
+  };
+  const d: DocsState["d"] = {};
+  for (const [docId, e] of Object.entries(state.d)) {
+    const next = { ...e };
+    for (const k of ["s", "m", "cg"] as const) if (next[k] === id) delete next[k];
+    d[docId] = next;
+  }
+  return {
+    ...state,
+    g: state.g === id ? undefined : state.g,
+    v: state.v === id ? undefined : state.v,
+    ch: state.ch === id ? undefined : state.ch,
+    x: keep(state.x),
+    q: keep(state.q),
+    d,
+  };
+}
 
 export async function readDocsState(secret: string, session: SessionPayload): Promise<DocsState> {
   const v = openValue<DocsState>((await cookies()).get(DOCS_COOKIE)?.value, secret);
@@ -418,7 +444,7 @@ export async function grantReadingConsent(ctx: Ctx, requestId: string): Promise<
   const adultId = need(ctx.session);
   // DRAFT for legal review. Covers storing the file here (document_processing / collect). Reading and structuring grants are made per document.
   const id = await ctx.client.grant(ctx.session.t, {
-    householdId: ctx.session.h, adultId, key: `collect-${requestId}`, purpose: "document_processing",
+    householdId: ctx.session.h, adultId, key: `collect-${requestId}`, purpose: "document_processing", noticeVersion: DOCUMENT_NOTICE_VERSION,
     scope: { resourceType: "document", resourceId: null, action: "collect", dataCategory: "insurance_document" },
   });
   ctx.state.g = id;
@@ -453,7 +479,7 @@ export async function grantChatConsent(ctx: Ctx, requestId: string): Promise<{ c
   const adultId = need(ctx.session);
   const scope = (recipient: string): GrantScope => ({ resourceType: "household", resourceId: null, action: "derive", dataCategory: "insurance_question", recipient });
   ctx.state.ch = await ctx.client.grant(ctx.session.t, {
-    householdId: ctx.session.h, adultId, key: `chat-${requestId}`, purpose: "coverage_reconstruction",
+    householdId: ctx.session.h, adultId, key: `chat-${requestId}`, purpose: "coverage_reconstruction", noticeVersion: CHAT_NOTICE_VERSION,
     scope: scope("gemini"), scopes: [scope("gemini"), scope("voyage")],
   });
   await writeDocsState(ctx.state, ctx.secret);
@@ -515,7 +541,7 @@ export async function ensureReadGrant(ctx: Ctx, renew = false): Promise<void> {
   const adultId = need(ctx.session);
   const c = ctx.state.c;
   ctx.state.v = await ctx.client.grant(ctx.session.t, {
-    householdId: ctx.session.h, adultId, key: `view-${c}-${gen(ctx.state)}${renew ? `-${Date.now().toString(36)}` : ""}`, purpose: "document_processing",
+    householdId: ctx.session.h, adultId, key: `view-${c}-${gen(ctx.state)}${renew ? `-${Date.now().toString(36)}` : ""}`, purpose: "document_processing", noticeVersion: DOCUMENT_NOTICE_VERSION,
     scope: { resourceType: "case", resourceId: c, action: "read", dataCategory: "source_pack_metadata", recipient: adultId },
   });
   await writeDocsState(ctx.state, ctx.secret);
@@ -753,7 +779,7 @@ export async function advanceDocument(ctx: Ctx, id: string, retry: boolean): Pro
   if (e.r !== "done" && (retry || e.r === undefined || e.r === "running" || e.r === "none")) {
     try {
       e.s ??= await ctx.client.grant(token, {
-        householdId, adultId, key: k("read", id), purpose: "document_processing", grantedToActor: "sarvam",
+        householdId, adultId, key: k("read", id), purpose: "document_processing", noticeVersion: DOCUMENT_NOTICE_VERSION, grantedToActor: "sarvam",
         scope: { resourceType: "document", resourceId: id, action: "derive", dataCategory: "insurance_document", recipient: "sarvam" },
       });
       const started = await ctx.client.startOcr(token, id, e.s, retry && (e.r === "failed" || e.r === "unavailable"));
@@ -786,14 +812,14 @@ export async function advanceDocument(ctx: Ctx, id: string, retry: boolean): Pro
       if (!e.w) {
         if (!ctx.state.c) throw new AppError(404, "NOT_FOUND");
         e.cg ??= await ctx.client.grant(token, {
-          householdId, adultId, key: k("cover", id), purpose: "coverage_reconstruction",
+          householdId, adultId, key: k("cover", id), purpose: "coverage_reconstruction", noticeVersion: DOCUMENT_NOTICE_VERSION,
           scope: { resourceType: "case", resourceId: ctx.state.c, action: "derive", dataCategory: "insurance_document" },
         });
         await ensureCaseProcessing(ctx, ctx.state.c);
         e.w = await ctx.client.startAnalysisRun(token, ctx.state.c, e.cg, k("run", id));
       }
       e.m ??= await ctx.client.grant(token, {
-        householdId, adultId, key: k("derive", id), purpose: "document_processing", grantedToActor: "google-gemini",
+        householdId, adultId, key: k("derive", id), purpose: "document_processing", noticeVersion: DOCUMENT_NOTICE_VERSION, grantedToActor: "google-gemini",
         scope: { resourceType: "document", resourceId: id, action: "derive", dataCategory: "insurance_document", recipient: "google-gemini" },
       });
       const s = await ctx.client.startStructuring(token, id, { workflowRunId: e.w, consentGrantId: e.m, restart: retry && e.t === "failed" });

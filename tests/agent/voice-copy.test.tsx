@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { adapters, AdapterError } from "@/adapters";
 import { AgentProvider, useAgent } from "@/components/agent/AgentProvider";
 import { SourceLine } from "@/components/agent/SourceLine";
+import { AskPanel } from "@/components/agent/AskPanel";
+import { ChatView } from "@/components/chat/ChatView";
 import { ThemeProvider } from "@/components/theme";
 import { FALLBACK_NOTICE, VOICE_NOTICE } from "@/agent/voice-gnani";
 import { knownRoute } from "@/adapters/chat";
@@ -28,7 +30,10 @@ function Probe() {
     <div>
       <button onClick={() => a.toggleMic()}>mic</button>
       <button onClick={() => a.submit("what is covered")}>ask</button>
+      <button onClick={() => a.close()}>close</button>
+      <button onClick={() => a.open(null)}>open</button>
       <output data-testid="note">{a.note}</output>
+      <output data-testid="ask">{String(a.consentAsk ?? null)}</output>
       <output data-testid="view">{a.view}</output>
       <output data-testid="thread">{a.thread.map((m) => m.text).join("|")}</output>
     </div>
@@ -86,7 +91,8 @@ describe("AgentProvider voice and chat error branches", () => {
     vi.spyOn(adapters.voice, "supported").mockReturnValue(true);
   });
   it.each([
-    ["VOICE_FALLBACK_NOTICE", `${FALLBACK_NOTICE} Tap the mic to continue.`, "stays"],
+    ["VOICE_CONSENT_REQUIRED", VOICE_NOTICE, "stays"],
+    ["VOICE_BROWSER_CONSENT_REQUIRED", FALLBACK_NOTICE, "stays"],
     ["VOICE_BAD_AUDIO", "I could not read that audio. Tap the mic and try again.", "stays"],
     ["VOICE_MIC_DENIED", "The microphone is blocked. Type your question, or allow it in your browser.", "chat"],
     ["VOICE_BUSY", MESSAGES.busy, "chat"],
@@ -116,5 +122,112 @@ describe("AgentProvider voice and chat error branches", () => {
     const { unmount } = mount();
     unmount();
     expect(stop).toHaveBeenCalled();
+  });
+});
+
+// V5 and V7: the Allow button next to a voice consent note records the permission and starts nothing.
+describe("voice consent Allow button", () => {
+  const mountPanel = () => render(<ThemeProvider><AgentProvider><Probe /><AskPanel /></AgentProvider></ThemeProvider>);
+  const KINDS = [["VOICE_CONSENT_REQUIRED", "gnani", VOICE_NOTICE], ["VOICE_BROWSER_CONSENT_REQUIRED", "browser", FALLBACK_NOTICE]] as const;
+  beforeEach(() => { vi.spyOn(adapters.voice, "supported").mockReturnValue(true); });
+
+  it.each(KINDS)("%s: the panel shows Allow, a tap calls grantConsent(%s) once and no listen follows", async (code, kind, text) => {
+    const listen = vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError(code));
+    const grant = vi.spyOn(adapters.voice, "grantConsent").mockResolvedValue(undefined);
+    mountPanel();
+    fireEvent.click(screen.getByText("open"));
+    await flush();
+    expect(note()).toBe(text);
+    expect(screen.getByTestId("ask").textContent).toBe(kind);
+    expect(screen.getAllByRole("button", { name: "Allow" })).toHaveLength(1);
+    expect(listen).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    await flush();
+    expect(grant).toHaveBeenCalledTimes(1);
+    expect(grant).toHaveBeenCalledWith(kind);
+    expect(listen).toHaveBeenCalledTimes(1); // Allow never starts listening
+    expect(note()).toBe("Allowed. Tap the mic to start.");
+    expect(screen.getByTestId("ask").textContent).toBe("null");
+    expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
+  });
+  it("a failed grant keeps the Allow button and says so", async () => {
+    vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError("VOICE_CONSENT_REQUIRED"));
+    const grant = vi.spyOn(adapters.voice, "grantConsent").mockRejectedValue(new AdapterError("BACKEND_UNREACHABLE"));
+    mountPanel();
+    fireEvent.click(screen.getByText("open"));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    await flush();
+    expect(grant).toHaveBeenCalledTimes(1);
+    expect(note()).toBe("Could not save your choice. Try again.");
+    expect(screen.getByTestId("ask").textContent).toBe("gnani");
+    expect(screen.getByRole("button", { name: "Allow" })).toBeTruthy();
+  });
+  it("no grantConsent on the voice adapter takes the failed-grant path: note, ask kept, Allow stays", async () => {
+    vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError("VOICE_CONSENT_REQUIRED"));
+    const original = adapters.voice.grantConsent;
+    (adapters.voice as { grantConsent?: unknown }).grantConsent = undefined;
+    onTestFinished(() => { adapters.voice.grantConsent = original; });
+    mountPanel();
+    fireEvent.click(screen.getByText("open"));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    await flush();
+    expect(note()).toBe("Could not save your choice. Try again.");
+    expect(screen.getByTestId("ask").textContent).toBe("gnani");
+    expect(screen.getByRole("button", { name: "Allow" })).toBeTruthy();
+  });
+  it("chat page: no grantConsent keeps the ask and says the choice was not saved", async () => {
+    vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError("VOICE_CONSENT_REQUIRED"));
+    const original = adapters.voice.grantConsent;
+    (adapters.voice as { grantConsent?: unknown }).grantConsent = undefined;
+    onTestFinished(() => { adapters.voice.grantConsent = original; });
+    render(<ChatView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ask by voice" }));
+    await flush();
+    fireEvent.click(await screen.findByRole("button", { name: "Allow" }));
+    await flush();
+    expect(screen.getByText("Could not save your choice. Try again.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Allow" })).toBeTruthy();
+  });
+  it("closing the panel or starting to listen again clears the ask", async () => {
+    const listen = vi.spyOn(adapters.voice, "listen").mockRejectedValueOnce(new AdapterError("VOICE_BROWSER_CONSENT_REQUIRED")).mockResolvedValue("");
+    mountPanel();
+    fireEvent.click(screen.getByText("open"));
+    await flush();
+    expect(screen.getByTestId("ask").textContent).toBe("browser");
+    fireEvent.click(screen.getByText("mic")); // the person taps the mic again
+    await flush();
+    expect(listen).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("ask").textContent).toBe("null");
+    listen.mockRejectedValueOnce(new AdapterError("VOICE_CONSENT_REQUIRED"));
+    fireEvent.click(screen.getByText("mic"));
+    await flush();
+    expect(screen.getByTestId("ask").textContent).toBe("gnani");
+    fireEvent.click(screen.getByText("close"));
+    await flush();
+    expect(screen.getByTestId("ask").textContent).toBe("null");
+  });
+  it("no other voice error shows an Allow button", async () => {
+    vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError("VOICE_MIC_DENIED"));
+    mountPanel();
+    fireEvent.click(screen.getByText("open"));
+    await flush();
+    expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
+  });
+  it.each(KINDS)("chat page: %s shows its notice with Allow, which calls grantConsent(%s) once and does not listen", async (code, kind, text) => {
+    const listen = vi.spyOn(adapters.voice, "listen").mockRejectedValue(new AdapterError(code));
+    const grant = vi.spyOn(adapters.voice, "grantConsent").mockResolvedValue(undefined);
+    render(<ChatView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ask by voice" }));
+    await flush();
+    expect(await screen.findByText(text, { exact: false })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    await flush();
+    expect(grant).toHaveBeenCalledTimes(1);
+    expect(grant).toHaveBeenCalledWith(kind);
+    expect(listen).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Allowed. Tap the mic to start.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
   });
 });

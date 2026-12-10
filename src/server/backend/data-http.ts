@@ -8,7 +8,7 @@ import { guardedFetch } from "./resilience";
 
 export type DataErrorCode =
   | "UNAUTHENTICATED" | "INVALID_INPUT" | "REVISION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "FORBIDDEN"
-  | "MEMBER_PROTECTED" | "NOT_FOUND" | "BACKEND_UNREACHABLE" | "BACKEND_TIMEOUT" | "BACKEND_BAD_RESPONSE";
+  | "MEMBER_PROTECTED" | "ERASURE_TOO_LARGE" | "NOT_FOUND" | "BACKEND_UNREACHABLE" | "BACKEND_TIMEOUT" | "BACKEND_BAD_RESPONSE";
 
 export class DataError extends Error {
   constructor(public status: number, public code: DataErrorCode, public retryable = false) {
@@ -25,6 +25,9 @@ const BY_CODE: Record<string, [number, DataErrorCode, boolean]> = {
   HOUSEHOLD_WRITE_FORBIDDEN: [403, "FORBIDDEN", false],
   MEMBER_PROTECTED: [403, "MEMBER_PROTECTED", false],
   MEMBER_NOT_FOUND: [404, "NOT_FOUND", false],
+  ERASURE_FORBIDDEN: [403, "FORBIDDEN", false],
+  ERASURE_CONFIRMATION_REQUIRED: [400, "INVALID_INPUT", false],
+  ERASURE_TOO_LARGE: [409, "ERASURE_TOO_LARGE", false],
 };
 
 function backendCode(body: unknown): string | null {

@@ -118,6 +118,9 @@ export type CardActionView = z.infer<typeof cardActionView>;
 export const cardView = z.object({
   status: z.string().max(40).nullish(),
   verdict: z.string().max(40).nullish(),
+  /** CoverSaath #570: the limit class of a limit answer, read before `verdict`. "applies" rides with verdict covered ("Yes." = a limit applies),
+   *  "none" with not_covered ("No." = no limit, not "not covered"). Absent on every other card; an unknown value is dropped, never an error. */
+  limit: z.enum(["applies", "none"]).optional().catch(undefined),
   headline: z.string().max(400).nullish(),
   explanation: z.string().max(600).nullish(),
   conditions: z.array(cardConditionView).max(6).default([]),

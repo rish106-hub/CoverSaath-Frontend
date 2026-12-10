@@ -48,7 +48,7 @@
 .stage[data-step="active"] { color: var(--ink); font-weight: 600; }
 .stage[data-step="done"] { color: var(--ink); }
 .stageDot { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box; }
-.stage[data-step="active"] .stageDot { border-color: var(--warn); background: var(--warn); animation: kvWizardPulse 1.2s ease-in-out infinite; }
+.stage[data-step="active"] .stageDot { border-color: var(--warn); background: var(--warn); }
 
 /* Guidance screen: numbered fix cards in one row. */
 .fixCards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 24px; margin: 0; padding: 0; list-style: none; }
@@ -95,7 +95,6 @@
 .linkPrimary { background: var(--forest); color: var(--on-harbour); border: var(--bw) solid var(--forest); }
 .linkOutline { background: var(--sheet); color: var(--ink); border: var(--bw) solid var(--ink); }
 
-@keyframes kvWizardPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
 @media (max-height: 720px) {
   .art { max-height: 34vh; }

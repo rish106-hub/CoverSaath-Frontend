@@ -47,14 +47,14 @@
 .barV { text-align: right; font-family: var(--font-mono); font-size: var(--fs-13); }
 .ask { border-radius: 14px; background: var(--ink-fixed); color: var(--paper-fixed); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .askHead { display: flex; gap: 8px; align-items: center; font: 600 var(--fs-13) var(--font-sans); }
-.orb { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--sea-glass), var(--harbour-fixed) 70%); animation: pulse 1.8s ease-out infinite; }
+.orb { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--sea-glass), var(--harbour-fixed) 70%); }
 .say { font: 400 var(--fs-17)/1.25 var(--font-serif); }
 .reply { font: 400 var(--fs-13)/1.4 var(--font-sans); padding: 8px 10px; border-radius: 10px; background: var(--harbour-fixed); }
 .scenes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 2px 4px 4px; }
 .scene { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 0; background: transparent; cursor: pointer; color: var(--muted); font: 500 var(--fs-13) var(--font-sans); padding: 0; }
 .sceneOn { color: var(--paper-fixed); }
 .strip { height: 3px; border-radius: 2px; background: var(--line-on-ink); overflow: hidden; display: block; }
-.strip i { display: block; height: 3px; background: var(--marker); transition: width 1s linear; }
+.strip i { display: block; height: 3px; background: var(--marker); }
 .stats { display: flex; flex-direction: column; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
 .statsHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .statsT { font: 600 var(--fs-20)/1.25 var(--font-sans); letter-spacing: -0.01em; }
@@ -74,7 +74,6 @@
 .themeSlot { position: fixed; right: 16px; bottom: 16px; z-index: 5; }
 @keyframes pop { 0% { transform: translateY(40px); opacity: 0.1; } 100% { transform: none; opacity: 1; } }
 @keyframes grow { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sea-glass) 55%, transparent); } 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--sea-glass) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .sbody, .barFill, .orb { animation: none; } .strip i { transition: none; } }
 @media (max-width: 1100px) { .main { grid-template-columns: minmax(0, 1fr); gap: 32px; } .statGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

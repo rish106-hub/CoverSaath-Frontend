@@ -69,11 +69,7 @@
       "kind": {
         "kind": "enum",
         "values": [
-          "pre_existing_disease",
-          "prior_condition",
-          "habit",
-          "occupation",
-          "nominee",
+          "health",
           "other"
         ]
       }

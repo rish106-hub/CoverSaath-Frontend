@@ -50,9 +50,8 @@
 .step[data-step="active"] { color: var(--ink, inherit); font-weight: 600; }
 .stepDot { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: var(--fs-13); line-height: 1; }
 .step[data-step="done"] .stepDot { background: var(--harbour); border-color: var(--harbour); color: var(--on-harbour); }
-.step[data-step="active"] .stepDot { border-color: var(--harbour); animation: step-pulse 1.2s ease-in-out infinite; }
+.step[data-step="active"] .stepDot { border-color: var(--harbour); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@keyframes step-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--harbour) 45%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--harbour) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .step[data-step="active"] .stepDot { animation: none; } }
 html[data-motion="reduced"] .step[data-step="active"] .stepDot { animation: none; }
 

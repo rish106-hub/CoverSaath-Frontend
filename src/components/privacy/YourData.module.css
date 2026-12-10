@@ -1,0 +1,10 @@
+/* Settings > Your data: same 760px reading column as Settings; flat palette tokens, nothing under 16px. */
+.col { display: flex; flex-direction: column; gap: 24px; max-width: 760px; }
+.rows { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1.5px solid var(--line); flex-wrap: wrap; }
+.row:last-child { border-bottom: 0; }
+.name { font: var(--type-body-strong); display: block; }
+.small { font: var(--type-body); color: var(--graphite); display: block; margin: 0; }
+.small a { color: var(--harbour); font-weight: 600; }
+/* A disabled fieldset disables the Switch inside it while data loads (the primitive takes no disabled prop). */
+.hit { display: inline-flex; align-items: center; min-height: 44px; border: 0; margin: 0; padding: 0; min-width: 0; }

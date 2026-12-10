@@ -2,7 +2,7 @@ import type { DocumentAdapter } from "./types";
 import { AdapterError } from "./types";
 import { backendUploads } from "./uploads";
 
-const KIND_NAME: Record<string, string> = { policy_wording: "Policy wording", policy_schedule: "Policy schedule", endorsement: "Endorsement" };
+const KIND_NAME: Record<string, string> = { policy_wording: "Policy wording", policy_schedule: "Policy schedule", endorsement: "Endorsement", member_card: "Member e-card" };
 
 /** Real accounts: the stored documents, by kind and upload date. Adding one goes through the upload flow, not this adapter. */
 export const realDocuments: DocumentAdapter = {

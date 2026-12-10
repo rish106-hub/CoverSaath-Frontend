@@ -9,6 +9,7 @@ import { PageHeader } from "./PageHeader";
 import { AppSidebar } from "./AppSidebar";
 import { ViewportGate } from "./ViewportGate";
 import { useMe } from "./useMe";
+import { AdultAttestationGate } from "@/components/privacy/AdultAttestation";
 import styles from "./AppShell.module.css";
 
 /** Top bar: sub-tabs on the left, voice and "Search or jump to" on the right. Lives inside AgentProvider so it can open the palette. */
@@ -50,6 +51,7 @@ export function AppShell({ pathname: given, children }: { pathname?: string; chi
           <main id="main-content" tabIndex={-1}>{children}</main>
         </div>
         <div className={styles.gateWrap}><ViewportGate /></div>
+        <AdultAttestationGate />
       </AgentProvider>
     );
   }
@@ -66,6 +68,7 @@ export function AppShell({ pathname: given, children }: { pathname?: string; chi
         <AgentLayer />
       </div>
       <div className={styles.gateWrap}><ViewportGate /></div>
+      <AdultAttestationGate />
     </AgentProvider>
   );
 }
