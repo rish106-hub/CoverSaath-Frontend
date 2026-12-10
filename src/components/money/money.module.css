@@ -13,7 +13,7 @@
 .stat { font: var(--type-num); font-variant-numeric: tabular-nums lining-nums; }
 .statGood { color: var(--harbour); }
 .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; }
-.barFill { height: 6px; border-radius: 3px; background: var(--harbour); transition: width var(--t-xslow) var(--ease); }
+.barFill { height: 6px; border-radius: 3px; background: var(--harbour); }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .rc { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--sheet); animation: fly var(--t-slow) var(--ease) both; }
@@ -53,7 +53,7 @@
 .lowGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; align-items: stretch; }
 .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: end; height: 150px; }
 .month { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 150px; border: 0; padding: 0; background: transparent; min-width: 32px; }
-.monthBar { width: 100%; border-radius: 6px 6px 2px 2px; background: var(--sunken); transition: height var(--t-slow) var(--ease), background var(--t-fast); }
+.monthBar { width: 100%; border-radius: 6px 6px 2px 2px; background: var(--sunken); transition: background var(--t-fast); }
 .monthBarHas { background: var(--mint); }
 .monthBarOn { background: var(--harbour); }
 .monthL { font: var(--type-label); font-variant-numeric: tabular-nums lining-nums; color: var(--graphite); }

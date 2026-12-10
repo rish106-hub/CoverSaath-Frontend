@@ -183,8 +183,17 @@ describe("upload", () => {
     }
     expect(calls).toHaveLength(0);
   });
+  it("forwards a member e-card to the backend with kind member_card", async () => {
+    await grant();
+    calls = [];
+    const res = await docs.POST(upload(pdf(), { "x-document-kind": "member_card", "idempotency-key": "key-ecard-0001" }));
+    expect(res.status).toBe(201);
+    const up = calls.find((c) => c.url.endsWith("/documents") && c.method === "POST")!;
+    expect(up.headers).toMatchObject({ "x-document-kind": "member_card" });
+  });
   it("rejects an unknown kind and a bad key", async () => {
     await grant();
+    expect((await docs.POST(upload(pdf(), { "x-document-kind": "id_card" }))).status).toBe(400);
     expect((await docs.POST(upload(pdf(), { "x-document-kind": "medical_record" }))).status).toBe(400);
     expect((await docs.POST(upload(pdf(), { "idempotency-key": "short" }))).status).toBe(400);
   });
