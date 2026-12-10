@@ -25,7 +25,8 @@
     "test": "vitest run",
     "analyze:size": "node scripts/analyze-size.mjs",
     "dry-run": "tsx --conditions=react-server scripts/dry-run.ts",
-    "verify:persistence": "tsx --conditions=react-server scripts/verify-persistence.ts"
+    "verify:persistence": "tsx --conditions=react-server scripts/verify-persistence.ts",
+    "e2e:journey": "playwright test -c playwright.journey.config.ts"
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",
