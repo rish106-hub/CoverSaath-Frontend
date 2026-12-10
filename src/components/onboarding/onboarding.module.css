@@ -7,7 +7,7 @@
 .stLine { width: 40px; height: 1px; background: var(--line); }
 .skip { font: 500 var(--fs-14) var(--font-sans); color: var(--graphite); }
 .progress { height: 3px; background: var(--line); }
-.progress div { height: 3px; background: var(--harbour); transition: width var(--t-slow) var(--ease); }
+.progress div { height: 3px; background: var(--harbour); }
 .main { flex: 1; max-width: 1080px; width: 100%; margin: 0 auto; padding: 48px 48px; display: flex; flex-direction: column; gap: 32px; }
 .h1 { margin: 12px 0 0; font: 500 var(--fs-fluid-hero)/1 var(--font-serif); letter-spacing: -0.02em; }
 .col { display: flex; flex-direction: column; gap: 28px; }
@@ -31,7 +31,7 @@
 .read { display: grid; grid-template-columns: 260px minmax(0, 1fr) 300px; gap: 20px; align-items: stretch; }
 .doc { position: relative; height: 340px; border-radius: 14px; background: var(--sheet); border: 1px solid var(--line); padding: 20px; overflow: hidden; display: flex; flex-direction: column; gap: 9px; }
 .doc > span.ln { height: 7px; border-radius: 3px; background: var(--sunken); display: block; }
-.sweep { position: absolute; left: 0; right: 0; height: 28px; background: linear-gradient(transparent, color-mix(in srgb, var(--marker) 85%, transparent), transparent); animation: sweep 2.4s ease-in-out infinite alternate; }
+.sweep { position: absolute; left: 0; right: 0; height: 28px; background: linear-gradient(transparent, color-mix(in srgb, var(--marker) 85%, transparent), transparent); }
 .pageNo { position: absolute; left: 20px; bottom: 14px; font: 500 var(--fs-13) var(--font-mono); color: var(--graphite); }
 .found { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .foundHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -82,7 +82,6 @@
 .btnPrimary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .btnPrimary:hover { background: var(--harbour); color: var(--on-harbour); }
 .btnHidden { visibility: hidden; }
-@keyframes sweep { 0% { top: 0; } 100% { top: calc(100% - 28px); } }
 @keyframes pop { 0% { transform: translateY(8px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sweep, .frow { animation: none; } .progress div { transition: none; } }
 @media (max-width: 1100px) { .ways, .tips { grid-template-columns: repeat(2, 1fr); } .read { grid-template-columns: minmax(0, 1fr); } .people, .wins { grid-template-columns: minmax(0, 1fr); } .header { padding: 16px 24px; } .main { padding: 32px 24px; } .stepper .lab { display: none; } }

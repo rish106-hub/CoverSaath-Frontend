@@ -82,7 +82,6 @@
 .chipOn { background: var(--tide); color: var(--on-harbour); border-color: var(--tide); }
 .person { display: grid; grid-template-columns: minmax(80px, 110px) minmax(0, 1fr) minmax(64px, 90px); gap: 16px; align-items: center; }
 .stack { height: 28px; border-radius: 8px; background: var(--sunken); display: flex; overflow: hidden; }
-.stack span { transition: width var(--t-slow) var(--ease); }
 .person .mono { text-align: right; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font: var(--type-label); color: var(--graphite); padding-top: 8px; border-top: var(--bw, 1.5px) solid var(--line); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }

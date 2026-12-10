@@ -4,16 +4,14 @@ button.dock { gap: 0; width: 56px; height: 56px; min-height: 56px; padding: 0; b
 .dock:hover { transform: translateY(-2px); }
 .dock:active { transform: translateY(0) scale(0.99); }
 .dockMic { position: relative; flex: none; width: 36px; height: 36px; border-radius: var(--r-btn-sm); display: inline-flex; align-items: center; justify-content: center; background: var(--tide-hover); }
-.dockMic::after { content: ""; position: absolute; inset: -3px; border-radius: calc(var(--r-btn-sm) + 3px); border: 2px solid currentColor; opacity: 0; animation: breathe 2.8s ease-in-out infinite; }
+.dockMic::after { content: ""; position: absolute; inset: -3px; border-radius: calc(var(--r-btn-sm) + 3px); border: 2px solid currentColor; opacity: 0; }
 .dockLabel { font: var(--type-label); white-space: nowrap; }
 .wave { display: none; }
-.wave i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(0.3); transform-origin: center; animation: wave 1.6s ease-in-out infinite; }
+.wave i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(0.3); transform-origin: center; }
 .wave i:nth-child(2) { animation-delay: 0.15s; }
 .wave i:nth-child(3) { animation-delay: 0.3s; }
 .wave i:nth-child(4) { animation-delay: 0.45s; }
 .wave i:nth-child(5) { animation-delay: 0.6s; }
-@keyframes wave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(0.9); } }
-@keyframes breathe { 0%, 100% { opacity: 0; transform: scale(0.96); } 50% { opacity: 0.55; transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .wave i, .dockMic::after { animation: none; } .wave i { transform: scaleY(0.6); } .dockMic::after { opacity: 0; } }
 html[data-motion="reduced"] .wave i, html[data-motion="reduced"] .dockMic::after { animation: none; }
 html[data-motion="reduced"] .wave i { transform: scaleY(0.6); }
