@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, open, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -85,9 +85,18 @@ describe("mint", () => {
     const existing = path.join(outDir, "state-a.json");
     await writeFile(existing, "old", { mode: 0o644 });
     await chmod(existing, 0o644);
+    const before = await open(existing, "r");
+    const oldIno = (await before.stat()).ino;
+    await before.close();
     const fetch = async () => new Response(JSON.stringify({ returning: false, household: { id: "hh1" }, memberId: "m1", session: { token: TOKEN, expiresAt: new Date(Date.now() + 60_000).toISOString() } }), { status: 200 });
     await mint({ persona: "a", env, fetch, outDir });
-    expect((await stat(existing)).mode & 0o777).toBe(0o600);
-    expect(await readFile(existing, "utf8")).not.toBe("old");
+    // One handle for both checks (no stat-then-read race). A new inode proves the file was replaced, not rewritten in place.
+    const after = await open(existing, "r");
+    const info = await after.stat();
+    const content = await after.readFile("utf8");
+    await after.close();
+    expect(info.mode & 0o777).toBe(0o600);
+    expect(info.ino).not.toBe(oldIno);
+    expect(content).not.toBe("old");
   });
 });
