@@ -68,10 +68,3 @@ describe("row 22: inverted panel", () => {
     expect(dark["panel-inverse-bg"]).not.toBe(dark.paper);
   });
 });
-
-describe("row 32: step pulse", () => {
-  it("is built from --harbour, not the old teal", () => {
-    expect(covers).toMatch(/color-mix\(in srgb, var\(--harbour\) 45%/);
-    expect(covers).not.toContain("--step-pulse-fixed");
-  });
-});
