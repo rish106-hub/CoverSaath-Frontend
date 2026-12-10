@@ -26,8 +26,10 @@ function mintSession(persona: "a" | "b", env: Record<string, string>): Promise<v
     child.on("error", () => reject(new Error(`JOURNEY_SETUP: mint failed for ${persona}: could not start`)));
     child.on("close", (code) => {
       if (code !== 0) {
-        const firstLine = stderr.split(/\r?\n/).find((l) => l.trim() !== "") ?? "no error output";
-        return reject(new Error(`JOURNEY_SETUP: mint failed for ${persona}: ${firstLine}`));
+        // Only the minter's own coded line is echoed; any other stderr text could carry a value.
+        const firstLine = stderr.split(/\r?\n/).find((l) => l.trim() !== "") ?? "";
+        const reason = /^MINT_[A-Z_]+/.test(firstLine) ? firstLine : "unknown";
+        return reject(new Error(`JOURNEY_SETUP: mint failed for ${persona}: ${reason}`));
       }
       try {
         // The single JSON line holds ids and a file path only, never a cookie; it is parsed to prove the minter finished.

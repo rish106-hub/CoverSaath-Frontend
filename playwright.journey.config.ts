@@ -5,8 +5,15 @@ import { defineConfig } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { assertMintAllowed } from "./scripts/e2e/mint-guards";
 
 const port = process.env.KV_E2E_PORT ?? "3313";
+
+// Shell leaks first: these variables make the minter refuse or point the app at a hosted setup. Only the name is reported.
+for (const name of ["APP_ORIGIN", "COOKIE_SECURE", "VERCEL", "VERCEL_ENV"]) {
+  if (process.env[name] !== undefined) throw new Error(`JOURNEY_SETUP: unset ${name} before running the journey`);
+}
+if (process.env.NODE_ENV?.trim().toLowerCase() === "production") throw new Error("JOURNEY_SETUP: unset NODE_ENV before running the journey");
 
 // Tiny KEY=value reader so the harness adds no dependency. Values are returned to the caller and never printed.
 function readEnvFile(file: string): Record<string, string> {
@@ -18,6 +25,9 @@ function readEnvFile(file: string): Record<string, string> {
     if (eq < 1) continue;
     const key = line.slice(0, eq).replace(/^export\s+/, "").trim();
     let value = line.slice(eq + 1).trim();
+    const quoted = (value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"));
+    // An unquoted value ends at a " #" comment.
+    if (!quoted) value = value.replace(/\s+#.*$/, "").trim();
     if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
     out[key] = value;
   }
@@ -37,6 +47,8 @@ const backendOrigin = process.env.E2E_BACKEND_ORIGIN ?? `http://127.0.0.1:${back
 if (process.env.TEST_WORKER_INDEX === undefined || !process.env.SESSION_COOKIE_SECRET) {
   process.env.SESSION_COOKIE_SECRET = randomBytes(48).toString("base64url");
 }
+// Fence the backend origin before the dev server starts: loopback or explicitly allow-listed only, never sslip.io or production.
+assertMintAllowed(process.env, backendOrigin);
 process.env.E2E_BACKEND_ORIGIN = backendOrigin;
 process.env.KNOWVIA_IDENTITY_TOKEN = backendEnv.KNOWVIA_IDENTITY_TOKEN;
 process.env.KV_E2E_PORT = port;
@@ -48,9 +60,11 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   retries: 0,
+  // One failure ends the run: a paid journey never continues after its first failed test.
+  maxFailures: 1,
   timeout: 900_000,
   globalSetup: "./e2e-journey/global-setup.ts",
-  use: { baseURL: `http://localhost:${port}`, viewport: { width: 1440, height: 900 } },
+  use: { baseURL: `http://localhost:${port}`, viewport: { width: 1440, height: 900 }, serviceWorkers: "block" },
   webServer: {
     command: `npx next dev -p ${port}`,
     url: `http://localhost:${port}`,

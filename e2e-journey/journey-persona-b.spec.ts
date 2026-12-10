@@ -1,14 +1,19 @@
 // Journey persona B: a signed-in adult adds a family policy (self, spouse, son), checks the cover profile, asks one question and
 // erases the household. No payment. It exists to prove a three-person household reads and sets up end to end against the real backend.
 import path from "node:path";
-import { expect, test, askAndExpectCitedSource, answerHealthSteps, confirmPeople, confirmPlan, eraseHousehold, expectCoverProfilePeople, expectReadingFinishes, openUploadScreen, uploadSchedule } from "./support/fixtures";
+import { expect, test, askAndExpectCitedSource, answerHealthSteps, confirmPeople, confirmPlan, eraseAfterTest, eraseHousehold, expectCoverProfilePeople, expectReadingFinishes, openUploadScreen, uploadSchedule } from "./support/fixtures";
 
 test.use({ storageState: path.join("test-results", "journey", "state-b.json") });
 
-test("persona B: family policy, chat, erase", async ({ page, guards }) => {
+test.afterEach(async ({ page, journey }) => {
+  await eraseAfterTest(page, journey);
+});
+
+test("persona B: family policy, chat, erase", async ({ page, guards, journey }) => {
   await test.step("B1 sign in lands on welcome or home", async () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/(welcome|home)(\/|\?|$)/, { timeout: 30_000 });
+    journey.signedIn = true;
   });
 
   await test.step("B2 upload the family schedule", async () => {
@@ -40,7 +45,7 @@ test("persona B: family policy, chat, erase", async ({ page, guards }) => {
   }, { timeout: 120_000 });
 
   await test.step("B8 erase the household", async () => {
-    const status = await eraseHousehold(page);
+    const status = await eraseHousehold(page, journey);
     test.info().annotations.push({ type: "erased", description: `status ${status}` });
   }, { timeout: 60_000 });
 });

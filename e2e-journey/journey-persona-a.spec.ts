@@ -2,15 +2,20 @@
 // policy through Razorpay test Checkout, tries an e-card and erases the household. It exists to prove the real app joins the real
 // backend end to end before the redesign builds on it. Paid run: OCR and chat model calls happen every time.
 import path from "node:path";
-import { expect, test, askAndExpectCitedSource, answerHealthSteps, confirmPeople, confirmPlan, eraseHousehold, expectCoverProfilePeople, expectReadingFinishes, fixturePath, openUploadScreen, uploadSchedule, PLAN_HEADING, SCHEDULE_INPUT, POLICY_TYPE_SELECT } from "./support/fixtures";
+import { expect, test, askAndExpectCitedSource, answerHealthSteps, confirmPeople, confirmPlan, eraseAfterTest, eraseHousehold, expectCoverProfilePeople, expectReadingFinishes, fixturePath, openUploadScreen, uploadSchedule, PLAN_HEADING, SCHEDULE_INPUT, POLICY_TYPE_SELECT } from "./support/fixtures";
 import { payWithTestCard } from "./support/razorpay";
 
 test.use({ storageState: path.join("test-results", "journey", "state-a.json") });
 
-test("persona A: parents policy, chat, second policy payment, e-card, erase", async ({ page, guards }) => {
+test.afterEach(async ({ page, journey }) => {
+  await eraseAfterTest(page, journey);
+});
+
+test("persona A: parents policy, chat, second policy payment, e-card, erase", async ({ page, guards, journey }) => {
   await test.step("A1 sign in lands on welcome or home", async () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/(welcome|home)(\/|\?|$)/, { timeout: 30_000 });
+    journey.signedIn = true;
   });
 
   await test.step("A2 upload the parents schedule on /covers/add", async () => {
@@ -82,7 +87,7 @@ test("persona A: parents policy, chat, second policy payment, e-card, erase", as
   }, { timeout: 120_000 });
 
   await test.step("A11 erase the household", async () => {
-    const status = await eraseHousehold(page);
+    const status = await eraseHousehold(page, journey);
     test.info().annotations.push({ type: "erased", description: `status ${status}` });
   }, { timeout: 60_000 });
 });

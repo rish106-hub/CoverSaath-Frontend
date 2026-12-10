@@ -17,6 +17,20 @@ The default `playwright.config.ts` does not see this folder.
    `t0-family-schedule.pdf`, `t0-ecard-mother.pdf`.
 3. Probe first (see paid-run note), then run: `KV_E2E_PORT=3313 npm run e2e:journey`.
 
+## Order of checks
+
+1. Config fence (before anything starts). The config refuses to load, naming only the variable, when `APP_ORIGIN`, `COOKIE_SECURE`, `VERCEL`
+   or `VERCEL_ENV` is set, or `NODE_ENV` is `production` (`JOURNEY_SETUP: unset <NAME> before running the journey`). It then runs the minter's own
+   origin check (`scripts/e2e/mint-guards.ts`): the backend must be loopback or listed in `E2E_BACKEND_ALLOWLIST`; sslip.io and production hosts
+   are always refused. A refusal happens before the dev server starts, so port 3313 is never opened.
+2. webServer: `next dev` on the journey port, backend mode, never reused. `maxFailures` is 1, service workers are blocked.
+3. globalSetup: STOP file, backend preflight, session minting. Minter errors are echoed only when they are a coded `MINT_*` line, otherwise `unknown`.
+
+Per test: the STOP file is checked again before each persona starts (`JOURNEY_STOPPED`). Guards run at browser-context level, so popups are covered:
+HTTP requests and WebSockets to the backend or any host other than the app and Razorpay are blocked and recorded. On the first unexpected 4xx the
+context is closed at once and the test fails with `JOURNEY_STOP: <status> <path>`. After every test (even a failed one) the household is erased
+if sign-in worked and the explicit erase step has not already run; the result is recorded as an `erase` annotation and an erase error never hides the real failure.
+
 ## STOP file
 
 `test-results/journey/STOP` stops the run. It is written by the harness on the first unexpected 4xx from the app's own `/api/app/*`

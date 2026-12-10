@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
-import { assertGuardsClean, attachGuards, type Guards } from "./guards";
+import { assertGuardsClean, attachGuards, STOP_FILE, type Guards } from "./guards";
 
 const FIXTURE_DIR = path.resolve(process.cwd(), process.env.E2E_FIXTURE_DIR ?? "../CoverSaath/.local/live-run/pdfs");
 
@@ -17,10 +17,16 @@ export function fixturePath(name: FixtureName): string {
 }
 
 /** `test` with a guarded page: the browser is blocked from the backend, and every test ends by checking nothing leaked. */
-export const test = base.extend<{ guards: Guards }>({
+export type JourneyState = { signedIn: boolean; erased: boolean };
+
+export const test = base.extend<{ guards: Guards; journey: JourneyState }>({
+  // Tracks whether sign-in worked and whether the household is already erased, so the afterEach erase runs once and only when useful.
+  journey: [async ({}, use) => { await use({ signedIn: false, erased: false }); }, { scope: "test" }],
   guards: [
     async ({ page }, use) => {
-      const guards = attachGuards(page, process.env.E2E_BACKEND_ORIGIN ?? "");
+      // Checked per test, not only in global setup: a STOP written by the previous persona must stop this one before it starts.
+      if (existsSync(STOP_FILE)) throw new Error("JOURNEY_STOPPED");
+      const guards = await attachGuards(page, process.env.E2E_BACKEND_ORIGIN ?? "");
       await use(guards);
       assertGuardsClean(guards);
     },
@@ -143,8 +149,21 @@ export async function askAndExpectCitedSource(page: Page, question: string): Pro
 }
 
 /** Erases the signed-in household through the app route, with the marker header and the literal confirmation it requires. */
-export async function eraseHousehold(page: Page): Promise<number> {
+export async function eraseHousehold(page: Page, journey: JourneyState): Promise<number> {
   const res = await page.request.post("/api/app/my-data/erase", { headers: { "x-knowvia-app": "1" }, data: { confirm: "DELETE" } });
   expect(res.ok()).toBe(true);
+  journey.erased = true;
   return res.status();
+}
+
+/** afterEach cleanup: erase the synthetic household even when the test failed. Never throws, so it cannot hide the real failure. */
+export async function eraseAfterTest(page: Page, journey: JourneyState): Promise<void> {
+  if (!journey.signedIn || journey.erased) return;
+  try {
+    const res = await page.request.post("/api/app/my-data/erase", { headers: { "x-knowvia-app": "1" }, data: { confirm: "DELETE" } });
+    journey.erased = res.ok();
+    test.info().annotations.push({ type: "erase", description: String(res.status()) });
+  } catch {
+    test.info().annotations.push({ type: "erase", description: "failed" });
+  }
 }
