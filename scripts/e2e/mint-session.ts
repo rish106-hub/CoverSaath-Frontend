@@ -1,7 +1,7 @@
 // Node-side session minter for the staging journey harness.
 // Why it exists: the journey e2e needs a signed-in synthetic adult without Google. It reuses the backend
 // identity-sessions path with a test issuer and writes a Playwright storageState file. It never prints a token or cookie value.
-import { chmod, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,8 +47,11 @@ export async function mint({ persona, seeded = false, env, fetch, outDir = "test
     cookies: [{ name: SESSION_COOKIE, value: sealed, domain: "localhost", path: "/", expires: Math.floor(exp / 1000), httpOnly: true, secure: false, sameSite: "Lax" }],
     origins: [],
   };
-  await writeFile(statePath, JSON.stringify(storageState), { mode: 0o600 });
-  await chmod(statePath, 0o600); // writeFile's mode is ignored when the file already exists
+  // Remove first and create exclusively: writeFile's mode is ignored for an existing file, which could keep loose permissions.
+  await unlink(statePath).catch((e: NodeJS.ErrnoException) => {
+    if (e.code !== "ENOENT") throw e;
+  });
+  await writeFile(statePath, JSON.stringify(storageState), { mode: 0o600, flag: "wx" });
   return { persona, returning: signedIn.returning, householdId: signedIn.householdId, statePath };
 }
 

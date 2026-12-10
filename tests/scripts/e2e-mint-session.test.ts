@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, stat } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +36,8 @@ describe("mint", () => {
     expect(state.origins).toEqual([]);
     const opened = unseal(cookie.value, SECRET);
     expect(opened?.payload).toMatchObject({ t: TOKEN, h: "hh1", m: "m1", a: "ad1" });
-    expect(opened?.payload.exp).toBeGreaterThan(0);
+    expect(opened?.payload.exp).toBe(Date.parse(expiresAt));
+    expect(cookie.expires).toBe(Math.floor(Date.parse(expiresAt) / 1000));
     expect((await stat(result.statePath)).mode & 0o777).toBe(0o600);
     const printed = JSON.stringify([result, log.mock.calls, err.mock.calls]);
     expect(printed).not.toContain(TOKEN);
@@ -67,5 +68,26 @@ describe("mint", () => {
     const fetch = vi.fn();
     await expect(mint({ persona: "a", env: { ...env, VERCEL: "1" }, fetch })).rejects.toThrow(/^MINT_REFUSED/);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("caps a backend expiry beyond 7 days at now + 7 days", async () => {
+    const outDir = await mkdtemp(path.join(tmpdir(), "mint-"));
+    const far = new Date(Date.now() + 30 * 86_400_000).toISOString();
+    const fetch = async () => new Response(JSON.stringify({ returning: false, household: { id: "hh1" }, memberId: "m1", session: { token: TOKEN, expiresAt: far } }), { status: 200 });
+    const result = await mint({ persona: "a", env, fetch, outDir });
+    const cookie = JSON.parse(await readFile(result.statePath, "utf8")).cookies[0];
+    const opened = unseal(cookie.value, SECRET);
+    expect(Math.abs((opened?.payload.exp ?? 0) - (Date.now() + 7 * 86_400_000))).toBeLessThan(5000);
+  });
+
+  it("replaces a pre-existing loose-permission state file with a 0600 one", async () => {
+    const outDir = await mkdtemp(path.join(tmpdir(), "mint-"));
+    const existing = path.join(outDir, "state-a.json");
+    await writeFile(existing, "old", { mode: 0o644 });
+    await chmod(existing, 0o644);
+    const fetch = async () => new Response(JSON.stringify({ returning: false, household: { id: "hh1" }, memberId: "m1", session: { token: TOKEN, expiresAt: new Date(Date.now() + 60_000).toISOString() } }), { status: 200 });
+    await mint({ persona: "a", env, fetch, outDir });
+    expect((await stat(existing)).mode & 0o777).toBe(0o600);
+    expect(await readFile(existing, "utf8")).not.toBe("old");
   });
 });
