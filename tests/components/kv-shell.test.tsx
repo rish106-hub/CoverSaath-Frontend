@@ -113,11 +113,12 @@ describe("PageHeader", () => {
   const tabsAt = (path: string) => {
     cleanup();
     render(<PageHeader pathname={path} />);
-    return screen.queryByTestId("page-subtabs");
+    return screen.queryByTestId("space-nav");
   };
 
   it("PageHeader renders sub-tabs for the current place", () => {
     const nav1 = tabsAt("/compare")!;
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Money");
     expect(nav1.tagName).toBe("NAV");
     expect(nav1).toHaveAttribute("aria-label", "Money");
     const links = within(nav1).getAllByRole("link");
@@ -149,9 +150,17 @@ describe("PageHeader", () => {
     expect(currentLabels(money)).toEqual(["Premiums"]);
   });
 
-  it("PageHeader renders nothing without tabs", () => {
+  it("PageHeader renders no segmented nav without tabs, and nothing outside the rail", () => {
     for (const path of ["/home", "/nope", "/"]) {
       expect(tabsAt(path), path).toBeNull();
+    }
+    cleanup();
+    render(<PageHeader pathname="/home" />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Today");
+    for (const path of ["/nope", "/"]) {
+      cleanup();
+      render(<PageHeader pathname={path} />);
+      expect(screen.queryByRole("heading"), path).toBeNull();
     }
   });
 });

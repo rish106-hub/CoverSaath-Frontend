@@ -2,7 +2,7 @@ import { DemoGate, EmptyState } from "@/components/shell/EmptyState";
 import { HelpHead } from "@/components/help/HelpHead";
 import { ShortcutsView } from "@/components/help/ShortcutsView";
 
-export const metadata = { title: "Shortcuts" };
+export const metadata = { title: "Shortcuts · Help" };
 
 export default function Page() {
   return (

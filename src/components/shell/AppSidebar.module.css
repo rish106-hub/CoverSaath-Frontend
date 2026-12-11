@@ -1,21 +1,18 @@
 /* App rail (Still Water): six spaces on the left, the same nav is the bottom bar under 1024px. Theme tokens only. */
-.aside { box-sizing: border-box; width: 224px; position: sticky; top: 0; height: 100vh; background: var(--sw-t1); padding: var(--sw-s3) var(--sw-s2); display: flex; flex-direction: column; gap: var(--sw-s1); overflow-y: auto; overflow-x: hidden; min-width: 0; font-family: var(--sw-font); }
+.aside { box-sizing: border-box; width: 224px; position: sticky; top: 0; height: 100vh; background: var(--ds-panel); padding: var(--sw-s3) var(--sw-s2); display: flex; flex-direction: column; gap: var(--sw-s1); overflow-y: auto; overflow-x: hidden; min-width: 0; font-family: var(--sw-font); }
 .brand { padding: 0 var(--sw-s1) var(--sw-s1); display: inline-flex; min-width: 0; color: var(--sw-ink); }
 .brand span, .brand a { color: var(--sw-ink); }
-.add { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--sw-r12); background: var(--sw-harbour); color: var(--sw-on-accent); font-size: 16px; font-weight: 600; text-decoration: none; margin-bottom: var(--sw-s1); }
-.add:hover { background: var(--sw-harbour-h); }
+.add { display: flex; align-items: center; justify-content: center; min-height: var(--ctl-h); border-radius: 6px; background: var(--ds-blue); color: var(--ds-on-blue); font: var(--type-button); text-decoration: none; margin-bottom: var(--sw-s1); }
+.add:hover { background: var(--ds-blue-hover); }
 .nav { display: flex; flex-direction: column; gap: var(--sw-s-half); }
-.item, .on { display: flex; align-items: center; gap: var(--sw-s2); height: 46px; padding: 0 var(--sw-s2); border-radius: var(--sw-r8); color: var(--sw-ink2); font-size: 16px; font-weight: 500; text-decoration: none; transition: transform var(--sw-t-press) var(--sw-ease); }
-.item:hover { background: var(--sw-t2); }
+.item, .on { display: flex; align-items: center; gap: var(--sw-s2); height: 40px; padding: 0 var(--sw-s2); border-radius: 6px; font: var(--type-label); color: var(--ds-text-2); text-decoration: none; transition: transform var(--sw-t-press) var(--sw-ease); }
+.item:hover { background: var(--ds-panel-hover); }
 .item:active, .on:active { transform: scale(0.98); }
-.on { background: var(--sw-sel); color: var(--sw-tide); font-weight: 600; }
-.on[data-area="cover"] svg { color: var(--sw-cover-ink); }
-.on[data-area="family"] svg { color: var(--sw-family-ink); }
-.on[data-area="money"] svg { color: var(--sw-money-ink); }
-.on[data-area="help"] svg { color: var(--sw-help-ink); }
-.on[data-area="rating"] svg { color: var(--sw-rating-ink); }
+.on { background: var(--ds-blue-soft); color: var(--ds-blue); }
 .item:focus-visible, .on:focus-visible, .add:focus-visible { outline: 2px solid var(--sw-harbour); outline-offset: 2px; }
 .label { min-width: 0; }
+
+@media (pointer: coarse) { .item, .on { height: 44px; } }
 
 /* Under 1024px the rail is a bottom bar with all six spaces. Every target stays at least 44px. */
 @media (max-width: 1023px) {

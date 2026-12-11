@@ -133,7 +133,7 @@ describe("My policies list (R3e.2)", () => {
   it("loading, error and empty list states are unchanged", async () => {
     vi.spyOn(backendCovers, "holdingsView").mockReturnValue(new Promise(() => {}));
     const loading = render(<RealPolicies />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My policies");
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
     expect(screen.queryByTestId("policy-count")).toBeNull();
     expect(screen.queryByTestId("policy-card")).toBeNull();
     loading.unmount();
@@ -157,7 +157,7 @@ describe("Policy detail (R3e.3)", () => {
     render(<RealPolicyDetail id="h1" />);
     await screen.findByRole("tablist", { name: "Policy sections" });
     expect(screen.queryByRole("tab", { name: "At a glance" })).toBeNull();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Example Health Plan 01");
+    expect(screen.getByRole("heading", { level: 2, name: "Example Health Plan 01" })).toBeInTheDocument();
     expect(screen.getByTestId("pending-conflicts")).toHaveTextContent("One detail needs your decision");
     const headlines = screen.getByTestId("headlines");
     expect(within(headlines).getAllByRole("listitem")).toHaveLength(3);
@@ -219,7 +219,7 @@ describe("Policy detail (R3e.3)", () => {
       stub([holding("h1", status)]);
       render(<RealPolicyDetail id="h1" />);
       // Without facts a policy that is still being read has no tab at all, so wait for the page itself.
-      await screen.findByRole("heading", { level: 1 });
+      await screen.findAllByRole("heading", { level: 2 });
       expect(screen.queryByRole("tab", { name: "Insurer terms" }) !== null, status).toBe(shown);
       cleanup();
       vi.restoreAllMocks();
@@ -246,7 +246,7 @@ describe("Policy detail (R3e.3)", () => {
   it("detail header links to all policies and to ask about this policy", async () => {
     stub([holding("h1")]);
     render(<RealPolicyDetail id="h1" />);
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Example Health Plan 01");
+    expect(await screen.findByRole("heading", { level: 2, name: "Example Health Plan 01" })).toBeInTheDocument();
     expect(screen.getByText("Example Insurer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "All policies" })).toHaveAttribute("href", "/policies");
     const ask = screen.getByRole("link", { name: "Ask about this policy" });

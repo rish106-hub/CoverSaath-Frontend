@@ -121,7 +121,7 @@ function SetupFlow({ holdingId, logoFiles }: { holdingId: string; logoFiles: Rec
 
   const heading = (
     <>
-      <h1 className={s.h1}>{view.prompt}</h1>
+      <h2 className={s.h1}>{view.prompt}</h2>
       {(view as { why?: string }).why ? <p className={s.lead}>{(view as { why?: string }).why}</p> : null}
     </>
   );

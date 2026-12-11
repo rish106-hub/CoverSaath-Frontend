@@ -1,7 +1,15 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { createContext, useContext, type ReactNode } from "react";
 import styles from "./type.module.css";
 
+/** True under the app shell, where PageHeader already renders the page's only h1. */
+export const InShellHeader = createContext(false);
+
 export function PageTitle({ children, id }: { children: ReactNode; id?: string }) {
+  const inShell = useContext(InShellHeader);
+  // Public pages (/status, not-found) have no space header, so their title stays the h1.
+  if (inShell) return <h2 id={id} className={styles.lead}>{children}</h2>;
   return <h1 id={id} className={styles.title}>{children}</h1>;
 }
 

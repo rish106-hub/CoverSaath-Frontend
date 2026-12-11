@@ -50,9 +50,9 @@ describe("Home (R3d)", () => {
     expect(screen.queryByTestId("home-next")).toBeNull();
     expect(screen.queryByRole("heading", { level: 2, name: /of health cover|policies on Knowvia|on Knowvia/ })).toBeNull();
     expect(screen.queryByText("Your next step")).toBeNull();
-    // Greeting, then the focal card, then the cards row: the greeting comes first in the page.
+    // The greeting is a plain line (the space header owns the h1), so the focal card comes first, then the cards row.
     const order = Array.from(container.querySelectorAll('h1, [data-testid="today-focal"], [data-testid="home-policy"]')).map((n) => n.getAttribute("data-testid") ?? n.tagName);
-    expect(order).toEqual(["H1", "today-focal", "home-policy"]);
+    expect(order).toEqual(["today-focal", "home-policy"]);
     // One policy: the row holds the policy card plus the Ask card, never more than two cards.
     expect(screen.getAllByTestId("home-policy")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "What are my waiting periods?" })).toBeInTheDocument();

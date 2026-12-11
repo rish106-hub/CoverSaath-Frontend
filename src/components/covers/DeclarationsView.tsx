@@ -6,7 +6,7 @@ import { adapters } from "@/adapters";
 import { errorText } from "@/adapters/documents-contract";
 import type { MemberRecord } from "@/adapters/scenarios";
 import { DECLARATION_KINDS, PAID_VIA, PAYMENT_CHANNELS, type DeclarationKind, type DeclarationView, type PaidVia, type PaymentChannel, type PremiumView } from "@/adapters/covers-contract";
-import { PageTitle, SectionHeading } from "@/components/type";
+import { SectionHeading } from "@/components/type";
 import { SwButton } from "@/components/sw";
 import { codeOf, useHoldings } from "./use-holdings";
 import { formatValue, todayIso } from "./format";
@@ -258,7 +258,6 @@ export function DeclarationsView({ holding }: { holding?: string }) {
   return (
     <div className={s.stack}>
       <div>
-        <PageTitle>Declarations and money</PageTitle>
         <p className={s.quiet}>You can skip this and come back. With it, answers about waiting periods and claims fit you better.</p>
       </div>
       {error ? <p className={s.alert} role="alert">{errorText(error)}</p> : null}

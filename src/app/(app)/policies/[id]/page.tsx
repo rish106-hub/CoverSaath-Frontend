@@ -3,7 +3,7 @@ import { PolicyReader } from "@/components/cover/PolicyReader";
 import { insurerLogoFiles } from "@/components/logos/server";
 import { RealPolicyDetail } from "@/components/cover-real/RealPolicyDetail";
 
-export const metadata = { title: "Your policy" };
+export const metadata = { title: "Policy details · Policies" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -191,7 +191,7 @@ describe("hospitals (R5d.4)", () => {
     adapterCalls.holdings.mockResolvedValue([holding("h1", "Example Health Plan 01")]);
     render(<HospitalsView />);
     expect(await screen.findByText("Type a pincode to see which hospitals take your policy without cash.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Network hospitals" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "Network hospitals" })).toBeNull();
     expect(screen.queryByTestId("hospital-count")).toBeNull();
   });
 
