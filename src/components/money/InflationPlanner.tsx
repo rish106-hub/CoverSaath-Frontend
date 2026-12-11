@@ -94,7 +94,7 @@ export function InflationPlanner() {
           ))}
         </div>
         <div className={styles.chartWrap}>
-          <svg className={styles.chart} viewBox={`0 0 ${W} 222`} role="img" aria-label={`Treatment cost by year against a ${formatLakh(w.coverLakh)} cover`}>
+          <svg className={styles.chart} viewBox={`0 0 ${W} ${BASE_Y + 2}`} role="img" aria-label={`Treatment cost by year against a ${formatLakh(w.coverLakh)} cover`}>
             <line x1="0" x2={W} y1={BASE_Y} y2={BASE_Y} style={{ stroke: "var(--line)" }} strokeWidth="1" />
             {plan.points.map((p, i) => {
               const x = i * slot + slot / 2;
@@ -104,17 +104,18 @@ export function InflationPlanner() {
                 <g key={p.offset}>
                   <rect x={x - barW - 1} y={BASE_Y - h} width={barW} height={h} rx="4" style={{ fill: p.aboveCover ? "var(--signal)" : "var(--harbour)", transition: "all 400ms cubic-bezier(.2,.7,.2,1)" }} />
                   <rect x={x + 1} y={BASE_Y - ph} width={barW} height={ph} rx="4" style={{ fill: "var(--ochre)", transition: "all 400ms cubic-bezier(.2,.7,.2,1)" }} />
-                  <text x={x} y={BASE_Y + 20} textAnchor="middle" style={{ fill: "var(--graphite)", fontFamily: "var(--font-sans)", fontSize: 16, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{String(p.year).slice(2)}</text>
                 </g>
               );
             })}
             <line x1="0" x2={W} y1={coverY} y2={coverY} strokeDasharray="6 5" strokeWidth="2" style={{ stroke: "var(--harbour)" }} />
-            <text x={W - 4} y={coverY - 6} textAnchor="end" style={{ fill: "var(--harbour)", fontFamily: "var(--font-sans)", fontSize: 16, fontWeight: 600, stroke: "var(--sheet)", strokeWidth: 4, paintOrder: "stroke" }}>
-              Your cover {formatLakh(w.coverLakh)}
-            </text>
           </svg>
+          {/* Years and the cover label are HTML, not SVG text: SVG text shrinks with the viewBox on narrow screens. */}
+          <div className={styles.years} style={{ gridTemplateColumns: `repeat(${plan.points.length}, 1fr)` }} aria-hidden="true">
+            {plan.points.map((p) => <span key={p.offset}>{String(p.year).slice(2)}</span>)}
+          </div>
         </div>
         <div className={styles.legendRow}>
+          <span><span className={styles.swLine} aria-hidden="true" />Your cover {formatLakh(w.coverLakh)}</span>
           <span><span className={styles.sw} style={{ background: "var(--harbour)" }} />Treatment cost, within cover</span>
           <span><span className={styles.sw} style={{ background: "var(--signal)" }} />Above your cover</span>
           <span><span className={styles.sw} style={{ background: "var(--ochre)" }} />Premium that year (10x scale)</span>
