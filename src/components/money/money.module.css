@@ -96,6 +96,8 @@
 .kpiDark { background: var(--ink-fixed); color: var(--paper-fixed); }
 .chartWrap { width: 100%; }
 .chart { width: 100%; height: auto; display: block; }
+.years { display: grid; margin-top: 8px; color: var(--graphite); font-size: 16px; font-weight: 500; line-height: 1.25; font-variant-numeric: tabular-nums; text-align: center; }
+.swLine { display: inline-block; width: 20px; height: 0; margin-right: 8px; vertical-align: middle; border-top: 2px dashed var(--harbour); }
 .legendRow { display: flex; gap: 16px; font: var(--type-label); color: var(--graphite); flex-wrap: wrap; }
 @keyframes fly { 0% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rc { animation: none; } }
