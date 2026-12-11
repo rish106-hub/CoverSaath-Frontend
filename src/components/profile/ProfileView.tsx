@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adapters, features, addressSchema, mobileSchema, type Address, type PermissionState, type Profile, type SavedPlace, type UiPrefs } from "@/adapters";
 import { SectionHeading } from "@/components/type";
-import { BrandLogo } from "@/components/logos";
+import { SwSoonTile } from "@/components/sw/SwSoonTile";
 import { CoverProfileSection } from "./CoverProfileSection";
 import { SaveState, useSave } from "@/components/ui/SaveState";
 import { ShimmerBlock, Skeleton } from "@/components/ui/Skeleton";
@@ -393,91 +393,10 @@ function LocationSection({ profile }: { profile: Profile }) {
 }
 
 type Logos = { digilocker: ReactNode; abha: ReactNode; abdm?: ReactNode };
-const SOURCE_DEFAULTS: UiPrefs = {
-  sources: { gmail: true, digilocker: true, abha: false },
-  notify: { whatsapp: true, email: true, calendar: false },
-  sharing: { rohan: true, mother: true, father: false },
-  voice: "both",
-  reduced: false,
-  theme: "light",
-};
-/** Same rule the Settings page uses to record device permissions when a notification or calendar switch changes. */
-const permissionsFor = (p: UiPrefs) => ({ notifications: p.notify.whatsapp || p.notify.email, calendar: !!p.notify.calendar });
 
-type Card = { id: string; group: "sources" | "notify" | "link"; name: string; detail: string; logo: ReactNode; href?: string };
-
-function SourcesSection({ logos }: { logos: Logos }) {
-  // The same preferences Settings reads and writes, so both pages agree. Buttons wait until they load.
-  const [prefs, setPrefs] = useState<UiPrefs>(SOURCE_DEFAULTS);
-  const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
-  const sv = useSave();
-  const loadPrefs = useCallback(() => {
-    setLoad("loading");
-    adapters.preferences.get().then(
-      (saved) => { setPrefs(saved ? { ...SOURCE_DEFAULTS, ...saved } : SOURCE_DEFAULTS); setLoad("ready"); },
-      () => setLoad("failed"),
-    );
-  }, []);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadPrefs();
-  }, [loadPrefs]);
-
-  const cards: Card[] = [
-    { id: "gmail", group: "sources", name: "Gmail", detail: "Finds premium receipts and insurer emails", logo: <BrandLogo id="gmail" size={40} /> },
-    { id: "digilocker", group: "sources", name: "DigiLocker", detail: "Pulls policy documents and your address", logo: logos.digilocker },
-    { id: "abha", group: "sources", name: "ABDM", detail: "Links your ABHA health ID", logo: logos.abdm ?? logos.abha },
-    { id: "whatsapp", group: "notify", name: "WhatsApp", detail: "Case updates and renewals", logo: <BrandLogo id="whatsapp" size={40} /> },
-    { id: "calendar", group: "notify", name: "Calendar", detail: "Renewal and tax dates", logo: <BrandLogo id="google-calendar" size={40} /> },
-    { id: "wallets", group: "link", name: "Wallets", detail: "Cards and wallet passes", logo: <span className={s.nameTile}>Wallets</span>, href: "/cards" },
-  ];
-  const isOn = (c: Card) => (c.group === "notify" ? !!prefs.notify[c.id] : !!prefs.sources[c.id]);
-
-  const flip = (c: Card) => {
-    if (c.group === "link") return;
-    const v = !isOn(c);
-    const next: UiPrefs = { ...prefs, [c.group]: { ...prefs[c.group], [c.id]: v } };
-    void sv.save(async () => {
-      await adapters.preferences.save(next);
-      const was = permissionsFor(prefs);
-      const want = permissionsFor(next);
-      for (const name of ["notifications", "calendar"] as const) {
-        if (want[name] !== was[name]) await adapters.profile.setPermission(name, want[name] ? "granted" : "revoked", "settings");
-      }
-      setPrefs(next);
-    });
-  };
-
-  return (
-    <div className={s.stack}>
-      {load === "failed" ? (
-        <p className={s.notice} role="alert">{"Couldn't load your sources."} <button type="button" className="k-btn k-btn--sm" onClick={loadPrefs}>Try again</button></p>
-      ) : null}
-      <ul className={s.sourceGrid}>
-        {cards.map((c) => {
-          const on = isOn(c);
-          return (
-            <li key={c.id} className={s.sourceCard} data-testid={`source-${c.id}`}>
-              <div className={s.sourceTop}>
-                <span className={s.tile}>{c.logo}</span>
-                <span className={cx(s.tag, on && s.tagOn)}>{on ? "Connected" : "Not connected"}</span>
-              </div>
-              <span className={cx(s.strong, s.wrap)}>{c.name}</span>
-              <span className={cx(s.small, s.wrap)}>{c.detail}</span>
-              {c.href ? (
-                <Link href={c.href} className="k-btn k-btn--sm k-btn--secondary" aria-label={`Manage ${c.name}`}>Manage</Link>
-              ) : (
-                <button type="button" className={cx("k-btn k-btn--sm", on ? "k-btn--secondary" : "k-btn--primary")} onClick={() => flip(c)} disabled={load !== "ready" || sv.busy} aria-label={`${on ? "Disconnect" : "Connect"} ${c.name}`}>
-                  {on ? "Disconnect" : "Connect"}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <SaveState status={sv.status} />
-    </div>
-  );
+// Connectors are not built yet, so no connected or not-connected status is shown.
+function SourcesSection() {
+  return <SwSoonTile title="Connect DigiLocker, Gmail and ABHA" line="Pull your policy documents and premium receipts in by yourself." />;
 }
 
 function AccountSection() {
@@ -575,7 +494,7 @@ export function ProfileView({ logos, logoFiles = {} }: { logos: Logos; logoFiles
     contact: profile ? <ContactSection profile={profile} /> : wait,
     address: profile ? <AddressSection profile={profile} /> : wait,
     location: profile ? <LocationSection profile={profile} /> : wait,
-    sources: <SourcesSection logos={logos} />,
+    sources: <SourcesSection />,
     account: <AccountSection />,
   };
 

@@ -5,8 +5,5 @@
 .row:last-child { border-bottom: 0; }
 .plain { grid-template-columns: 1fr auto; }
 .name { font: var(--type-body-strong); display: block; }
-.status { font: var(--type-label); color: var(--graphite); }
-.statusOn { color: var(--harbour); }
 /* A disabled fieldset disables the primitive inside it while settings are still loading (the primitives take no disabled prop). */
 .hit { display: inline-flex; align-items: center; min-height: 44px; border: 0; margin: 0; padding: 0; min-width: 0; }
-.tile { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
