@@ -55,6 +55,8 @@ const TEXT_PAIRS: [string, string][] = [
   ["warn-text", "ground"], ["warn-text", "panel"], ["warn-text", "warn-soft"],
   ["error-text", "ground"], ["error-text", "error-soft"],
   ["error", "ground"], ["error", "panel"],
+  // Emergency Call 112 (error fill) and Call TPA (blue fill) tiles carry on-blue text.
+  ["on-blue", "error"],
 ];
 
 describe("ARCH-DS tokens", () => {

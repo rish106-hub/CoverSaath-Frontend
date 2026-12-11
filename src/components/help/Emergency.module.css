@@ -5,9 +5,9 @@
 .big { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 96px; padding: 0 24px; border-radius: var(--r-btn); font-family: var(--font-sans); border: 1px solid transparent; text-align: left; }
 .bigT { font: var(--type-h1); }
 .bigS { font: var(--type-label); }
-.c112 { background: var(--signal); color: var(--ink); }
+.c112 { background: var(--ds-error); color: var(--ds-on-blue); }
 .c108 { background: var(--signal-bg); color: var(--ink); }
-.cTpa { background: var(--harbour); color: var(--on-harbour); }
+.cTpa { background: var(--ds-blue); color: var(--ds-on-blue); }
 .cShare { background: var(--sheet); color: var(--ink); border-color: var(--line); }
 .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 24px; }

@@ -14,7 +14,7 @@ export function WizardArt({ kind }: { kind: "doc" | "family" | "pay" }) {
           <rect className={s.artAccent} x="108" y="52" width="76" height="12" rx="6" />
           <path className={s.artLine} d="M108 88h106M108 112h106M108 136h70" />
           <rect className={s.artWarm} x="108" y="164" width="52" height="30" rx="8" />
-          <path className={s.artLine} d="M52 122h216" />
+          <path className={s.artLine} d="M96 122h128" />
           <circle className={s.artAccent} cx="258" cy="46" r="20" />
           <path className={s.artLineOnAccent} d="M249 46l6 6 12-13" />
         </>
