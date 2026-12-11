@@ -29,15 +29,15 @@ describe("sidebar rail and brand", () => {
     const brand = within(side).getByRole("link", { name: "Knowvia home" });
     expect(brand.querySelector("img")?.getAttribute("src")).toBe("/brand/knowvia-mark.svg");
     const links = within(within(side).getByRole("navigation", { name: "Knowvia sections" })).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Today", "Covers", "Family", "Money & tax", "Help", "You"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Today", "Policies", "Family", "Money", "Help", "You"]);
   });
 
-  it("puts the Day and Dusk switch in the top bar, not in the rail", async () => {
+  it("puts the Light, Dark and System control in the top bar, not in the rail", async () => {
     const { container } = shell();
     await flush();
-    const group = screen.getByRole("group", { name: "Colour theme" });
+    const group = screen.getByRole("group", { name: "Theme" });
     expect(container.querySelector("aside")?.contains(group)).toBe(false);
-    expect(within(group).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Day theme", "Dusk theme"]);
+    expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual(["Light", "Dark", "System"]);
   });
 });
 

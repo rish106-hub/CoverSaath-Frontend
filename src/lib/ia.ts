@@ -259,11 +259,11 @@ export type RailArea = "cover" | "family" | "money" | "help" | "rating";
 export type RailPlace = { id: RailId; label: string; href: string; icon: IconName; area: RailArea; tabs: { route: string; label: string }[] };
 export const RAIL: readonly RailPlace[] = [
   { id: "today", label: "Today", href: "/home", icon: "home", area: "cover", tabs: [] },
-  { id: "covers", label: "Covers", href: "/policies", icon: "shield", area: "cover", tabs: [
-    { route: "/policies", label: "All policies" }, { route: "/covers/declarations", label: "Health details" }, { route: "/chat", label: "Ask" } ] },
+  { id: "covers", label: "Policies", href: "/policies", icon: "shield", area: "cover", tabs: [
+    { route: "/policies", label: "All policies" }, { route: "/covers/declarations", label: "Health details" } ] },
   { id: "family", label: "Family", href: "/family", icon: "family", area: "family", tabs: [
     { route: "/family", label: "People" }, { route: "/family/memory", label: "Cover memory" } ] },
-  { id: "money", label: "Money & tax", href: "/money", icon: "rupee", area: "money", tabs: [
+  { id: "money", label: "Money", href: "/money", icon: "rupee", area: "money", tabs: [
     { route: "/money", label: "Premiums" }, { route: "/tools", label: "Calculators" }, { route: "/stress-test", label: "Stress test" }, { route: "/compare", label: "Compare" } ] },
   { id: "help", label: "Help", href: "/hospitals", icon: "hospital", area: "help", tabs: [
     { route: "/hospitals", label: "Hospitals" }, { route: "/emergency", label: "Emergency" } ] },
@@ -281,7 +281,7 @@ export function railFor(pathname: string): RailPlace | undefined {
   if (clean.startsWith("/policies/") || clean.startsWith("/covers/")) return RAIL.find((p) => p.id === "covers");
   // Demo-era pages that real accounts can still reach by link or return path belong to a space too, so the rail always marks where the person is.
   // Only the space is mapped: these routes get no sub-tab entries.
-  const SPACE_FOR_EXTRA_ROUTE: Record<string, RailId> = { "/review": "covers", "/cards": "family", "/desk": "help", "/shortcuts": "help" };
+  const SPACE_FOR_EXTRA_ROUTE: Record<string, RailId> = { "/review": "covers", "/cards": "family", "/desk": "help", "/shortcuts": "help", "/chat": "covers" };
   const extra = SPACE_FOR_EXTRA_ROUTE[clean];
   return extra ? RAIL.find((p) => p.id === extra) : undefined;
 }

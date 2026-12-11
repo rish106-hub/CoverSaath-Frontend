@@ -11,7 +11,7 @@ import { SaathiAsk } from "./SaathiAsk";
 import { useMe } from "./useMe";
 import { AdultAttestationGate } from "@/components/privacy/AdultAttestation";
 import { SwButton } from "@/components/sw/SwButton";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { ThemeControl } from "@/components/theme/ThemeControl";
 import { Icon } from "@/components/ui/Icon";
 import styles from "./AppShell.module.css";
 
@@ -31,7 +31,7 @@ function TopBar({ pathname }: { pathname: string }) {
           <Icon name="chat" size={20} />
           <span className={styles.askWord}>Ask a question</span>
         </SwButton>
-        <ThemeToggle />
+        <ThemeControl compact />
       </div>
     </div>
   );

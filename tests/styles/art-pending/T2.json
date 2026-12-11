@@ -70,8 +70,7 @@
   {
     "file": "src/components/type/type.module.css",
     "rules": [
-      "type-size",
-      "type-weight"
+      "type-size"
     ]
   },
   {

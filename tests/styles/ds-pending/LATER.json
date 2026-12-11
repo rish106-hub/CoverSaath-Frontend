@@ -1,0 +1,96 @@
+[
+  {
+    "file": "src/components/cover/AskStrip.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/cover/Compare.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/cover/HomeView.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/cover/InsurerTile.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/cover/PolicyList.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/cover/PolicyReader.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/cover/ReviewView.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/cover/StressTest.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/help/Desk.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/help/Emergency.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/help/Shortcuts.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/theme/ThemeButton.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/upload/UploadView.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/wallet/wallet.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  }
+]

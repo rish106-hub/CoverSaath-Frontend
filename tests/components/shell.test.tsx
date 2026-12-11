@@ -35,10 +35,10 @@ describe("app shell sidebar", () => {
     }
   });
 
-  it("highlights Covers on a nested policy route", () => {
+  it("highlights Policies on a nested policy route", () => {
     const { container } = shell("/policies/northstar-floater");
     const current = container.querySelector("aside [aria-current='page']");
-    expect(current?.textContent).toBe("Covers");
+    expect(current?.textContent).toBe("Policies");
   });
 
   it("skip link is the first focusable element and targets main", () => {
@@ -53,7 +53,7 @@ describe("app shell sidebar", () => {
     shell("/compare");
     expect(screen.queryByRole("navigation", { name: "Knowvia groups" })).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
-    expect(screen.getByRole("navigation", { name: "Money & tax" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Money" })).toBeInTheDocument();
   });
 });
 

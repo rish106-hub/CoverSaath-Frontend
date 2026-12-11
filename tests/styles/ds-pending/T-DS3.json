@@ -1,0 +1,53 @@
+[
+  {
+    "file": "src/components/palette/palette.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/shell/BackendDown.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/shell/DemoBadge.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/shell/FamilyOwner.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/shell/HomeGreeting.module.css",
+    "rules": [
+      "ds-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/PageHeader.module.css",
+    "rules": [
+      "ds-radius",
+      "ds-size"
+    ]
+  },
+  {
+    "file": "src/components/shell/TrialNotice.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/shell/ViewportGate.module.css",
+    "rules": [
+      "ds-size",
+      "ds-weight"
+    ]
+  }
+]

@@ -124,6 +124,12 @@ describe("preferences adapter", () => {
     expect(prefsFromWire(prefsToWire(DEFAULT_PREFS))).toEqual(DEFAULT_PREFS); // "both" has no single voice language
   });
 
+  it("round-trips theme system", () => {
+    const chosen = { ...DEFAULT_PREFS, theme: "system" as const };
+    expect(prefsToWire(chosen).theme).toBe("system");
+    expect(prefsFromWire(prefsToWire(chosen)).theme).toBe("system");
+  });
+
   it("round-trips through the BFF with the stored revision", async () => {
     handler = (r) => (r.method === "PUT" ? { body: { ok: true, prefs: (r.body as { prefs: unknown }).prefs, revision: 4 } } : { body: { ok: true, prefs: null, revision: 3 } });
     expect(await backendPreferences.get()).toBeNull();

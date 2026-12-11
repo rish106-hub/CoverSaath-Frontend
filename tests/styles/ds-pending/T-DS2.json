@@ -1,0 +1,23 @@
+[
+  {
+    "file": "src/components/ui/kv.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius",
+      "ds-size",
+      "ds-weight"
+    ]
+  },
+  {
+    "file": "src/components/ui/tiles.module.css",
+    "rules": [
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/ui/ui.module.css",
+    "rules": [
+      "ds-radius"
+    ]
+  }
+]

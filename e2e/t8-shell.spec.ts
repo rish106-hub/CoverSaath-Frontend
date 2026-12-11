@@ -5,7 +5,7 @@ test.use({ channel: "chrome" });
 // App shell: a six-space rail, one row of sub-tabs where a space has them, a labelled Ask button in the top bar, Saathi bottom-right,
 // and the same six links as a bottom bar under 1024px. Runs against the mock adapter server started by playwright.config.ts.
 
-const SPACES = ["Today", "Covers", "Family", "Money & tax", "Help", "You"];
+const SPACES = ["Today", "Policies", "Family", "Money", "Help", "You"];
 
 async function railPlaces(page: Page): Promise<string[]> {
   return page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link").allInnerTexts();
@@ -135,7 +135,7 @@ test("H9 keyboard: the skip link leads through six spaces to Ask a question; sla
   }
   await page.getByTestId("topbar-ask").focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("group", { name: "Colour theme" }).getByRole("button").first()).toBeFocused();
+  await expect(page.getByRole("group", { name: "Theme" }).getByRole("button").first()).toBeFocused();
   await page.locator("body").click({ position: { x: 700, y: 400 } });
   await page.keyboard.press("/");
   const dialog = page.getByRole("dialog", { name: "Ask Knowvia" });

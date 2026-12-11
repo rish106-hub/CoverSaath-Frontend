@@ -19,5 +19,6 @@ describe("themeInitScript", () => {
   it("stored light beats OS dark", () => expect(run("light", true)).toBe("light"));
   it("stored dark beats OS light", () => expect(run("dark", false)).toBe("dark"));
   it("garbage stored value falls back to the OS setting", () => expect(run("blue", true)).toBe("dark"));
+  it("stored system follows the OS setting", () => expect(run("system", true)).toBe("dark"));
   it("no matchMedia -> light", () => expect(run(null, "no-matchmedia")).toBe("light"));
 });

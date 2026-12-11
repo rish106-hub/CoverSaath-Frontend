@@ -77,7 +77,7 @@ describe("AppSidebar", () => {
     expect(within(side).queryByRole("link", { name: "Settings" })).toBeNull();
     expect(within(side).queryByTestId("user-chip")).toBeNull();
     const links = within(rail).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Today", "Covers", "Family", "Money & tax", "Help", "You"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Today", "Policies", "Family", "Money", "Help", "You"]);
     expect(links.map((l) => l.getAttribute("href"))).toEqual(RAIL.map((p) => p.href));
     const order = [brand, add, rail];
     for (let i = 1; i < order.length; i++) {
@@ -86,7 +86,7 @@ describe("AppSidebar", () => {
   });
 
   it("AppSidebar aria-current follows railFor", async () => {
-    for (const [path, label] of [["/policies/abc", "Covers"], ["/covers/declarations", "Covers"], ["/chat", "Covers"], ["/emergency", "Help"], ["/settings", "You"]]) {
+    for (const [path, label] of [["/policies/abc", "Policies"], ["/covers/declarations", "Policies"], ["/chat", "Policies"], ["/emergency", "Help"], ["/settings", "You"]]) {
       cleanup();
       await sidebarAt(path);
       const marked = within(screen.getByRole("navigation", { name: "Knowvia sections" })).getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page");
@@ -119,7 +119,7 @@ describe("PageHeader", () => {
   it("PageHeader renders sub-tabs for the current place", () => {
     const nav1 = tabsAt("/compare")!;
     expect(nav1.tagName).toBe("NAV");
-    expect(nav1).toHaveAttribute("aria-label", "Money & tax");
+    expect(nav1).toHaveAttribute("aria-label", "Money");
     const links = within(nav1).getAllByRole("link");
     expect(links.map((l) => l.textContent)).toEqual(["Premiums", "Calculators", "Stress test", "Compare"]);
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/money", "/tools", "/stress-test", "/compare"]);
@@ -130,21 +130,21 @@ describe("PageHeader", () => {
     const detail = tabsAt("/policies/abc")!;
     expect(currentLabels(detail)).toEqual(["All policies"]);
     const add = tabsAt("/covers/add")!;
-    expect(add).toHaveAttribute("aria-label", "Covers");
+    expect(add).toHaveAttribute("aria-label", "Policies");
     expect(currentLabels(add)).toEqual([]);
   });
 
   it("PageHeader family and money tabs", () => {
     const covers = tabsAt("/covers/declarations")!;
-    expect(covers).toHaveAttribute("aria-label", "Covers");
-    expect(within(covers).getAllByRole("link").map((l) => l.textContent)).toEqual(["All policies", "Health details", "Ask"]);
+    expect(covers).toHaveAttribute("aria-label", "Policies");
+    expect(within(covers).getAllByRole("link").map((l) => l.textContent)).toEqual(["All policies", "Health details"]);
     expect(currentLabels(covers)).toEqual(["Health details"]);
     const family = tabsAt("/family/memory")!;
     expect(family).toHaveAttribute("aria-label", "Family");
     expect(within(family).getAllByRole("link").map((l) => l.textContent)).toEqual(["People", "Cover memory"]);
     expect(currentLabels(family)).toEqual(["Cover memory"]);
     const money = tabsAt("/money")!;
-    expect(money).toHaveAttribute("aria-label", "Money & tax");
+    expect(money).toHaveAttribute("aria-label", "Money");
     expect(within(money).getAllByRole("link").map((l) => l.textContent)).toEqual(["Premiums", "Calculators", "Stress test", "Compare"]);
     expect(currentLabels(money)).toEqual(["Premiums"]);
   });

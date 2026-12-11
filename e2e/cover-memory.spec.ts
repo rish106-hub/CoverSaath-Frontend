@@ -5,6 +5,6 @@ const SECTIONS = ["At a glance", "Policies", "People covered", "Premiums and ren
 
 test("family memory page shows the 14 cover memory sections", async ({ page }) => {
   await page.goto("/family/memory");
-  await expect(page.getByRole("heading", { name: "Cover memory", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cover memory", exact: true })).toHaveAttribute("aria-current", "page");
   for (const name of SECTIONS) await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
 });

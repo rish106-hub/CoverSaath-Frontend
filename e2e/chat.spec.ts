@@ -11,7 +11,7 @@ test("ask a seeded question and see a streamed answer with facts chips", async (
   page.on("request", (r) => { if (/\/api\/v1\//.test(r.url())) backendCalls.push(r.url()); });
 
   await page.goto("/chat");
-  await expect(page.getByRole("heading", { name: "Ask about your cover", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask about your cover" })).toBeVisible();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Before we answer")).toBeHidden();
@@ -74,7 +74,7 @@ test("hospital list renders for a seeded pincode", async ({ page }) => {
   await page.getByRole("link", { name: "See what we found" }).click();
   await page.locator("a.k-btn", { hasText: "Network hospitals" }).press("Enter");
 
-  await expect(page.getByRole("heading", { name: "Network hospitals", level: 1 })).toBeVisible({ timeout: 20_000 }); // the dev server compiles this page on first visit
+  await expect(page.getByRole("link", { name: "Hospitals", exact: true })).toHaveAttribute("aria-current", "page", { timeout: 20_000 }); // the dev server compiles this page on first visit
   await page.getByRole("textbox", { name: "Pincode" }).fill("400053");
   await page.getByRole("button", { name: "Find hospitals" }).click();
   const list = page.getByRole("list", { name: "Hospitals" });

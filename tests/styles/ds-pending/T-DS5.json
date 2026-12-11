@@ -1,0 +1,105 @@
+[
+  {
+    "file": "src/components/chat/chat.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/RealHome.module.css",
+    "rules": [
+      "ds-radius",
+      "ds-size",
+      "ds-weight"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/policies.module.css",
+    "rules": [
+      "ds-radius",
+      "ds-size",
+      "ds-weight"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/real.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/cover-real/tools.module.css",
+    "rules": [
+      "ds-radius",
+      "ds-size"
+    ]
+  },
+  {
+    "file": "src/components/covers/covers.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/covers/setup/setup.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-size"
+    ]
+  },
+  {
+    "file": "src/components/covers/wizard.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius",
+      "ds-size",
+      "ds-weight"
+    ]
+  },
+  {
+    "file": "src/components/family/family.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/money/money.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/privacy/AdultAttestation.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/profile/Profile.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  },
+  {
+    "file": "src/components/remind/RemindRow.module.css",
+    "rules": [
+      "ds-card-border"
+    ]
+  },
+  {
+    "file": "src/components/today/today.module.css",
+    "rules": [
+      "ds-size"
+    ]
+  },
+  {
+    "file": "src/components/tools/tools.module.css",
+    "rules": [
+      "ds-card-border",
+      "ds-radius"
+    ]
+  }
+]

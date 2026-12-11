@@ -36,9 +36,11 @@ test("profile, one schedule PDF, go-ahead, clause question with citation", async
   // The wizard hands over to the setup screens; once they are finished chat opens without the gate.
   await finishSetup(page);
 
-  // Chat: take the rail to Ask. Go-ahead first, then a clause question.
-  await page.getByRole("navigation", { name: "Covers" }).getByRole("link", { name: "Ask", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Ask about your cover", level: 1 })).toBeVisible();
+  // Chat: open Ask from the palette. Go-ahead first, then a clause question.
+  await page.getByRole("button", { name: /Search or jump to/ }).click();
+  await page.getByRole("option", { name: "Ask about your cover", exact: true }).click();
+  await expect(page).toHaveURL(/\/chat/);
+  await expect(page.getByRole("heading", { name: "Ask about your cover" })).toBeVisible();
   await expect(page.getByText("Before we answer")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeDisabled();
   await page.getByRole("checkbox").check();
