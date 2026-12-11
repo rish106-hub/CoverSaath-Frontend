@@ -10,7 +10,9 @@ async function noHorizontalScroll(page: Page) {
 test("keyboard only: / to /signin to /welcome to /home to /emergency", async ({ page }) => {
   // The root path is the one front door; the mock Google button signs in and lands on /welcome.
   await page.goto("/");
-  await page.getByRole("button", { name: /Continue with Google/ }).click();
+  // Keyboard only: focus the Google button and press Enter.
+  await page.getByRole("button", { name: /Continue with Google/ }).focus();
+  await page.keyboard.press("Enter");
   await page.waitForURL(/\/welcome/);
   await noHorizontalScroll(page);
 

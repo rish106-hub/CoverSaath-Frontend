@@ -125,6 +125,14 @@ describe("front door", () => {
     expect(replace).not.toHaveBeenCalledWith("/home");
   });
 
+  it("F8 backend: an unknown ?error= value does not trap a signed-in visitor", () => {
+    adapterState.usingBackend = true;
+    meState.status = "ready";
+    setUrl("error=foo");
+    door();
+    expect(replace).toHaveBeenCalledWith("/home");
+  });
+
   it("F8 mock mode never redirects, even though the mock me() is signed in", () => {
     meState.status = "ready";
     door();

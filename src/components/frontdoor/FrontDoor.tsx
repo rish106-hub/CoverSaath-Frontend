@@ -42,6 +42,8 @@ export function FrontDoor() {
   // sign-in in flight) alive and blocks the signed-in redirect after the URL no longer shows the hand-off.
   const suppressRedirect = useRef(false);
 
+  // Only a Google error code this page can explain stops the signed-in redirect; a stray ?error= must not trap a signed-in visitor.
+  const knownError = urlError && GOOGLE_ERRORS[urlError] ? urlError : null;
   const googleLive = usingBackend && googleSignIn;
   const googleSoon = usingBackend && !googleSignIn;
   const trialOpen = trialToggled ?? (hasEmail || handoffSeen || googleSoon);
@@ -52,14 +54,14 @@ export function FrontDoor() {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- latch of a URL value that is later scrubbed from the address bar
       setHandoffSeen(true);
     }
-    if (urlError) suppressRedirect.current = true;
-  }, [hasEmail, urlError]);
+    if (knownError) suppressRedirect.current = true;
+  }, [hasEmail, knownError]);
 
   useEffect(() => {
     // Mock mode skips this: the mock me() is always signed in, so it would bounce every visitor off the door.
-    if (!usingBackend || state.status !== "ready" || suppressRedirect.current || hasEmail || urlError) return;
+    if (!usingBackend || state.status !== "ready" || suppressRedirect.current || hasEmail || knownError) return;
     router.replace(returnTo ?? "/home");
-  }, [state.status, hasEmail, urlError, returnTo, router]);
+  }, [state.status, hasEmail, knownError, returnTo, router]);
 
   async function withMockGoogle() {
     setFailure(null);
@@ -114,11 +116,11 @@ export function FrontDoor() {
           ) : (
             <SwButton className={styles.wide} onClick={withMockGoogle} disabled={flight.busy}>{googleLabel}</SwButton>
           )}
+          {alertText ? <p role="alert" className={styles.alert}>{alertText}</p> : null}
           <div className={styles.providers}>
             <SwButton variant="secondary" soon>Microsoft</SwButton>
             <SwButton variant="secondary" soon>Apple</SwButton>
           </div>
-          {alertText ? <p role="alert" className={styles.alert}>{alertText}</p> : null}
           <SwButton variant="quiet" aria-expanded={trialOpen} aria-controls="trial-panel" onClick={() => setTrialToggled(!trialOpen)}>
             Try it without an account (nothing is kept)
           </SwButton>

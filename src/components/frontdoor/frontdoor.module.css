@@ -136,6 +136,9 @@
   gap: var(--sw-s3);
 }
 .footNav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   color: var(--sw-harbour);
   font-size: 16px;
 }
