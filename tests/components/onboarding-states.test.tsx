@@ -53,7 +53,7 @@ describe("welcome walk-through states", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/502|stack trace|\/srv/);
     expect(screen.queryByTestId("reading-empty")).toBeNull();
-    findings.mockResolvedValueOnce([{ label: "Sum insured", answer: "Rs 5,00,000", pageRef: "p. 2" }]);
+    findings.mockResolvedValueOnce([{ label: "Sum insured", answer: "₹5,00,000", pageRef: "p. 2" }]);
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Sum insured")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();

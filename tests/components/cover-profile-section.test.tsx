@@ -23,7 +23,7 @@ describe("Your cover section (E19)", () => {
     render(<CoverProfileSection logoFiles={{}} />);
     const first = (await screen.findAllByRole("listitem", { name: "Your policy" }))[0];
     expect(within(first).getByText("Sum insured")).toBeInTheDocument();
-    expect(within(first).getByText("Rs 5,00,000")).toBeInTheDocument();
+    expect(within(first).getByText("₹5,00,000")).toBeInTheDocument();
     expect(within(first).getByText("page 2")).toBeInTheDocument();
     expect(within(first).getByText("1 Apr 2025")).toBeInTheDocument();
     expect(within(first).getAllByText("Not found in your policy").length).toBeGreaterThan(0);
@@ -95,7 +95,7 @@ describe("Your cover load failure (E20)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reload" }));
     await waitFor(() => expect(screen.queryByText("Couldn't load your cover. Try again.")).toBeNull());
     expect(get).toHaveBeenCalledTimes(2);
-    expect((await screen.findAllByText("Rs 5,00,000")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("₹5,00,000")).length).toBeGreaterThan(0);
   });
 
   it("puts Your cover first", () => {

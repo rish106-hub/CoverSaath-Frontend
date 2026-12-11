@@ -84,7 +84,7 @@ describe("verdict and waterfall", () => {
       const o = { top: false, net: false, room: false };
       const rows = waterfall(who as Person, calc(who as Person, sc, o), o);
       expect(rows).toHaveLength(7);
-      expect(rows[0].value).toBe("Rs " + SCENARIOS[sc].bill.toLocaleString("en-IN"));
+      expect(rows[0].value).toBe("₹" + SCENARIOS[sc].bill.toLocaleString("en-IN"));
       for (const r of rows.slice(1, 5)) expect(r.x + r.w).toBeLessThanOrEqual(101);
     }
   });

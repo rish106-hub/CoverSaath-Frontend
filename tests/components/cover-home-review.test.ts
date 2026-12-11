@@ -57,10 +57,10 @@ describe("review logic", () => {
 describe("home stats", () => {
   it("formats board values", () => {
     const f = glanceTiles.filter((t) => t.stat).map((t) => formatStat(t.stat!));
-    expect(f).toEqual(["Rs 23L", "Rs 21.5L", "Rs 5,308", "Rs 75,000"]);
+    expect(f).toEqual(["₹23L", "₹21.5L", "₹5,308", "₹75,000"]);
   });
   it("formats mid-count values without overshoot", () => {
-    expect(formatStat({ prefix: "Rs ", value: 5308, group: true }, 1000.4)).toBe("Rs 1,000");
+    expect(formatStat({ prefix: "₹", value: 5308, group: true }, 1000.4)).toBe("₹1,000");
   });
 });
 

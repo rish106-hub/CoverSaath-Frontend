@@ -26,20 +26,20 @@ describe("fit scores", () => {
 });
 
 describe("what you pay", () => {
-  it("today's cover on a bypass: shared Rs 5L then 6% non-payable and room cut", () => {
+  it("today's cover on a bypass: shared ₹5L then 6% non-payable and room cut", () => {
     const p = plans("top", 10);
     expect(youPaysL(p[0], 0, 6.5, "top")).toBeCloseTo(1.5 + 6.5 * 0.06 + 5 * 0.08, 6);
   });
-  it("a top-up absorbs the gap above Rs 5L, a base plan only above its own cover", () => {
+  it("a top-up absorbs the gap above ₹5L, a base plan only above its own cover", () => {
     const top = plans("top", 10)[1];
     const base = plans("base", 5)[1];
     expect(youPaysL(top, 1, 14, "top")).toBeCloseTo(0 + 14 * 0.03, 6);
     expect(youPaysL(base, 1, 14, "base")).toBeCloseTo(9 + 14 * 0.03, 6);
   });
   it("lakh formatting", () => {
-    expect(lakh(0)).toBe("Rs 0");
-    expect(lakh(0.85)).toBe("Rs 85,000");
-    expect(lakh(1.94)).toBe("Rs 1.9L");
+    expect(lakh(0)).toBe("₹0");
+    expect(lakh(0.85)).toBe("₹85,000");
+    expect(lakh(1.94)).toBe("₹1.9L");
   });
   it("verdict mentions the pick and both amounts", () => {
     const list = plans("top", 10);

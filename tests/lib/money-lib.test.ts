@@ -8,16 +8,16 @@ const parents = { coverLakh: 3, premiumRs: 31700, premiumGrowth: 0.12 };
 const you = { coverLakh: 5, premiumRs: 7900, premiumGrowth: 0.07 };
 
 describe("inflation planner (Money board)", () => {
-  it("heart bypass Rs 6.5L at 12% becomes about Rs 20L in 10 years", () => {
+  it("heart bypass ₹6.5L at 12% becomes about ₹20L in 10 years", () => {
     const p = planInflation({ ...parents, costTodayLakh: 6.5, ratePct: 12, years: 10 });
-    expect(formatLakh(p.costAtEndLakh)).toBe("Rs 20.2L");
+    expect(formatLakh(p.costAtEndLakh)).toBe("₹20.2L");
     expect(p.crossOffset).toBe(0);
     expect(p.crossYear).toBe(2026);
     expect(p.needLakh).toBe(25);
     expect(p.points).toHaveLength(11);
     expect(p.points.every((x) => x.aboveCover)).toBe(true);
   });
-  it("knee replacement stays inside Rs 5L until 2029 at 12%", () => {
+  it("knee replacement stays inside ₹5L until 2029 at 12%", () => {
     const p = planInflation({ ...you, costTodayLakh: 3.8, ratePct: 12, years: 10 });
     expect(p.crossYear).toBe(2029);
     expect(p.points[0]?.aboveCover).toBe(false);
@@ -31,12 +31,12 @@ describe("inflation planner (Money board)", () => {
     const p = planInflation({ ...parents, costTodayLakh: 6.5, ratePct: 12, years: 20 });
     expect(p.points).toHaveLength(11);
     expect(p.points[1]?.offset).toBe(2);
-    expect(formatRs(p.premiumAtEndRs)).toBe("Rs 3,05,787");
+    expect(formatRs(p.premiumAtEndRs)).toBe("₹3,05,787");
     expect(p.premiumsPaidRs).toBeGreaterThan(p.premiumAtEndRs);
   });
   it("formats crores and lakh", () => {
-    expect(formatLakh(150)).toBe("Rs 1.5 Cr");
-    expect(formatLakh(6.5)).toBe("Rs 6.5L");
+    expect(formatLakh(150)).toBe("₹1.5 Cr");
+    expect(formatLakh(6.5)).toBe("₹6.5L");
   });
 });
 
@@ -53,14 +53,14 @@ describe("reconcile (Money board)", () => {
     { id: "e3", amountRs: 8200, dueDate: "2026-04-01" },
     { id: "e4", amountRs: 5000, dueDate: "2026-07-01" },
   ];
-  it("matches the first payment, flags the second as a duplicate and a Rs 15,850 refund", () => {
+  it("matches the first payment, flags the second as a duplicate and a ₹15,850 refund", () => {
     const r = reconcileReceipts(rs, ex);
     expect(r.matches).toEqual([{ expectedId: "e1", receiptId: "a" }, { expectedId: "e2", receiptId: "c" }, { expectedId: "e3", receiptId: "d" }]);
     expect(r.duplicates).toEqual([{ receiptId: "b", ofReceiptId: "a", amountRs: 15850 }]);
     expect(r.refundRs).toBe(15850);
     expect(r.unmatchedExpected).toEqual(["e4"]);
   });
-  it("tolerates Rs 1 but not Rs 2", () => {
+  it("tolerates ₹1 but not ₹2", () => {
     expect(reconcileReceipts([{ id: "x", amountRs: 7901, date: "2026-06-14" }], [ex[1]!]).matches).toHaveLength(1);
     expect(reconcileReceipts([{ id: "x", amountRs: 7902, date: "2026-06-14" }], [ex[1]!]).matches).toHaveLength(0);
   });
@@ -82,7 +82,7 @@ describe("reconcile (Money board)", () => {
 });
 
 describe("calculators (Tools board)", () => {
-  it("80D old regime caps: Rs 25k self, Rs 25k or 50k parents", () => {
+  it("80D old regime caps: ₹25k self, ₹25k or 50k parents", () => {
     expect(section80D({ regime: "old", selfRs: 6200, parentsRs: 38400, senior: true })).toMatchObject({ self: 6200, parents: 38400, total: 44600 });
     expect(section80D({ regime: "old", selfRs: 40000, parentsRs: 60000, senior: false })).toMatchObject({ self: 25000, parents: 25000, total: 50000 });
     expect(section80D({ regime: "old", selfRs: 40000, parentsRs: 60000, senior: true }).total).toBe(75000);
@@ -90,7 +90,7 @@ describe("calculators (Tools board)", () => {
   it("80D is nil under the new regime", () => {
     expect(section80D({ regime: "new", selfRs: 40000, parentsRs: 60000, senior: true })).toMatchObject({ total: 0, available: false });
   });
-  it("room rent: Rs 8,000 room on Rs 5L at 1% leaves Rs 1,20,000 other charges 37.5% paid", () => {
+  it("room rent: ₹8,000 room on ₹5L at 1% leaves ₹1,20,000 other charges 37.5% paid", () => {
     const r = roomRent({ coverRs: 500000, limitPct: 1, roomPerDayRs: 8000, otherRs: 120000 });
     expect(r.eligible).toBe(5000);
     expect(r.over).toBe(true);

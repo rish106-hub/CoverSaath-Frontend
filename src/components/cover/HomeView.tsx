@@ -151,7 +151,7 @@ function PerPerson() {
         <div className={s.toggle} role="group" aria-label="Show cover as">
           {(["amt", "pct"] as const).map((v) => (
             <button key={v} type="button" aria-pressed={view === v} className={view === v ? s.chipOn : s.chip} onClick={() => setView(v)}>
-              {v === "amt" ? "Amount" : "Share of a Rs 10L bill"}
+              {v === "amt" ? "Amount" : "Share of a ₹10L bill"}
             </button>
           ))}
         </div>

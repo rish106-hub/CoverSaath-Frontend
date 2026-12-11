@@ -22,8 +22,8 @@ describe("stress test page", () => {
   it("the top-up lever lowers what Father pays and shows as on", () => {
     render(<StressTest />);
     const before = screen.getByRole("status").textContent;
-    fireEvent.click(screen.getByRole("switch", { name: "Add a Rs 10L top-up" }));
-    expect(screen.getByRole("switch", { name: "Add a Rs 10L top-up" })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("switch", { name: "Add a ₹10L top-up" }));
+    expect(screen.getByRole("switch", { name: "Add a ₹10L top-up" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("status").textContent).not.toBe(before);
   });
   it("has the three board sections and no banned words", () => {
@@ -54,7 +54,7 @@ describe("compare page", () => {
 describe("policies", () => {
   it("lists the policies and links to each", async () => {
     render(<PolicyList />);
-    await waitFor(() => expect(screen.getByText("Group floater Rs 5L")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Group floater ₹5L")).toBeInTheDocument());
     expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "/policies/northstar-floater")).toBe(true);
   });
   it("reader: picking ICU marks the documents disagree and flips to the schedule on its tab", async () => {

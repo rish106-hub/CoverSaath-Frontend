@@ -28,7 +28,7 @@ describe("real family, money, documents", () => {
     vi.spyOn(backendCovers, "holdingsView").mockResolvedValue({ holdings: [], creationIssues: [] });
     render(<RealMoney />);
     expect(await screen.findByText("Premiums due")).toBeInTheDocument();
-    expect(screen.getAllByText("Rs 12,500").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("₹12,500").length).toBeGreaterThan(0);
     expect(screen.queryByText(/Gmail/)).toBeNull();
   });
   it("money with no payments or dues still offers to add a due date", async () => {

@@ -44,7 +44,7 @@ export const PAGES: Record<string, DocPage> = {
   ] },
   "schedule:1": { head: "POLICY SCHEDULE", no: "PAGE 1 OF 3", title: "Schedule of cover", paras: [
     p("Plan: Group Health Secure 2026"),
-    p("", "Sum insured: Rs 5,00,000 per policy year, family floater.", "", "sum"),
+    p("", "Sum insured: ₹5,00,000 per policy year, family floater.", "", "sum"),
     p("Members: employee, spouse, one child."),
   ] },
   "schedule:2": { head: "POLICY SCHEDULE", no: "PAGE 2 OF 3", title: "Sub-limits", paras: [
@@ -55,7 +55,7 @@ export const PAGES: Record<string, DocPage> = {
 };
 
 export const TOPICS: Topic[] = [
-  { id: "sum", label: "Cover amount", value: "Rs 5,00,000 a year", plain: "The most the policy pays in a year, shared by everyone on it.", ref: "Sched. p.1", at: "schedule:1", state: "Read from the policy" },
+  { id: "sum", label: "Cover amount", value: "₹5,00,000 a year", plain: "The most the policy pays in a year, shared by everyone on it.", ref: "Sched. p.1", at: "schedule:1", state: "Read from the policy" },
   { id: "room", label: "Room rent", value: "Up to 1% of cover per day", plain: "A limit on the daily room charge. A costlier room can reduce the whole bill payout.", ref: "p.4 §3.2", at: "policy:4", state: "Read from the policy" },
   { id: "icu", label: "ICU", value: "Details differ between documents", plain: "The policy says 2% of cover a day. The schedule says no limit. Ask the insurer which applies.", ref: "p.4 · Sched. p.2", at: "policy:4", state: "Needs review", disagrees: true },
   { id: "copay", label: "Co-payment", value: "Not found in these pages", plain: "The share of each claim you pay yourself. Not found in these documents.", ref: "—", at: null, state: "Not found yet" },

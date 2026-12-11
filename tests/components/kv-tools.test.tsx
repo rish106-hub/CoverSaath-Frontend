@@ -118,12 +118,12 @@ describe("stress test (R5d.3)", () => {
     stub([holding("h1", "Example Health Plan 01", 500000)], { h1: [numberFact("co_pay", 20, "percent")] });
     render(<RealStress />);
     const input = await bill();
-    expect(screen.getByTestId("you-pay")).toHaveTextContent("Rs 0");
-    expect(screen.getByTestId("stress-result")).toHaveTextContent("Type a bill to see who pays. Sum insured read from your policy: Rs 5,00,000.");
+    expect(screen.getByTestId("you-pay")).toHaveTextContent("₹0");
+    expect(screen.getByTestId("stress-result")).toHaveTextContent("Type a bill to see who pays. Sum insured read from your policy: ₹5,00,000.");
     fireEvent.change(input, { target: { value: "3,00000" } });
     expect(input.value).toBe("3,00,000");
-    // 20% co-pay on a Rs 3,00,000 bill is Rs 60,000.
-    expect(screen.getByTestId("you-pay")).toHaveTextContent("Rs 60,000");
+    // 20% co-pay on a ₹3,00,000 bill is ₹60,000.
+    expect(screen.getByTestId("you-pay")).toHaveTextContent("₹60,000");
     expect(screen.getByTestId("stress-result")).toHaveTextContent("Counts your sum insured and co-pay.");
     expect(screen.getAllByRole("status")).toHaveLength(1);
   });
@@ -133,22 +133,22 @@ describe("stress test (R5d.3)", () => {
     render(<RealStress />);
     fireEvent.change(await bill(), { target: { value: "700000" } });
     expect(screen.getByTestId("you-pay")).toHaveAttribute("data-over", "true");
-    expect(screen.getByTestId("you-pay")).toHaveTextContent("Rs 2,00,000");
-    expect(screen.getByTestId("stress-result")).toHaveTextContent("The bill goes past your sum insured of Rs 5,00,000.");
+    expect(screen.getByTestId("you-pay")).toHaveTextContent("₹2,00,000");
+    expect(screen.getByTestId("stress-result")).toHaveTextContent("The bill goes past your sum insured of ₹5,00,000.");
     fireEvent.change(await bill(), { target: { value: "200000" } });
     expect(screen.getByTestId("you-pay")).toHaveAttribute("data-over", "false");
-    expect(screen.getByTestId("stress-result")).toHaveTextContent("Within your sum insured of Rs 5,00,000.");
+    expect(screen.getByTestId("stress-result")).toHaveTextContent("Within your sum insured of ₹5,00,000.");
   });
 
   it("a quick-fill button sets the bill", async () => {
     stub([holding("h1", "Example Health Plan 01", 500000)]);
     render(<RealStress />);
     const input = await bill();
-    fireEvent.click(screen.getByRole("button", { name: "Rs 15,00,000" }));
+    fireEvent.click(screen.getByRole("button", { name: "₹15,00,000" }));
     expect(input.value).toBe("15,00,000");
-    fireEvent.click(screen.getByRole("button", { name: "Rs 1,00,000" }));
+    fireEvent.click(screen.getByRole("button", { name: "₹1,00,000" }));
     expect(input.value).toBe("1,00,000");
-    expect(screen.getByTestId("you-pay")).toHaveTextContent("Rs 0");
+    expect(screen.getByTestId("you-pay")).toHaveTextContent("₹0");
   });
 
   it("two policies get a segmented picker and three get one too", async () => {
@@ -158,7 +158,7 @@ describe("stress test (R5d.3)", () => {
     const group = screen.getByRole("group", { name: "Policy" });
     expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual(["Example Health Plan 01", "Example Family Floater 02"]);
     fireEvent.click(within(group).getByRole("button", { name: "Example Family Floater 02" }));
-    expect(screen.getByTestId("stress-result")).toHaveTextContent("Rs 3,00,000");
+    expect(screen.getByTestId("stress-result")).toHaveTextContent("₹3,00,000");
     two.unmount();
     vi.restoreAllMocks();
     stub([holding("h1", "Example Health Plan 01"), holding("h2", "Example Family Floater 02"), holding("h3", "Example Senior Care 03")]);

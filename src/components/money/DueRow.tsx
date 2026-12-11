@@ -9,7 +9,7 @@ import { SwButton } from "@/components/sw";
 import styles from "./money.module.css";
 
 const DUE_LABEL: Record<DueView["state"], string> = { expected: "Expected", paid: "Paid", overdue: "Overdue" };
-const rs = (paise: number) => `Rs ${Math.round(paise / 100).toLocaleString("en-IN")}`;
+const rs = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 type DueRowProps = { due: DueView; policyName: string; onChanged: () => void };

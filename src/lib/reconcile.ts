@@ -1,6 +1,6 @@
 import type { Receipt, ReconcileResult } from "@/adapters/schemas";
 
-/** Receipt matching (BUILD-SPEC 6, Money). Pure and deterministic: amount within Rs 1, a date window, optional policy number. */
+/** Receipt matching (BUILD-SPEC 6, Money). Pure and deterministic: amount within ₹1, a date window, optional policy number. */
 
 export type ReceiptLike = { id: string; amountRs: number; date: string; policyNumber?: string; key?: string };
 export type ExpectedPayment = { id: string; amountRs: number; dueDate: string; policyNumber?: string };
@@ -30,7 +30,7 @@ export type ReconcileReport = {
   refundRs: number;
 };
 
-/** Match each expected payment to the earliest receipt with the same amount (±Rs 1), policy and a date inside the window. Later look-alikes are duplicates. */
+/** Match each expected payment to the earliest receipt with the same amount (±₹1), policy and a date inside the window. Later look-alikes are duplicates. */
 export function reconcileReceipts(receipts: ReceiptLike[], expected: ExpectedPayment[], opts: ReconcileOptions = {}): ReconcileReport {
   const tol = opts.toleranceRs ?? DEFAULT_TOLERANCE_RS;
   const win = opts.windowDays ?? DEFAULT_WINDOW_DAYS;
@@ -59,7 +59,7 @@ export function reconcileReceipts(receipts: ReceiptLike[], expected: ExpectedPay
   return { matches, duplicates, unmatchedExpected, unmatchedReceipts, refundRs: duplicates.reduce((s, d) => s + d.amountRs, 0) };
 }
 
-/** Duplicate payments with no expected list: same key (person and item), amount ±Rs 1, within the window. The earlier one stays; the later one is the duplicate. */
+/** Duplicate payments with no expected list: same key (person and item), amount ±₹1, within the window. The earlier one stays; the later one is the duplicate. */
 export function findDuplicates(items: ReceiptLike[], opts: ReconcileOptions = {}): DuplicatePair[] {
   const tol = opts.toleranceRs ?? DEFAULT_TOLERANCE_RS;
   const win = opts.windowDays ?? DEFAULT_WINDOW_DAYS;

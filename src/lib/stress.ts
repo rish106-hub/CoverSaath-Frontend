@@ -73,10 +73,10 @@ export function inr(n: number): string {
   return Math.round(n).toLocaleString("en-IN");
 }
 export function rs(n: number): string {
-  return "Rs " + inr(n);
+  return "₹" + inr(n);
 }
 export function shortBill(b: number): string {
-  return "Rs " + (b >= 100000 ? (b / 100000).toFixed(1).replace(".0", "") + "L" : inr(b));
+  return "₹" + (b >= 100000 ? (b / 100000).toFixed(1).replace(".0", "") + "L" : inr(b));
 }
 
 export function verdict(you: number): { label: "Manageable" | "Heavy" | "Big gap"; tone: "good" | "warn" | "bad" } {
@@ -88,7 +88,7 @@ export function verdict(you: number): { label: "Manageable" | "Heavy" | "Big gap
 export function youNote(r: StressResult): string {
   if (r.you < 10000) return "Mostly items no policy pays, such as gloves and registration.";
   if (r.parent) return "Most of it is the 20% co-pay" + (r.sub < Infinity ? " and the cap on this treatment." : ".");
-  if (r.bill > r.cover && !r.topPays) return "Above the shared Rs 5L group cover.";
+  if (r.bill > r.cover && !r.topPays) return "Above the shared ₹5L group cover.";
   return "Mostly the room limit and items no plan pays.";
 }
 
@@ -112,11 +112,11 @@ export function waterfall(who: Person, r: StressResult, o: Levers): Step[] {
   return [
     { icon: "₹", title: "Hospital bill, typical Pune", ref: "", x: 0, w: 100, tone: "bill", value: rs(r.bill), zero: false },
     { icon: "✕", title: "Items no plan pays", ref: "Policy exclusions list", ...nonS, tone: "cut", value: "− " + rs(r.nonPay), zero: false },
-    { icon: "▣", title: "Room above the limit", ref: o.room ? "Room within the limit" : "Policy page 12", ...roomS, tone: "cut", value: o.room ? "Rs 0" : "− " + rs(r.roomCut), zero: !!o.room },
-    { icon: "✂", title: "Cap on this treatment", ref: r.sub < Infinity ? "Policy page 14" : "No cap on this plan", ...subS, tone: "cut", value: subCut ? "− " + rs(subCut) : "Rs 0", zero: !subCut },
-    { icon: "%", title: "Your co-pay", ref: r.parent ? "20%, policy page 2" : "None", ...coS, tone: "cut", value: r.coAmt ? "− " + rs(r.coAmt) : "Rs 0", zero: !r.coAmt },
+    { icon: "▣", title: "Room above the limit", ref: o.room ? "Room within the limit" : "Policy page 12", ...roomS, tone: "cut", value: o.room ? "₹0" : "− " + rs(r.roomCut), zero: !!o.room },
+    { icon: "✂", title: "Cap on this treatment", ref: r.sub < Infinity ? "Policy page 14" : "No cap on this plan", ...subS, tone: "cut", value: subCut ? "− " + rs(subCut) : "₹0", zero: !subCut },
+    { icon: "%", title: "Your co-pay", ref: r.parent ? "20%, policy page 2" : "None", ...coS, tone: "cut", value: r.coAmt ? "− " + rs(r.coAmt) : "₹0", zero: !r.coAmt },
     { icon: "✓", title: "Insurer pays", ref: r.parent ? "Meridian senior plan" : "Northstar group plan", x: 0, w: pc(r.ins), tone: "pay", value: rs(r.ins), zero: false },
-    { icon: "↗", title: "Top-up pays", ref: r.topPays ? "Kaveri, after Rs 5L" : "No top-up for " + who, x: pc(r.ins), w: pc(r.topPays), tone: "top", value: rs(r.topPays), zero: !r.topPays },
+    { icon: "↗", title: "Top-up pays", ref: r.topPays ? "Kaveri, after ₹5L" : "No top-up for " + who, x: pc(r.ins), w: pc(r.topPays), tone: "top", value: rs(r.topPays), zero: !r.topPays },
   ];
 }
 
@@ -136,8 +136,8 @@ export function policyFor(parent: boolean) {
 
 export function prosCons(parent: boolean) {
   return parent
-    ? { pros: ["Day-care procedures covered in full", "Most Pune hospitals are cashless", "Diabetes covered after 1 year"], cons: ["20% co-pay on every claim", "Room limited to Rs 3,000 a day", "Caps on knee and cataract"] }
-    : { pros: ["No waiting periods on the group plan", "Existing illnesses covered from day one", "Maternity and newborn included"], cons: ["Rs 5L is shared by three people", "Ends when you leave the job", "Room limit of 1% of cover"] };
+    ? { pros: ["Day-care procedures covered in full", "Most Pune hospitals are cashless", "Diabetes covered after 1 year"], cons: ["20% co-pay on every claim", "Room limited to ₹3,000 a day", "Caps on knee and cataract"] }
+    : { pros: ["No waiting periods on the group plan", "Existing illnesses covered from day one", "Maternity and newborn included"], cons: ["₹5L is shared by three people", "Ends when you leave the job", "Room limit of 1% of cover"] };
 }
 
 export function familyRow(p: Person, sc: Scenario, o: Levers) {
@@ -147,6 +147,6 @@ export function familyRow(p: Person, sc: Scenario, o: Levers) {
     you: fr.you,
     insPct: ip,
     youPct: 100 - ip,
-    why: fr.parent ? "20% co-pay, Rs 3L cover" : p === "Meera" ? "Top-up covers the gap" : "Shares Rs 5L, no top-up",
+    why: fr.parent ? "20% co-pay, ₹3L cover" : p === "Meera" ? "Top-up covers the gap" : "Shares ₹5L, no top-up",
   };
 }

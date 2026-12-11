@@ -140,7 +140,7 @@ test("stress test is aligned and moves empty and with a bill at both laptop size
   const found: Sink = [];
   await atEveryLaptopSize(page, async () => {
     await page.goto("/stress-test");
-    await expect(page.getByTestId("you-pay")).toHaveText("Rs 0");
+    await expect(page.getByTestId("you-pay")).toHaveText("₹0");
     await measureScreen(page, "stress test (empty)", found);
     await page.getByLabel("Hospital bill, in rupees").fill("1500000");
     await expect(page.getByTestId("you-pay")).toHaveAttribute("data-over", "true");
@@ -223,7 +223,7 @@ test("the pay screen is aligned and moves at both laptop sizes", async ({ page }
     const pay = page.getByTestId("pay-card");
     await expect(consent.or(pay)).toBeVisible();
     if (await consent.isVisible()) await consent.click();
-    await expect(page.getByRole("button", { name: "Pay Rs 199" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pay ₹199" })).toBeVisible();
     await measureScreen(page, "pay screen", found);
     await shot(page, "pay");
   });

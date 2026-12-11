@@ -84,7 +84,7 @@ export function EmergencyView() {
 
   const steps = [
     { t: "Show the e-card and ask for cashless", d: "Planned stay: before admission. Emergency: within 24 hours.", ref: `${parent ? "Senior plan" : "Group plan"} p.9 §7.2`, warn: false },
-    { t: "Ask which room is within your limit", d: parent ? "Up to Rs 3,000 a day. A bigger room cuts other charges." : "Up to Rs 5,000 a day.", ref: parent ? "Schedule p.3 and wording p.12 differ" : "Wording p.12 §4.1", warn: parent },
+    { t: "Ask which room is within your limit", d: parent ? "Up to ₹3,000 a day. A bigger room cuts other charges." : "Up to ₹5,000 a day.", ref: parent ? "Schedule p.3 and wording p.12 differ" : "Wording p.12 §4.1", warn: parent },
     { t: parent ? "Expect to pay 20% of the bill" : "No co-pay on this plan", d: parent ? "Your share of every claim." : "The insurer pays the eligible bill.", ref: `${parent ? "Senior plan" : "Group plan"} p.2`, warn: false },
     { t: "Carry and keep", d: "Photo ID, e-card and doctor’s note. Keep every bill.", ref: "", warn: false },
   ];

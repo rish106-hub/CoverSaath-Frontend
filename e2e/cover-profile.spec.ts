@@ -18,7 +18,7 @@ for (const size of SIZES) {
     await page.goto("/profile");
     const cover = page.getByRole("region", { name: "Your cover" });
     await expect(cover).toBeVisible();
-    await expect(cover.getByText("Rs 5,00,000")).toBeVisible();
+    await expect(cover.getByText("₹5,00,000")).toBeVisible();
     await expect(cover.getByText("1 Apr 2025")).toBeVisible();
     await expect(cover.getByRole("link", { name: "Finish setup" })).toHaveCount(1);
     await noSideScroll(page);

@@ -298,8 +298,8 @@ test("the pay screen shows the price and is calm at every laptop size", async ({
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await openPayScreen(page);
-    await expect(page.getByRole("heading", { name: "Add another policy for Rs 199." })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Pay Rs 199" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Add another policy for ₹199." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pay ₹199" })).toBeVisible();
     await expectCalm(page, "pay screen", found);
     await shot(page, "pay");
   }
@@ -310,9 +310,9 @@ test("closing the payment window shows the reason and offers Pay again", async (
   await installFakePaymentWindow(page, "close");
   const { unhandled } = await asRealAccount(page, { canAdd: false });
   await openPayScreen(page);
-  await page.getByRole("button", { name: "Pay Rs 199" }).click();
+  await page.getByRole("button", { name: "Pay ₹199" }).click();
   await expect(page.getByText("You closed the payment window. Nothing was paid.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pay Rs 199" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pay ₹199" })).toBeVisible();
   await shot(page, "pay-closed");
   expect(unhandled, "no call without a fixture or to the real checkout").toEqual([]);
 });
@@ -321,7 +321,7 @@ test("a confirmed payment moves on with the paid notice", async ({ page }) => {
   await installFakePaymentWindow(page, "pay");
   const { unhandled } = await asRealAccount(page, { canAdd: false, verify: "ok" });
   await openPayScreen(page);
-  await page.getByRole("button", { name: "Pay Rs 199" }).click();
+  await page.getByRole("button", { name: "Pay ₹199" }).click();
   await expect(page.getByText("Paid. You can add your policy now.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Drop your policy PDF here." })).toBeVisible();
   await expect(page.getByTestId("pay-card")).toHaveCount(0);
@@ -335,7 +335,7 @@ test("an unconfirmed payment offers Check again and no Pay button", async ({ pag
   await installFakePaymentWindow(page, "pay");
   const { unhandled } = await asRealAccount(page, { canAdd: false, verify: "down" });
   await openPayScreen(page);
-  await page.getByRole("button", { name: "Pay Rs 199" }).click();
+  await page.getByRole("button", { name: "Pay ₹199" }).click();
   await expect(page.getByText(/We are still confirming your payment/)).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole("button", { name: "Check again" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Pay Rs/ })).toHaveCount(0);
@@ -346,7 +346,7 @@ test("an unconfirmed payment offers Check again and no Pay button", async ({ pag
 test("home with one policy shows the policy, ask and next-step cards", async ({ page }) => {
   await asRealAccount(page, { policies: 1 });
   await page.goto("/home");
-  await expect(page.getByTestId("home-cover")).toHaveText("Rs 5,00,000");
+  await expect(page.getByTestId("home-cover")).toHaveText("₹5,00,000");
   await expect(page.getByTestId("home-policy")).toHaveCount(1);
   await expect(page.getByText("Ask about your cover").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "What are my waiting periods?" })).toBeVisible();

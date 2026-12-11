@@ -28,7 +28,7 @@ test("add a cover, pick the plan, confirm, review facts and settle a conflict", 
   await expect(page.getByRole("heading", { name: "Needs your decision" })).toBeVisible();
   for (const g of ["Limits", "Waiting", "Exclusions", "Cashless", "Money"]) await expect(page.getByRole("heading", { name: g, exact: true })).toBeVisible();
   await expect(page.getByText("Sum insured", { exact: true })).toBeVisible();
-  await expect(page.getByText("Rs 5,00,000").first()).toBeVisible();
+  await expect(page.getByText("₹5,00,000").first()).toBeVisible();
 
   const card = page.getByRole("article", { name: "Room rent limit" });
   await expect(card.getByText("Your schedule, page 3", { exact: true })).toBeVisible();
@@ -54,7 +54,7 @@ test("declarations and money saves a premium", async ({ page }) => {
   await page.getByLabel("Amount in rupees").fill("18,500");
   await page.getByRole("button", { name: "Save premium" }).click();
   await expect(page.getByText("Premium saved.")).toBeVisible();
-  await expect(page.getByRole("list", { name: "Saved premiums" }).getByText("Rs 18,500")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Saved premiums" }).getByText("₹18,500")).toBeVisible();
 });
 
 test("a file over 4 MB is refused with a coded message", async ({ page }) => {

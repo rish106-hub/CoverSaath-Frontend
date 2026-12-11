@@ -17,7 +17,7 @@ export const groupOf = (group: string | null | undefined): GroupLabel => GROUP_O
 
 export { labelOf } from "@/lib/fact-labels";
 
-export const rupees = (paise: number): string => `Rs ${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100)}`;
+export const rupees = (paise: number): string => `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(paise / 100)}`;
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : null);
 // A form header such as "Intermediary Name | Code | Phone" is template text the reader picked up, not an answer.
 const isTemplateText = (s: string): boolean => s.split(" | ").length > 2;

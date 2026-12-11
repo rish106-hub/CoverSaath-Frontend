@@ -14,7 +14,7 @@ describe("money and tools render", () => {
     expect(html).not.toContain("What these tools save");
     // No sample figures: inputs start empty and results show a dash until a number is entered.
     expect(html).toContain('placeholder="0"');
-    expect(html).not.toContain("Rs 44,600");
+    expect(html).not.toContain("₹44,600");
     expect(html).toContain("—");
     expect(html).toContain("Top-up plans matched to your policy.");
     expect(html.replace(/<[^>]+>/g, " ")).not.toMatch(BANNED);
@@ -22,7 +22,7 @@ describe("money and tools render", () => {
   it("planner defaults to 12% and reads the board headline", () => {
     const html = renderToStaticMarkup(<InflationPlanner />);
     expect(html).toContain("Medical inflation a year");
-    expect(html).toContain("about Rs 20.2L in 2036");
+    expect(html).toContain("about ₹20.2L in 2036");
     expect(html).toContain("Recommended");
   });
   it("money desk has its sections", () => {

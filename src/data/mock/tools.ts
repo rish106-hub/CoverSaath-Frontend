@@ -17,8 +17,8 @@ export const exitAsks = [
 ];
 
 export const toolWins = [
-  { key: "Tax saved", value: "Rs 75,000", detail: "with 80D, old regime", say: "How much tax can I save on my parents’ premium?" },
-  { key: "Room charges kept", value: "Rs 38,400", detail: "by picking the right room", say: "Which room should I pick for a Rs 5 lakh cover?" },
+  { key: "Tax saved", value: "₹75,000", detail: "with 80D, old regime", say: "How much tax can I save on my parents’ premium?" },
+  { key: "Room charges kept", value: "₹38,400", detail: "by picking the right room", say: "Which room should I pick for a ₹5 lakh cover?" },
   { key: "Cover kept", value: "0 gap days", detail: "when switching jobs", say: "When does my cover end if I resign on the 15th?" },
 ];
 

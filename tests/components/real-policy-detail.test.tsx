@@ -68,7 +68,7 @@ describe("policy detail facts", () => {
     const { container } = setup(SEVEN, []);
     await screen.findAllByText("Sum insured");
     const text = container.textContent ?? "";
-    for (const s of ["Sum insured", "Rs 15,00,000", "Initial waiting period", "30 days", "Pre-existing disease wait", "Sold by", "AYUSH treatment"]) expect(text).toContain(s);
+    for (const s of ["Sum insured", "₹15,00,000", "Initial waiting period", "30 days", "Pre-existing disease wait", "Sold by", "AYUSH treatment"]) expect(text).toContain(s);
     for (const s of ["sum_insured", "waiting_ped", "See the document", "[object"]) expect(text).not.toContain(s);
     expect(container.querySelectorAll('[class*="fact"]').length).toBeGreaterThanOrEqual(7);
   });

@@ -13,7 +13,7 @@ const FACTS: Record<string, FactUsed> = {
   ped: { factId: "f-ped", factKey: "ped_waiting_months", label: "Pre-existing disease waiting", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "36 months", checkWithInsurer: false },
   room: { factId: "f-room", factKey: "room_rent_limit", label: "Room rent limit", status: "conflicting", sourceTier: "own_pdf", valueText: "1% or 2% of the sum insured per day", checkWithInsurer: true },
   cashless: { factId: "f-cashless", factKey: "cashless_network", label: "Cashless at network hospitals", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "Yes", checkWithInsurer: false },
-  si: { factId: "f-si", factKey: "sum_insured", label: "Sum insured", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "Rs 5,00,000", checkWithInsurer: false },
+  si: { factId: "f-si", factKey: "sum_insured", label: "Sum insured", status: "extracted_unverified", sourceTier: "own_pdf", valueText: "₹5,00,000", checkWithInsurer: false },
 };
 
 type Script = Pick<TurnAnswer, "status" | "intent" | "answer" | "factsUsed" | "computed" | "openConflicts"> & { sources?: TurnAnswer["sources"]; card?: TurnAnswer["card"] } & { retrieval: "vector" | "keyword" | "facts_only" | "digest"; stages?: TurnStage[] };
@@ -79,7 +79,7 @@ function scriptFor(message: string): Script {
     const si: FactUsed = { ...FACTS.si!, citation: { documentKind: "policy_schedule", page: 1 } };
     return {
       status: "evidence_found", intent: "clause_lookup", retrieval: "vector",
-      answer: "Your policy terms apply a 10% co-payment on claims after age 60. The sum insured on your schedule is Rs 5,00,000.",
+      answer: "Your policy terms apply a 10% co-payment on claims after age 60. The sum insured on your schedule is ₹5,00,000.",
       factsUsed: [copay, si], computed: null, openConflicts: [],
       sources: [{ kind: "wording", documentId: "doc-mock-wording", page: 7, ref: "4.2", holdingId: "hold-mock-1" }],
     };
@@ -98,7 +98,7 @@ function scriptFor(message: string): Script {
   if (/knee|surgery|operation|procedure/.test(m)) {
     return {
       status: "evidence_found", intent: "procedure_planning", retrieval: "facts_only",
-      answer: "A planned knee surgery is covered once the 30 day initial waiting period has passed, up to your sum insured of Rs 5,00,000. Your room rent limit is read two ways in your documents, so check the exact limit with the insurer before you book a room.",
+      answer: "A planned knee surgery is covered once the 30 day initial waiting period has passed, up to your sum insured of ₹5,00,000. Your room rent limit is read two ways in your documents, so check the exact limit with the insurer before you book a room.",
       factsUsed: [FACTS.wait!, FACTS.room!, FACTS.si!, FACTS.cashless!],
       computed: { checks: [{ id: "waiting", status: "ok", detail: "Your policy started more than 30 days before January.", factIds: ["f-wait"] }, { id: "room_rent", status: "attention", detail: "Room rent limit has two readings.", factIds: ["f-room"] }], summary: null, missingInputs: ["estimated_cost_inr"] },
       openConflicts: [{ conflictId: "c-room", factKey: "room_rent_limit" }],
