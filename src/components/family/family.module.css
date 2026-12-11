@@ -125,3 +125,9 @@
   .personTop .badge { white-space: normal; max-width: 100%; text-align: center; }
   .waitV { grid-column: 1 / -1; text-align: left; }
 }
+
+/* Phones: the scrollbar stays visible as the cue that the cover table scrolls sideways, and column labels wrap so "Personal top-up" is not cut at rest. */
+@media (max-width: 599px) {
+  .matrix { overflow-x: auto; scrollbar-width: thin; padding-bottom: 8px; }
+  .colHead { white-space: normal; min-width: 96px; }
+}

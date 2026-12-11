@@ -105,7 +105,21 @@ describe("review fixes round 4: visible secondary buttons and chips (WCAG 1.4.11
   });
   it("pressed controls hover to calm tokens, never a saturated fill", () => {
     const source = css("src/styles/app-theme.css");
-    expect(source).toMatch(/\[aria-pressed\]:not\(\[aria-pressed="true"\]\):not\(\.k-btn\):hover\s*\{\s*background-color:\s*var\(--ds-panel-hover\)/);
-    expect(source).toMatch(/\[aria-pressed="true"\]:not\(\.k-btn\):hover\s*\{\s*background-color:\s*var\(--ds-blue-soft\);\s*color:\s*var\(--ds-blue\)/);
+    expect(source).toMatch(/\[aria-pressed\]:not\(\[aria-pressed="true"\]\):not\(\.k-btn\):not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{\s*background-color:\s*var\(--ds-panel-hover\)/);
+    expect(source).toMatch(/\[aria-pressed="true"\]:not\(\.k-btn\):not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{\s*background-color:\s*var\(--ds-blue-soft\);\s*color:\s*var\(--ds-blue\)/);
+  });
+  it("hover rules that set a light fill also set readable text and skip disabled controls", () => {
+    const source = css("src/styles/app-theme.css");
+    const notDisabled = String.raw`:not\(:disabled\):not\(\[aria-disabled="true"\]\)`;
+    expect(source).toMatch(new RegExp(String.raw`\[data-row\]${notDisabled}:hover\s*\{\s*background-color:\s*var\(--mist\);\s*color:\s*var\(--ds-text\)`));
+    expect(source).toMatch(new RegExp(String.raw`\[role="tab"\]:not\(\[aria-selected="true"\]\)${notDisabled}:hover\s*\{\s*background-color:\s*var\(--mist\);\s*color:\s*var\(--ds-text\)`));
+    expect(source).toMatch(new RegExp(String.raw`\[aria-pressed\]:not\(\[aria-pressed="true"\]\):not\(\.k-btn\)${notDisabled}:hover\s*\{\s*background-color:\s*var\(--ds-panel-hover\);\s*color:\s*var\(--ds-text\)`));
+    expect(source).toMatch(new RegExp(String.raw`\[aria-pressed="true"\]:not\(\.k-btn\)${notDisabled}:hover\s*\{[^}]*color:\s*var\(--ds-blue\)`));
+    expect(source).toMatch(new RegExp(String.raw`\[role="tab"\]\[aria-selected="true"\]${notDisabled}:hover`));
+  });
+  it("the family cover matrix scrolls with a visible thin scrollbar and wrapping headers on phones", () => {
+    const source = css("src/components/family/family.module.css");
+    expect(source).toMatch(/max-width:\s*599px\)\s*\{[^}]*\.matrix\s*\{[^}]*overflow-x:\s*auto;[^}]*scrollbar-width:\s*thin;[^}]*padding-bottom:\s*8px/);
+    expect(source).toMatch(/max-width:\s*599px\)\s*\{[^@]*\.colHead\s*\{[^}]*white-space:\s*normal;[^}]*min-width:\s*96px/);
   });
 });
