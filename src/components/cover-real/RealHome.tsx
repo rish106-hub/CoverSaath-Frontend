@@ -4,6 +4,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { HomeGreeting } from "@/components/shell/HomeGreeting";
 import { Card } from "@/components/ui";
+import { TodayFocal } from "@/components/today";
 import type { PolicyView } from "@/adapters/real-policy";
 import { CreationIssues, ErrorBox, Loading, nextStepOf } from "./parts";
 import { StateSignal } from "./RealPolicies";
@@ -91,6 +92,7 @@ export function RealHome() {
           )}
         </Card>
       </div>
+      <TodayFocal />
       <div className={rows.cards}>
         <HomePolicyCard policy={first} />
         {second ? (

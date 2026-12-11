@@ -5,11 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { adapters } from "@/adapters";
 import type { MemberRecord } from "@/adapters/scenarios";
 import { SectionHeading } from "@/components/type";
+import { SwButton } from "@/components/sw";
 import { FamilyOwner } from "@/components/shell";
 import { ErrorBox, Loading } from "@/components/cover-real/parts";
 import { codeOf } from "@/adapters/real-policy";
 import { AddMemberSheet } from "./AddMemberSheet";
 import { EditMemberSheet, type MemberDetails } from "./EditMemberSheet";
+import { MemberRecords } from "./MemberRecords";
 import styles from "./family.module.css";
 
 /**
@@ -21,6 +23,7 @@ export function RealFamily() {
   const [code, setCode] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<MemberRecord | null>(null);
+  const [recordsFor, setRecordsFor] = useState<MemberRecord | null>(null);
   const [tick, setTick] = useState(0);
   const lastCard = useRef<HTMLElement | null>(null);
 
@@ -34,6 +37,7 @@ export function RealFamily() {
   }, [tick]);
   const reload = useCallback(() => { setCode(null); setMembers(null); setTick((t) => t + 1); }, []);
   const closeEdit = () => { setEditing(null); lastCard.current?.focus(); };
+  const closeRecords = () => { setRecordsFor(null); lastCard.current?.focus(); };
 
   const others = (members ?? []).filter((m) => !m.isOwner && !m.isYou);
   const details = (m: MemberRecord): MemberDetails => ({ id: m.id, backendId: m.id, name: m.name, relation: m.relation ?? "Other", mobile: "", email: "", channel: "whatsapp" });
@@ -51,15 +55,20 @@ export function RealFamily() {
         {others.length > 0 ? (
           <div className={styles.people} role="group" aria-label="People in your household">
             {others.map((m) => (
-              <button key={m.id} type="button" className={styles.person} aria-haspopup="dialog" aria-label={`${m.name}${m.relation ? `, ${m.relation}` : ""}. Edit details`} onClick={(e) => { lastCard.current = e.currentTarget; setEditing(m); }}>
-                <span className={styles.personTop}><span className={styles.avatar}>{m.name.slice(0, 2)}</span></span>
-                <span><span className={styles.pname}>{m.name}</span><span className={styles.prel}>{[m.relation, m.ageYears !== null ? String(m.ageYears) : null].filter(Boolean).join(", ")}</span></span>
-              </button>
+              // The card is one button, so the records control sits beside it rather than inside it.
+              <div key={m.id}>
+                <button type="button" className={styles.person} aria-haspopup="dialog" aria-label={`${m.name}${m.relation ? `, ${m.relation}` : ""}. Edit details`} onClick={(e) => { lastCard.current = e.currentTarget; setEditing(m); }}>
+                  <span className={styles.personTop}><span className={styles.avatar}>{m.name.slice(0, 2)}</span></span>
+                  <span><span className={styles.pname}>{m.name}</span><span className={styles.prel}>{[m.relation, m.ageYears !== null ? String(m.ageYears) : null].filter(Boolean).join(", ")}</span></span>
+                </button>
+                <SwButton variant="quiet" aria-haspopup="dialog" aria-label={`Notes and contacts for ${m.name}`} onClick={(e) => { lastCard.current = e.currentTarget; setRecordsFor(m); }}>Notes and contacts</SwButton>
+              </div>
             ))}
           </div>
         ) : null}
       </SectionHeading>
       {editing ? <EditMemberSheet key={editing.id} member={details(editing)} onClose={closeEdit} onSaved={() => { closeEdit(); reload(); }} /> : null}
+      {recordsFor ? <MemberRecords key={recordsFor.id} member={{ id: recordsFor.id, name: recordsFor.name }} onClose={closeRecords} /> : null}
       {adding ? <AddMemberSheet onClose={() => setAdding(false)} onSent={() => setAdding(false)} onAdded={() => { setAdding(false); reload(); }} /> : null}
     </>
   );

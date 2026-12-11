@@ -63,3 +63,20 @@ export const backendPrivacy: PrivacyAdapter = {
     }
   },
 };
+
+// One person's data (Settings > Your data > "One person's data"). Standalone rather than on PrivacyAdapter: the adapter registry
+// has no mock for these, and a mock must never invent an export or an erasure.
+const MEMBER_ID = /^[A-Za-z0-9_.:-]{1,100}$/;
+const memberErasureIn = z.object({ status: z.enum(["erased", "erasure_pending_storage"]), pending: z.number() });
+
+export const memberPrivacy = {
+  async exportMember(memberId: string): Promise<Blob> {
+    if (!MEMBER_ID.test(memberId)) throw new AdapterError("INVALID_INPUT");
+    return (await call(`/api/app/my-data/members/${encodeURIComponent(memberId)}/export`)).blob();
+  },
+  /** `typed` is the word the person typed; the BFF accepts only the literal DELETE. Answers what the backend confirmed. */
+  async eraseMember(memberId: string, typed: string): Promise<{ status: "erased" | "erasure_pending_storage"; pending: number }> {
+    if (!MEMBER_ID.test(memberId)) throw new AdapterError("INVALID_INPUT");
+    return parsed(await call(`/api/app/my-data/members/${encodeURIComponent(memberId)}/erase`, { method: "POST", json: { confirm: typed } }), memberErasureIn);
+  },
+};
