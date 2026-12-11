@@ -509,14 +509,32 @@ describe("T4 member export and erase", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("keeps the household session, the docs cookie and the blobs: only the household erase clears them", async () => {
+  it("keeps the household session and the docs cookie: only the household erase clears them", async () => {
     setDocs(docsState());
     const before = jar.get("kv_session");
     await erase({ confirm: "DELETE" });
     expect(jar.get("kv_session")).toBe(before);
     expect(jar.has(DOCS_COOKIE)).toBe(true);
+  });
+
+  it("after a confirmed erase it removes unclaimed uploads only, best effort", async () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "blob-test";
+    const old = new Date(Date.now() - 31 * 60_000).toISOString();
+    blob.list.mockResolvedValue({ blobs: [{ url: "https://b/old", uploadedAt: old }, { url: "https://b/fresh", uploadedAt: new Date().toISOString() }], hasMore: false });
+    const res = await erase({ confirm: "DELETE" });
+    expect(await res.json()).toEqual({ ok: true, status: "erased", pending: 0 });
+    expect(blob.list).toHaveBeenCalledWith(expect.objectContaining({ prefix: blobPrefix({ t: "tok-secret", h: H, m: "m1", exp: 0 }) }));
+    expect(blob.del).toHaveBeenCalledWith(["https://b/old"]);
+  });
+
+  it("a failing blob store never changes the erase result, and nothing is swept when the erase is refused", async () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "blob-test";
+    blob.list.mockRejectedValue(new Error("store down"));
+    expect(await (await erase({ confirm: "DELETE" })).json()).toEqual({ ok: true, status: "erased", pending: 0 });
+    blob.list.mockClear();
+    routes[`POST ${MEMBER_ERASE}`] = { status: 403, body: { error: { code: "HOUSEHOLD_WRITE_FORBIDDEN", message: "x" } } };
+    expect((await erase({ confirm: "DELETE" })).status).toBe(403);
     expect(blob.list).not.toHaveBeenCalled();
-    expect(blob.del).not.toHaveBeenCalled();
   });
 
   it("a backend refusal keeps its code and answers no success", async () => {

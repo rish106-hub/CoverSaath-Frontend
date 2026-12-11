@@ -48,7 +48,24 @@ export async function eraseMember(send: Send, session: SessionPayload, memberId:
   const out = (await send("POST", `${path}/erasure`, { token: session.t, json: { confirm: memberId } })) as { status?: unknown; documents?: { pending?: unknown } } | null;
   if (out?.status !== "erased" && out?.status !== "erasure_pending_storage") throw new DataError(502, "BACKEND_BAD_RESPONSE");
   const pending = out.documents?.pending;
+  await sweepStaleUploads(session);
   return { status: out.status, pending: typeof pending === "number" ? pending : 0 };
+}
+
+// Same rule as the sweep that runs on each upload-token request (documents.ts sweepStale, which is not exported): an upload
+// older than 30 minutes was never claimed. Blob paths are per household, not per person, so only unclaimed ones can be removed here.
+const STALE_UPLOAD_MS = 30 * 60_000;
+
+/** Best effort after a confirmed member erase: removes unclaimed uploads. Never throws and never changes the erase result. */
+async function sweepStaleUploads(session: SessionPayload): Promise<void> {
+  if (!largeUploadEnabled()) return;
+  try {
+    const { blobs } = await listBlobs({ prefix: blobPrefix(session), limit: 100 });
+    const old = blobs.filter((b) => Date.now() - new Date(b.uploadedAt).getTime() > STALE_UPLOAD_MS).map((b) => b.url);
+    if (old.length > 0) await del(old);
+  } catch {
+    // The backend erasure is the authority; an orphaned blob is swept on the next token request.
+  }
 }
 
 /**

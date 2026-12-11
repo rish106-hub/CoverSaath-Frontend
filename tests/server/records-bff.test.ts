@@ -36,6 +36,7 @@ const req = (path: string, method = "GET", body?: unknown, headers: Record<strin
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 const signIn = (extra: Record<string, unknown> = {}) => jar.set("kv_session", seal({ t: "tok-secret", h: H, m: "m1", a: "adult1", exp: Date.now() + 60_000, ...extra }, SECRET));
+const writes = () => calls.filter((c) => c.method === "PUT");
 const params = (type: string, slot: string) => ({ params: Promise.resolve({ type, slot }) });
 const put = (body: unknown, headers: Record<string, string> = { "if-match": "3" }, query = "?memberId=m2", type = "emergency_contact", slot = "main") =>
   oneRoute.PUT(req(`/api/app/records/${type}/${slot}${query}`, "PUT", body, headers), params(type, slot));
@@ -48,7 +49,7 @@ beforeEach(() => {
   jar.clear();
   calls = [];
   routes = {
-    "GET /api/v1/capture-schema": { status: 200, body: { version: 1, recordTypes: { member_note: { label: "Note", tier: "T1", subject: "member_required", consentCategory: null, maxSlots: 1, requiredForComplete: ["note"], fields: { note: { type: "text", max: 200 } } } } } },
+    "GET /api/v1/capture-schema": { status: 200, body: { version: 1, recordTypes: { nominee: { label: "Nominee", tier: "T2", subject: "member_optional", consentCategory: "family_data", maxSlots: 10, requiredForComplete: ["name"], fields: { name: { type: "text", max: 80 } } }, emergency_contact: { label: "Emergency contact", tier: "T1", subject: "member_optional", consentCategory: null, maxSlots: 5, requiredForComplete: ["name"], fields: { name: { type: "text", max: 80 } } }, member_note: { label: "Note", tier: "T1", subject: "member_required", consentCategory: null, maxSlots: 1, requiredForComplete: ["note"], fields: { note: { type: "text", max: 200 } } } } } },
     [`GET /api/v1/households/${H}/records`]: { status: 200, body: { householdId: H, records: [STORED], withheld: [], truncated: false } },
     [`GET ${RECORD_PATH}`]: { status: 200, body: STORED },
     [`PUT ${RECORD_PATH}`]: { status: 200, body: { ...STORED, revision: 4 } },
@@ -100,14 +101,14 @@ describe("T4 records BFF", () => {
     const res = await put({ data: { name: "Asha Test", mobile: "9876543210" } });
     expect(res.status).toBe(200);
     expect((await res.json()).record.revision).toBe(4);
-    expect(calls).toHaveLength(1);
-    expect(calls[0]).toMatchObject({ method: "PUT", path: RECORD_PATH, search: "?memberId=m2", body: { data: { name: "Asha Test", mobile: "9876543210" } } });
-    expect(calls[0]!.headers["if-match"]).toBe("3");
+    expect(calls.map((c) => c.method)).toEqual(["GET", "PUT"]); // the schema read that checks the type needs no consent, then the write
+    expect(writes()[0]).toMatchObject({ method: "PUT", path: RECORD_PATH, search: "?memberId=m2", body: { data: { name: "Asha Test", mobile: "9876543210" } } });
+    expect(writes()[0]!.headers["if-match"]).toBe("3");
   });
 
   it("PUT of a new record sends If-Match 0", async () => {
     await put({ data: { name: "New" } }, { "if-match": "0" });
-    expect(calls[0]!.headers["if-match"]).toBe("0");
+    expect(writes()[0]!.headers["if-match"]).toBe("0");
   });
 
   it("PUT without a usable If-Match, with a stray key, or too large makes no backend call", async () => {
@@ -126,6 +127,26 @@ describe("T4 records BFF", () => {
     expect((await put({ data: {} }, { "if-match": "1" }, "?memberId=../x")).status).toBe(400);
     expect((await put({ data: {} }, { "if-match": "1" }, "")).status).toBe(400);
     expect((await listRoute.GET(req("/api/app/records?type=emergency_contact"))).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("refuses a write to a consent-gated or unknown type with no write to the backend", async () => {
+    routes[`PUT /api/v1/households/${H}/records/nominee/main`] = { status: 200, body: STORED };
+    routes[`PUT /api/v1/households/${H}/records/made_up/main`] = { status: 200, body: STORED };
+    for (const type of ["nominee", "made_up"]) {
+      const res = await put({ data: { name: "x" } }, { "if-match": "0" }, "?memberId=m2", type);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, code: "CONSENT_REQUIRED", retryable: false });
+    }
+    expect(writes()).toHaveLength(0);
+  });
+
+  it("a cross-origin write with a body is refused before the body is parsed", async () => {
+    const r = req("/api/app/records/emergency_contact/main?memberId=m2", "PUT", { data: { name: "x" } }, { "if-match": "0", origin: "http://evil.test" });
+    const json = vi.spyOn(r, "json");
+    const res = await oneRoute.PUT(r, params("emergency_contact", "main"));
+    expect(res.status).toBe(403);
+    expect(json).not.toHaveBeenCalled();
     expect(calls).toHaveLength(0);
   });
 

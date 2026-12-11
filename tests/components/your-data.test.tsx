@@ -247,6 +247,37 @@ describe("T4 one person's data", () => {
     expect(screen.getByRole("button", { name: "Asha Test" })).toBeInTheDocument();
   });
 
+  it("a retry after the person is already gone says already erased, not failure", async () => {
+    vi.spyOn(memberPrivacy, "eraseMember").mockRejectedValue(new AdapterError("NOT_FOUND"));
+    await readyWithMembers();
+    fireEvent.click(screen.getByRole("button", { name: "Asha Test" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Type DELETE to erase Asha Test's data" }), { target: { value: "DELETE" } });
+    fireEvent.click(screen.getByRole("button", { name: "Erase Asha Test's data" }));
+    expect(await screen.findByText("Asha Test's data was already erased.")).toBeInTheDocument();
+    expect(screen.queryByText(/Could not erase/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Asha Test" })).toBeNull();
+  });
+
+  it("revokes the download URL after the click, not inside it", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.spyOn(memberPrivacy, "exportMember").mockResolvedValue(new Blob(["{}"]));
+      const revoke = vi.fn();
+      Object.assign(URL, { createObjectURL: vi.fn(() => "blob:person"), revokeObjectURL: revoke });
+      let revokedDuringClick = true;
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function () {
+        revokedDuringClick = revoke.mock.calls.length > 0;
+      });
+      await readyWithMembers();
+      fireEvent.click(screen.getByRole("button", { name: "Asha Test" }));
+      fireEvent.click(screen.getByRole("button", { name: "Download Asha Test's data" }));
+      await waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:person"));
+      expect(revokedDuringClick).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("the owner member has no Erase control", async () => {
     await readyWithMembers();
     fireEvent.click(screen.getByRole("button", { name: "Owner One" }));

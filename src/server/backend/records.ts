@@ -42,9 +42,23 @@ export function revisionFrom(req: Request): number {
   return Number(raw.trim());
 }
 
+/** A write to a type that needs a consent grant. data-http.ts has no code for it, so withRecords answers it directly. */
+export class ConsentGatedError extends Error {
+  constructor() {
+    super("CONSENT_REQUIRED");
+    this.name = "ConsentGatedError";
+  }
+}
+
 export function recordService(send: Send, session: SessionPayload) {
   const target = (type: unknown, slot: unknown, memberId: unknown) =>
     `${base(session)}/${enc(input(z.string().regex(TYPE), type))}/${enc(input(z.string().regex(SLOT), slot))}?memberId=${enc(input(z.string().regex(MEMBER_ID), memberId))}`;
+  // Phase 1 writes only consent-free types. The schema is read from the backend each time, never a fixed list, and a type the
+  // schema does not know is refused too. The backend still enforces consent; this stops a write the page never offers.
+  const refuseConsentGated = async (type: string) => {
+    const meta = backendShape(captureSchemaIn, await send("GET", "/api/v1/capture-schema", { token: session.t })).recordTypes[type];
+    if (!meta || meta.consentCategory !== null) throw new ConsentGatedError();
+  };
   return {
     /** The registry as the backend serves it. The page filters on `consentCategory === null`. */
     async schema() {
@@ -65,6 +79,7 @@ export function recordService(send: Send, session: SessionPayload) {
       const b = input(recordWrite, body);
       // The backend caps the stored record at 8 KB and answers 413; checking here saves the round trip and the value is not forwarded.
       if (Buffer.byteLength(JSON.stringify(b.data), "utf8") > MAX_RECORD_BYTES) throw new DataError(413, "PAYLOAD_TOO_LARGE");
+      await refuseConsentGated(type as string);
       // `source` is never taken from the browser: a typed value is always "user_typed" (the backend default).
       return backendShape(storedRecordIn, await send("PUT", path, { token: session.t, json: b, ifMatch: revision }));
     },
@@ -112,6 +127,7 @@ export async function withRecords(req: Request, run: (ctx: { send: Send; session
     return json({ ok: true, ...(out && typeof out === "object" ? out : {}) }, status);
   } catch (e) {
     const headers = { "cache-control": "no-store" };
+    if (e instanceof ConsentGatedError) return Response.json({ ok: false, code: "CONSENT_REQUIRED", retryable: false }, { status: 400, headers });
     if (e instanceof DataError && e.code === "INVALID_INPUT" && refusal.code === "SENSITIVE_IDENTIFIER_REJECTED") {
       return Response.json({ ok: false, code: "SENSITIVE_IDENTIFIER_REJECTED", field: refusal.field, retryable: false }, { status: 400, headers });
     }

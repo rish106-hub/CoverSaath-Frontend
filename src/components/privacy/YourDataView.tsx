@@ -96,7 +96,8 @@ export function YourDataView() {
         document.body.appendChild(a);
         a.click();
         a.remove();
-        URL.revokeObjectURL(url);
+        // Revoked after the click has been handled, so the browser has started the download first.
+        setTimeout(() => URL.revokeObjectURL(url), 0);
       } catch (e) {
         setPersonNotice(failText(e, `download ${m.name}'s data`));
       }
@@ -113,6 +114,14 @@ export function YourDataView() {
         setPersonId(null);
         setTyped("");
       } catch (e) {
+        if (e && typeof e === "object" && (e as { code?: unknown }).code === "NOT_FOUND") {
+          // A retry after a lost answer: the backend no longer knows this person, so the erasure already happened.
+          setPersonNotice(`${m.name}'s data was already erased.`);
+          setMembers((list) => list.filter((x) => x.id !== m.id));
+          setPersonId(null);
+          setTyped("");
+          return;
+        }
         setPersonNotice(failText(e, `erase ${m.name}'s data`));
       }
     });
