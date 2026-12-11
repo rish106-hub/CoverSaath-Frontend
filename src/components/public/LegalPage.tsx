@@ -25,6 +25,8 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
         <nav>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
+          <Link href="/cancellation-and-refund">Refund</Link>
+          <Link href="/shipping-and-exchange">Shipping</Link>
           <Link href="/contact">Contact</Link>
         </nav>
       </footer>
