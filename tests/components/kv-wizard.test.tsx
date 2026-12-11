@@ -315,27 +315,27 @@ describe("add-a-policy wizard", () => {
   it("pay shows the price in the heading and the button", async () => {
     h.slotsRead.mockResolvedValue(FULL);
     render(<AddCoverView />);
-    await heading("Add another policy for Rs 199.");
+    await heading("Add another policy for ₹199.");
     expect(screen.getByTestId("pay-card")).toBeInTheDocument();
-    expect(screen.getByText("Your first policy is free. Each one after that is Rs 199, paid once.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pay Rs 199" })).toBeEnabled();
+    expect(screen.getByText("Your first policy is free. Each one after that is ₹199, paid once.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay ₹199" })).toBeEnabled();
   });
 
   it("a stopped payment shows its reason and Pay again", async () => {
     h.slotsRead.mockResolvedValue(FULL);
     h.payDeps.open.mockRejectedValue(new AdapterError("PAYMENT_CANCELLED"));
     render(<AddCoverView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Pay Rs 199" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pay ₹199" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("You closed the payment window. Nothing was paid.");
-    expect(screen.getByRole("button", { name: "Pay Rs 199" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pay ₹199" })).toBeEnabled();
   });
 
   it("an unconfirmed payment offers Check again and no Pay button", async () => {
     h.slotsRead.mockResolvedValue(FULL);
     h.payDeps.verify.mockRejectedValue(new AdapterError("PAYMENT_VERIFY_FAILED"));
     render(<AddCoverView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Pay Rs 199" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pay ₹199" }));
     const again = await screen.findByRole("button", { name: "Check again" });
     expect(screen.getByRole("alert").textContent).toContain("We are still confirming your payment.");
     expect(screen.queryByRole("button", { name: /^Pay Rs/ })).toBeNull();
@@ -352,7 +352,7 @@ describe("add-a-policy wizard", () => {
     render(<AddCoverView />);
     await screen.findByTestId("schedule-input");
     chooseFile();
-    fireEvent.click(await screen.findByRole("button", { name: "Pay Rs 199" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pay ₹199" }));
     await heading("Which plan is this?");
     expect(h.upload).toHaveBeenCalledTimes(2);
     expect(h.upload.mock.calls[1][0]).toBe(h.upload.mock.calls[0][0]);
@@ -391,7 +391,7 @@ describe("add-a-policy wizard", () => {
     h.listUploads.mockResolvedValue({ consent: true, documents: [], largeUpload: false, policyType: null });
     h.slotsRead.mockResolvedValue(FULL);
     view = render(<AddCoverView />);
-    await heading("Add another policy for Rs 199.");
+    await heading("Add another policy for ₹199.");
     expect(art(view.container)).toEqual([["pay", "true", true]]);
     cleanup();
     h.slotsRead.mockResolvedValue(FREE);
@@ -507,7 +507,7 @@ describe("add-a-policy wizard", () => {
     h.slotsRead.mockResolvedValue(FULL);
     h.payDeps.open.mockRejectedValue(new AdapterError("PAYMENT_FAILED", undefined));
     render(<AddCoverView />);
-    fireEvent.click(await screen.findByRole("button", { name: "Pay Rs 199" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pay ₹199" }));
     await screen.findByRole("alert");
     expect(document.body.textContent).not.toMatch(code);
     cleanup();

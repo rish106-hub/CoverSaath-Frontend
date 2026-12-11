@@ -7,10 +7,10 @@ const k = (at: string, text: string): Msg => ({ from: "Knowvia", at, text, side:
 
 export const deskBoard: DeskBoardCase[] = [
   {
-    id: "short-settled", title: "Short-settled claim", who: "Father", amount: "Rs 41,800", next: "Tue", ref: "Claim MC-CL-2026-0914",
+    id: "short-settled", title: "Short-settled claim", who: "Father", amount: "₹41,800", next: "Tue", ref: "Claim MC-CL-2026-0914",
     stage: 1, stateLabel: "With TPA", rung: 0,
     thread: [
-      k("Mon 10:12", "We found the gap: Rs 41,800 was cut as “room rent proportionate deduction”. Father’s schedule allows Rs 3,000 a day; the wording says 1% of cover. We’re asking the TPA to apply the schedule."),
+      k("Mon 10:12", "We found the gap: ₹41,800 was cut as “room rent proportionate deduction”. Father’s schedule allows ₹3,000 a day; the wording says 1% of cover. We’re asking the TPA to apply the schedule."),
       { from: "TPA", at: "Mon 16:40", text: "Case reopened for review. Expected response in 3 working days.", side: "other" },
       { from: "You", at: "Mon 18:02", text: "Do you need anything from me?", side: "you" },
       k("Mon 18:02", "Only a signature on the claim form. If they ask for the room tariff card, we’ll get it from the hospital."),
@@ -18,22 +18,22 @@ export const deskBoard: DeskBoardCase[] = [
     docs: [{ name: "Discharge summary", highlighted: true }, { name: "Final bill", highlighted: false }, { name: "Settlement letter", highlighted: false }],
   },
   {
-    id: "duplicate-premium", title: "Duplicate premium", who: "Parents", amount: "Rs 15,850", next: "Fri", ref: "Receipts 9 and 11 Mar",
+    id: "duplicate-premium", title: "Duplicate premium", who: "Parents", amount: "₹15,850", next: "Fri", ref: "Receipts 9 and 11 Mar",
     stage: 0, stateLabel: "Raised", rung: 0,
     thread: [
-      k("Mon 09:30", "Two payments of Rs 15,850 for the same renewal, on 9 and 11 March. We’ve asked Meridian Care to refund the second one to the card it came from."),
+      k("Mon 09:30", "Two payments of ₹15,850 for the same renewal, on 9 and 11 March. We’ve asked Meridian Care to refund the second one to the card it came from."),
       { from: "Meridian Care", at: "Tue 11:05", text: "Request logged. Refunds take 7 to 10 working days after checks.", side: "other" },
       k("Tue 11:06", "We’ll check your bank for it on the 14th and close this when it lands."),
     ],
     docs: [{ name: "Receipt 9 Mar", highlighted: true }, { name: "Receipt 11 Mar", highlighted: true }, { name: "Card statement", highlighted: false }],
   },
   {
-    id: "pre-approval", title: "Cashless pre-approval", who: "Mother", amount: "Rs 55,000", next: "done", ref: "Cataract · Kothrud Care",
+    id: "pre-approval", title: "Cashless pre-approval", who: "Mother", amount: "₹55,000", next: "done", ref: "Cataract · Kothrud Care",
     stage: 3, stateLabel: "Approved", rung: -1,
     thread: [
       k("Thu 08:10", "Sent the pre-approval form with the eye surgeon’s note and Mother’s e-card."),
-      { from: "TPA", at: "Thu 14:22", text: "Approved for Rs 55,000. Lens limit applies as per policy.", side: "other" },
-      k("Thu 14:23", "Approved. The hospital desk has the letter. You pay only for the premium lens upgrade, Rs 6,500, if you choose it."),
+      { from: "TPA", at: "Thu 14:22", text: "Approved for ₹55,000. Lens limit applies as per policy.", side: "other" },
+      k("Thu 14:23", "Approved. The hospital desk has the letter. You pay only for the premium lens upgrade, ₹6,500, if you choose it."),
     ],
     docs: [{ name: "Approval letter", highlighted: true }, { name: "Surgeon’s note", highlighted: false }, { name: "E-card", highlighted: false }],
   },
@@ -71,7 +71,7 @@ export const deskContacts = [
 
 export const deskLive = [
   "Reading the TPA’s reply on Father’s claim",
-  "Checking your bank for the Rs 15,850 refund",
+  "Checking your bank for the ₹15,850 refund",
   "Asking Kothrud Care for the room tariff card",
   "Preparing the insurer grievance, ready if needed",
   "Watching HR’s inbox for Kabir’s new e-card",
@@ -84,7 +84,7 @@ export const deskRaise = [
 ] as const;
 
 export const deskScore = [
-  { label: "Recovered this year", value: "Rs 58,240" },
+  { label: "Recovered this year", value: "₹58,240" },
   { label: "Open cases", value: "3" },
   { label: "Avg first reply", value: "1.6 days" },
 ] as const;
@@ -92,11 +92,11 @@ export const deskScore = [
 // ---- Emergency ----
 type EmergencyPerson = { name: string; full: string; plan: "group" | "senior"; policyNo: string; valid: string; left: string; abha: string; tpa: string };
 export const emergencyPeople: EmergencyPerson[] = [
-  { name: "Meera", full: "Meera Rao", plan: "group", policyNo: "NHG/2026/771204-01", valid: "31 Mar 2027", left: "Rs 5,00,000", abha: "91-4471-•••• -2210", tpa: "Northstar TPA, 24×7" },
-  { name: "Rohan", full: "Rohan Rao", plan: "group", policyNo: "NHG/2026/771204-02", valid: "31 Mar 2027", left: "Rs 5,00,000", abha: "Not linked", tpa: "Northstar TPA, 24×7" },
-  { name: "Kabir", full: "Kabir Rao", plan: "group", policyNo: "NHG/2026/771204-03", valid: "31 Mar 2027", left: "Rs 5,00,000", abha: "Not linked", tpa: "Northstar TPA, 24×7" },
-  { name: "Mother", full: "Lalitha Rao", plan: "senior", policyNo: "SNR/2026/048212", valid: "13 Mar 2027", left: "Rs 3,00,000", abha: "91-2208-•••• -5531", tpa: "Meridian desk, 24×7" },
-  { name: "Father", full: "Suresh Rao", plan: "senior", policyNo: "SNR/2026/048213", valid: "13 Mar 2027", left: "Rs 2,62,000", abha: "91-2208-•••• -5540", tpa: "Meridian desk, 24×7" },
+  { name: "Meera", full: "Meera Rao", plan: "group", policyNo: "NHG/2026/771204-01", valid: "31 Mar 2027", left: "₹5,00,000", abha: "91-4471-•••• -2210", tpa: "Northstar TPA, 24×7" },
+  { name: "Rohan", full: "Rohan Rao", plan: "group", policyNo: "NHG/2026/771204-02", valid: "31 Mar 2027", left: "₹5,00,000", abha: "Not linked", tpa: "Northstar TPA, 24×7" },
+  { name: "Kabir", full: "Kabir Rao", plan: "group", policyNo: "NHG/2026/771204-03", valid: "31 Mar 2027", left: "₹5,00,000", abha: "Not linked", tpa: "Northstar TPA, 24×7" },
+  { name: "Mother", full: "Lalitha Rao", plan: "senior", policyNo: "SNR/2026/048212", valid: "13 Mar 2027", left: "₹3,00,000", abha: "91-2208-•••• -5531", tpa: "Meridian desk, 24×7" },
+  { name: "Father", full: "Suresh Rao", plan: "senior", policyNo: "SNR/2026/048213", valid: "13 Mar 2027", left: "₹2,62,000", abha: "91-2208-•••• -5540", tpa: "Meridian desk, 24×7" },
 ];
 
 export const emergencyIssues: Record<string, { label: string; dept: string }> = {
@@ -144,8 +144,8 @@ type Utterance = {
 };
 export const utterances: Utterance[] = [
   { say: "Papa ko chest pain ho raha hai", label: "Help in an emergency", person: "Father", conf: "Certain", route: "Open Emergency for Father", tone: "urgent", kicker: "Opening Emergency for Father", answer: "Call 112 now. Kothrud Care Hospital is 7 minutes away and cashless on his plan.", acts: [{ text: "Call 112", href: "tel:112", primary: true }, { text: "Open Emergency", href: "/emergency" }] },
-  { say: "Is cataract covered for my mother?", label: "A question about your cover", person: "Mother", conf: "Very sure", route: "Answer with the exact clause", tone: "cover", kicker: "From Mother’s senior plan", answer: "Yes, up to Rs 40,000 per eye. She pays 20% of that as co-pay.", ref: "Senior plan p.14 §5.2", acts: [{ text: "See the clause", href: "/policies/meridian-senior", primary: true }, { text: "Stress test it", href: "/stress-test" }] },
-  { say: "How much tax can I save this year?", label: "Work out a number", person: "Whole family", conf: "Very sure", route: "Open the tax calculator, filled in", tone: "number", kicker: "80D, old regime, pre-filled", answer: "Rs 75,000: Rs 25,000 for your family and Rs 50,000 for your parents.", ref: "Premium receipts on file · 2", acts: [{ text: "Open calculator", href: "/tools", primary: true }] },
+  { say: "Is cataract covered for my mother?", label: "A question about your cover", person: "Mother", conf: "Very sure", route: "Answer with the exact clause", tone: "cover", kicker: "From Mother’s senior plan", answer: "Yes, up to ₹40,000 per eye. She pays 20% of that as co-pay.", ref: "Senior plan p.14 §5.2", acts: [{ text: "See the clause", href: "/policies/meridian-senior", primary: true }, { text: "Stress test it", href: "/stress-test" }] },
+  { say: "How much tax can I save this year?", label: "Work out a number", person: "Whole family", conf: "Very sure", route: "Open the tax calculator, filled in", tone: "number", kicker: "80D, old regime, pre-filled", answer: "₹75,000: ₹25,000 for your family and ₹50,000 for your parents.", ref: "Premium receipts on file · 2", acts: [{ text: "Open calculator", href: "/tools", primary: true }] },
   { say: "What does restore benefit mean?", label: "What a word means", person: "Everyone", conf: "Very sure", route: "Explain it in plain words", tone: "word", kicker: "In plain words", answer: "If you use up your cover in a year, the insurer refills it once for a new illness.", ref: "Your group plan: once a year · p.18", acts: [{ text: "Explain like a bill", href: "/assistant", primary: true }] },
 ];
 

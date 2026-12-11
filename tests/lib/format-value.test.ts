@@ -10,7 +10,7 @@ describe("formatValue objects", () => {
     expect(zero).not.toContain("[object");
   });
   it("amountMinor renders rupees", () => {
-    expect(formatValue({ amountMinor: 150000000, currency: "INR" }, "paise")).toBe("Rs 15,00,000");
+    expect(formatValue({ amountMinor: 150000000, currency: "INR" }, "paise")).toBe("₹15,00,000");
   });
   it("text object renders text", () => {
     expect(formatValue({ text: "abc" }, null, "text")).toBe("abc");

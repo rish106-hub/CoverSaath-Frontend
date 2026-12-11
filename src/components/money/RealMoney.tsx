@@ -15,7 +15,7 @@ import { ErrorBox, Loading } from "@/components/cover-real/parts";
 import styles from "./money.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const rs = (paise: number) => `Rs ${Math.round(paise / 100).toLocaleString("en-IN")}`;
+const rs = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
 
 type Data = { premiums: PremiumView[]; dues: DueView[]; names: Record<string, string> };
 

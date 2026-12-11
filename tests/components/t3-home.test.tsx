@@ -48,7 +48,7 @@ describe("Home tiles (T3)", () => {
     render(<RealHome />);
     await screen.findByTestId("home-renewal");
     expect(screen.getAllByTestId("home-policy")).toHaveLength(2);
-    expect(screen.getAllByTestId("home-policy")[0]).toHaveTextContent("Rs 10,00,000");
+    expect(screen.getAllByTestId("home-policy")[0]).toHaveTextContent("₹10,00,000");
     expect(screen.getByTestId("home-renewal").textContent).toContain("2027");
   });
 

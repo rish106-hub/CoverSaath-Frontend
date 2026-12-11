@@ -6,7 +6,7 @@ export const PARENTS_SENIOR_CAP_RS = 50_000;
 
 export type Regime = "old" | "new";
 
-/** Section 80D. Old regime only: Rs 25,000 for self and family; Rs 25,000 for parents, Rs 50,000 if a parent is a senior citizen. */
+/** Section 80D. Old regime only: ₹25,000 for self and family; ₹25,000 for parents, ₹50,000 if a parent is a senior citizen. */
 export function section80D(i: { regime: Regime; selfRs: number; parentsRs: number; senior: boolean }) {
   const parentCap = i.senior ? PARENTS_SENIOR_CAP_RS : PARENTS_CAP_RS;
   const old = i.regime === "old";

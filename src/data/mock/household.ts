@@ -14,7 +14,7 @@ export const household: Household = {
 };
 
 export const policies: Policy[] = [
-  { id: "northstar-floater", name: "Group floater Rs 5L", insurer: "Northstar Health", kind: "group", sumInsuredRs: 500000, premiumRs: 0, coPayPct: 0, renewsOn: "2027-03-31", memberIds: ["meera", "rohan", "kabir"] },
-  { id: "kaveri-topup", name: "Super top-up Rs 10L after Rs 5L", insurer: "Kaveri Insurance", kind: "top-up", sumInsuredRs: 1000000, premiumRs: 8400, coPayPct: 0, renewsOn: "2027-06-14", memberIds: ["meera", "kabir"] },
-  { id: "meridian-senior", name: "Senior plan Rs 3L each", insurer: "Meridian Care", kind: "senior", sumInsuredRs: 300000, premiumRs: 41200, coPayPct: 20, renewsOn: "2027-03-13", memberIds: ["mother", "father"] },
+  { id: "northstar-floater", name: "Group floater ₹5L", insurer: "Northstar Health", kind: "group", sumInsuredRs: 500000, premiumRs: 0, coPayPct: 0, renewsOn: "2027-03-31", memberIds: ["meera", "rohan", "kabir"] },
+  { id: "kaveri-topup", name: "Super top-up ₹10L after ₹5L", insurer: "Kaveri Insurance", kind: "top-up", sumInsuredRs: 1000000, premiumRs: 8400, coPayPct: 0, renewsOn: "2027-06-14", memberIds: ["meera", "kabir"] },
+  { id: "meridian-senior", name: "Senior plan ₹3L each", insurer: "Meridian Care", kind: "senior", sumInsuredRs: 300000, premiumRs: 41200, coPayPct: 20, renewsOn: "2027-03-13", memberIds: ["mother", "father"] },
 ];

@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 const factLine = (over: Partial<FactLine> = {}): FactLine => ({
-  key: "room_rent_limit", label: "Room rent", value: "Rs 5,000", status: "user_confirmed", statusText: "STATUS_TEXT", sourceText: "Your schedule",
+  key: "room_rent_limit", label: "Room rent", value: "₹5,000", status: "user_confirmed", statusText: "STATUS_TEXT", sourceText: "Your schedule",
   open: false, citation: "Your document, Page 3", quote: "QUOTE_SENTINEL_XYZ", group: "limits", conflictId: null, ...over,
 });
 const statusEls = (c: HTMLElement) => [...c.querySelectorAll("*")].filter((e) => /status/i.test(e.className.toString()));

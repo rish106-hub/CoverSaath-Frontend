@@ -38,8 +38,8 @@ describe("Home (R3d)", () => {
     stub([holding("h1")]);
     render(<RealHome />);
     const cover = await screen.findByTestId("home-cover");
-    expect(cover).toHaveTextContent("Rs 10,00,000");
-    expect(cover.closest("h2")).toHaveTextContent("You have Rs 10,00,000 of health cover.");
+    expect(cover).toHaveTextContent("₹10,00,000");
+    expect(cover.closest("h2")).toHaveTextContent("You have ₹10,00,000 of health cover.");
   });
 
   it("one policy without a sum insured says the policy is on Knowvia", async () => {
@@ -76,7 +76,7 @@ describe("Home (R3d)", () => {
     expect(cards.map((c) => c.getAttribute("href"))).toEqual(["/policies/h1", "/policies/h2"]);
     expect(cards[0]).toHaveAttribute("aria-label", "Example Health Plan 01");
     expect(cards[0]).toHaveTextContent("Example Insurer");
-    expect(cards[0]).toHaveTextContent("Rs 10,00,000");
+    expect(cards[0]).toHaveTextContent("₹10,00,000");
     expect(cards[0].querySelector('[data-kind="ok"]')).toHaveTextContent("Read and ready");
     expect(cards[0]).not.toHaveTextContent("more");
     // Two policies leave no room for the Ask card: its prompts are not on the page, and the next-step card is the third.

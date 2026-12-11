@@ -16,9 +16,9 @@ import styles from "./StressTest.module.css";
 import { usePageShortcuts } from "@/lib/shortcuts";
 
 const LEVER_DEFS: { key: keyof Levers; icon: IconName; title: string; desc: (parent: boolean) => string }[] = [
-  { key: "top", icon: "arrow-up-right", title: "Add a Rs 10L top-up", desc: () => "Pays after the base plan" },
+  { key: "top", icon: "arrow-up-right", title: "Add a ₹10L top-up", desc: () => "Pays after the base plan" },
   { key: "net", icon: "hospital", title: "Choose a cashless hospital", desc: () => "Fewer bills at the desk" },
-  { key: "room", icon: "bed", title: "Choose a room within the limit", desc: (p) => (p ? "Up to Rs 3,000 a day" : "Up to Rs 5,000 a day") },
+  { key: "room", icon: "bed", title: "Choose a room within the limit", desc: (p) => (p ? "Up to ₹3,000 a day" : "Up to ₹5,000 a day") },
 ];
 
 const BAR_TONE: Record<Quality, string> = { Strong: "var(--harbour)", Okay: "var(--ochre)", Weak: "var(--signal)", None: "var(--signal)" };
@@ -99,7 +99,7 @@ export function StressTest() {
               <span>{who} pays</span>
               <span className={`${styles.verdict} ${styles[v.tone]}`}>{v.label}</span>
             </div>
-            <div className={styles.big}>Rs {inr(r.you)}</div>
+            <div className={styles.big}>₹{inr(r.you)}</div>
             <div className={styles.split} aria-hidden>
               <span style={{ width: `${insPct}%`, background: "var(--sea-glass)" }} />
               <span style={{ width: `${topPct}%`, background: "var(--mist)" }} />
@@ -119,7 +119,7 @@ export function StressTest() {
                       <span className={styles.stepTitle}>{l.title}</span>
                       <span className={styles.stepRef}>{l.desc(r.parent)}</span>
                     </span>
-                    <span className={styles.save}>{on ? "On" : sv ? `Saves Rs ${inr(sv)}` : "No change"}</span>
+                    <span className={styles.save}>{on ? "On" : sv ? `Saves ₹${inr(sv)}` : "No change"}</span>
                     <button type="button" role="switch" aria-checked={on} aria-label={l.title} className={styles.sw} onClick={() => setLevers({ ...levers, [l.key]: !on })}>
                       <span />
                     </button>
@@ -138,7 +138,7 @@ export function StressTest() {
             return (
               <button key={p.name} type="button" className={styles.fcard} aria-pressed={who === p.name} onClick={() => setWho(p.name)}>
                 <span className={styles.fname}><span className={styles.avatar}>{p.ini}</span>{p.name}</span>
-                <span className={styles.fval} style={{ color: f.you > 100000 ? "var(--signal-ink)" : "var(--ink)" }}>Rs {inr(f.you)}</span>
+                <span className={styles.fval} style={{ color: f.you > 100000 ? "var(--signal-ink)" : "var(--ink)" }}>₹{inr(f.you)}</span>
                 <span className={styles.mini} aria-hidden>
                   <span style={{ width: `${f.insPct}%`, background: "var(--harbour)" }} />
                   <span style={{ width: `${f.youPct}%`, background: "var(--signal)" }} />

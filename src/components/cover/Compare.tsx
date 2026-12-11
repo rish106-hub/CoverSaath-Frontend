@@ -28,7 +28,7 @@ export function Compare() {
 
   usePageShortcuts(Object.fromEntries([0, 1, 2, 3].map((i) => [`plan-${i + 1}`, () => setSel(i)])));
 
-  // backend gap: the cover band (Rs 5L, 10L, 25L) has no field in the compare_weights contract, so it is not saved.
+  // backend gap: the cover band (₹5L, 10L, 25L) has no field in the compare_weights contract, so it is not saved.
   const value = useMemo<CompareState>(() => ({ kind, scen, weights }), [kind, scen, weights]);
   const { status, retry, flush } = useScenario<CompareState>({
     tool: "compare_weights", value, codec: compareCodec,
@@ -63,7 +63,7 @@ export function Compare() {
           </div>
           <div className={styles.seg} role="group" aria-label="Cover amount">
             {BANDS.map((b) => (
-              <button key={b} type="button" aria-pressed={band === b} onClick={() => setBand(b)}>Rs {b}L</button>
+              <button key={b} type="button" aria-pressed={band === b} onClick={() => setBand(b)}>₹{b}L</button>
             ))}
           </div>
         </div>

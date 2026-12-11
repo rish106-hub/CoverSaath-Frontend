@@ -14,8 +14,8 @@ export const bloodStock: BloodStock[] = [
 ];
 
 export const findings: Finding[] = [
-  { policyId: "meridian-senior", label: "Cataract", answer: "Covered up to Rs 40,000 per eye", pageRef: "p.14 §3.2", disagrees: false },
-  { policyId: "meridian-senior", label: "Room rent", answer: "Single private room, up to Rs 5,000 a day", pageRef: "p.9 §2.1", disagrees: true },
+  { policyId: "meridian-senior", label: "Cataract", answer: "Covered up to ₹40,000 per eye", pageRef: "p.14 §3.2", disagrees: false },
+  { policyId: "meridian-senior", label: "Room rent", answer: "Single private room, up to ₹5,000 a day", pageRef: "p.9 §2.1", disagrees: true },
   { policyId: "northstar-floater", label: "Maternity", answer: "Waiting period 2 years", pageRef: "p.6 §1.4", disagrees: false },
 ];
 

@@ -14,8 +14,8 @@ export const ONBOARD_TIPS = [
   { i: "⚿", t: "PDF asks for a password?", d: "It is often your date of birth (DDMMYYYY) or the first four letters of your name plus birth year.", k: "Say it; we never store it", tone: "coral" },
 ] as const;
 export const READING_FINDINGS = [
-  { icon: "◎", k: "Family cover", v: "Rs 5,00,000", ref: "Schedule p.1" },
-  { icon: "▣", k: "Room limit", v: "Rs 5,000 a day", ref: "p.12 §4.1" },
+  { icon: "◎", k: "Family cover", v: "₹5,00,000", ref: "Schedule p.1" },
+  { icon: "▣", k: "Room limit", v: "₹5,000 a day", ref: "p.12 §4.1" },
   { icon: "%", k: "Co-pay", v: "None", ref: "p.2" },
   { icon: "◷", k: "Waiting period", v: "Waived (group plan)", ref: "p.8 §3" },
   { icon: "◉", k: "Members", v: "Meera, Rohan, Kabir", ref: "Schedule p.1" },
@@ -27,7 +27,7 @@ export const READING_SAY = [
   ["I paid my parents’ premium twice", "Opened a case on the Desk: duplicate premium. I’ll look for both receipts in Gmail."],
 ] as const;
 export const READING_TIPS = [
-  "Rs 5,000 a day is about a private single room in most Pune hospitals.",
+  "₹5,000 a day is about a private single room in most Pune hospitals.",
   "Group plans usually waive waiting periods, so old conditions are covered from day one.",
   "Restore refills your cover once if a claim uses it up in the year.",
 ];
@@ -38,18 +38,18 @@ export const ONBOARD_PEOPLE = [
   { id: "A", n: "Parents", rel: "Not on this schedule", on: false },
 ];
 export const ONBOARD_WINS = [
-  { k: "Family cover", v: "Rs 5 lakh", d: "Shared by you, Rohan and Kabir. Refills once a year if used up.", ref: "Schedule p.1 · Wording p.18", tone: "mist" },
-  { k: "Room limit", v: "Rs 5,000/day", d: "Pick a room within it and other charges are paid in full.", ref: "Wording p.12 §4.1", tone: "ochre" },
-  { k: "Childbirth", v: "Rs 50,000", d: "Covered from day one on this group plan, plus the newborn from birth.", ref: "Wording p.21 §6.3", tone: "coral" },
+  { k: "Family cover", v: "₹5 lakh", d: "Shared by you, Rohan and Kabir. Refills once a year if used up.", ref: "Schedule p.1 · Wording p.18", tone: "mist" },
+  { k: "Room limit", v: "₹5,000/day", d: "Pick a room within it and other charges are paid in full.", ref: "Wording p.12 §4.1", tone: "ochre" },
+  { k: "Childbirth", v: "₹50,000", d: "Covered from day one on this group plan, plus the newborn from birth.", ref: "Wording p.21 §6.3", tone: "coral" },
 ] as const;
 
 export type WalletCardData = { full: string; no: string; mid: string; valid: string; left: string; tpa: string; line: string; insurerShort: string; blood: string; room: string; copay: string };
 export const WALLET_PEOPLE: Record<string, WalletCardData> = {
-  Meera: { full: "Meera Rao", no: "NHG/2026/771204", mid: "NH-771204-01", valid: "31 Mar 2027", left: "Rs 5,00,000", tpa: "Northstar TPA", line: "1800 000 0000", insurerShort: "NORTHSTAR HEALTH", blood: "O+", room: "Rs 5,000 a day", copay: "None" },
-  Rohan: { full: "Rohan Rao", no: "NHG/2026/771204", mid: "NH-771204-02", valid: "31 Mar 2027", left: "Rs 5,00,000", tpa: "Northstar TPA", line: "1800 000 0000", insurerShort: "NORTHSTAR HEALTH", blood: "B+", room: "Rs 5,000 a day", copay: "None" },
-  Kabir: { full: "Kabir Rao", no: "NHG/2026/771204", mid: "NH-771204-03", valid: "31 Mar 2027", left: "Rs 5,00,000", tpa: "Northstar TPA", line: "1800 000 0000", insurerShort: "NORTHSTAR HEALTH", blood: "O+", room: "Rs 5,000 a day", copay: "None" },
-  Mother: { full: "Lalitha Rao", no: "SNR/2026/048212", mid: "MC-048212", valid: "13 Mar 2027", left: "Rs 3,00,000", tpa: "Meridian desk", line: "1800 111 1111", insurerShort: "MERIDIAN CARE", blood: "A+", room: "Rs 3,000 a day", copay: "20% of each claim" },
-  Father: { full: "Suresh Rao", no: "SNR/2026/048213", mid: "MC-048213", valid: "13 Mar 2027", left: "Rs 2,62,000", tpa: "Meridian desk", line: "1800 111 1111", insurerShort: "MERIDIAN CARE", blood: "B+", room: "Rs 3,000 a day", copay: "20% of each claim" },
+  Meera: { full: "Meera Rao", no: "NHG/2026/771204", mid: "NH-771204-01", valid: "31 Mar 2027", left: "₹5,00,000", tpa: "Northstar TPA", line: "1800 000 0000", insurerShort: "NORTHSTAR HEALTH", blood: "O+", room: "₹5,000 a day", copay: "None" },
+  Rohan: { full: "Rohan Rao", no: "NHG/2026/771204", mid: "NH-771204-02", valid: "31 Mar 2027", left: "₹5,00,000", tpa: "Northstar TPA", line: "1800 000 0000", insurerShort: "NORTHSTAR HEALTH", blood: "B+", room: "₹5,000 a day", copay: "None" },
+  Kabir: { full: "Kabir Rao", no: "NHG/2026/771204", mid: "NH-771204-03", valid: "31 Mar 2027", left: "₹5,00,000", tpa: "Northstar TPA", line: "1800 000 0000", insurerShort: "NORTHSTAR HEALTH", blood: "O+", room: "₹5,000 a day", copay: "None" },
+  Mother: { full: "Lalitha Rao", no: "SNR/2026/048212", mid: "MC-048212", valid: "13 Mar 2027", left: "₹3,00,000", tpa: "Meridian desk", line: "1800 111 1111", insurerShort: "MERIDIAN CARE", blood: "A+", room: "₹3,000 a day", copay: "20% of each claim" },
+  Father: { full: "Suresh Rao", no: "SNR/2026/048213", mid: "MC-048213", valid: "13 Mar 2027", left: "₹2,62,000", tpa: "Meridian desk", line: "1800 111 1111", insurerShort: "MERIDIAN CARE", blood: "B+", room: "₹3,000 a day", copay: "20% of each claim" },
 };
 export const WALLET_PASSES = [
   { id: "apple", name: "Apple Wallet", note: "iPhone and Mac. Opens from the lock screen." },

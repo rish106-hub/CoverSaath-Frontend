@@ -53,7 +53,7 @@ import { WELCOME_STEPS } from "@/components/access/steps";
 
 // ---- Markers: derived from the mock data ------------------------------------------------------------------------------------
 
-const MIN_MARKER_LENGTH = 4; // shorter strings ("Rs 5L" aside) collide with ordinary UI words
+const MIN_MARKER_LENGTH = 4; // shorter strings ("₹5L" aside) collide with ordinary UI words
 
 function collectStrings(value: unknown, out: Set<string>, seen = new Set<unknown>()): void {
   if (typeof value === "string") out.add(value);
@@ -74,9 +74,9 @@ for (const r of mockFamily.addMemberRelations as unknown as string[]) if (typeof
 
 const personNames = household.members.map((m) => m.name).filter((n) => !relationWords.has(n.toLowerCase()));
 const policyNames = policies.flatMap((p) => [p.name, p.insurer, p.insurer.split(" ")[0] as string]);
-// Section 80D caps are statutory figures the real calculators show on /tools too ("Rs 50,000" for senior parents); they are not mock content.
+// Section 80D caps are statutory figures the real calculators show on /tools too ("₹50,000" for senior parents); they are not mock content.
 const statutoryRupees = new Set(
-  Object.entries(calculators).filter(([k, v]) => k.endsWith("_RS") && typeof v === "number").map(([, v]) => `Rs ${(v as number).toLocaleString("en-IN")}`),
+  Object.entries(calculators).filter(([k, v]) => k.endsWith("_RS") && typeof v === "number").map(([, v]) => `₹${(v as number).toLocaleString("en-IN")}`),
 );
 const rupeeStrings = [...allMockStrings].flatMap((s) => s.match(/(?:Rs|₹)\s?\d[\d,.]*\s?[LCK]?\b/g) ?? []).filter((r) => !statutoryRupees.has(r));
 

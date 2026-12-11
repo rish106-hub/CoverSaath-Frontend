@@ -31,7 +31,7 @@ describe("toPolicyView", () => {
   it("maps a holding with facts: value, honest status, citation", () => {
     const v = toPolicyView(holding(), { facts: FACTS, unknownKeys: ["x"], conflicts: [CONFLICT] });
     const room = v.facts.find((f) => f.key === "room_rent_limit");
-    expect(room).toMatchObject({ value: "Rs 5,000", status: "extracted_unverified", statusText: "Read from your document", citation: "Your document, Page 2" });
+    expect(room).toMatchObject({ value: "₹5,000", status: "extracted_unverified", statusText: "Read from your document", citation: "Your document, Page 2" });
     expect(room?.statusText).not.toMatch(/verified|confirmed/i);
     expect(v.notFound).toBe(1);
     expect(v.pending).toEqual([{ id: "c1", label: "Co-pay" }]);
@@ -70,7 +70,7 @@ describe("toPolicyView", () => {
   });
   it("shows a partial summary: present headlines and not-found for the rest", () => {
     const v = toPolicyView({ ...holding(), summary: { sumInsured: { factKey: "sum_insured", value: { amountMinor: 50000000, currency: "INR" }, status: "extracted_unverified" } } }, { facts: [], unknownKeys: [], conflicts: [] });
-    expect(v.headlines.map((h) => [h.key, h.tone, h.value])).toEqual([["sum_insured", "read", "Rs 5,00,000"], ["policy_period", "missing", "Not found yet"], ["premium_total", "missing", "Not found yet"]]);
+    expect(v.headlines.map((h) => [h.key, h.tone, h.value])).toEqual([["sum_insured", "read", "₹5,00,000"], ["policy_period", "missing", "Not found yet"], ["premium_total", "missing", "Not found yet"]]);
   });
   it("shows each headline status honestly and formats money from minor units", () => {
     const summary = {
@@ -79,11 +79,11 @@ describe("toPolicyView", () => {
       premium: { factKey: "premium_total" as const, value: null, status: "conflicting" as const },
     };
     const [si, pp, pr] = toPolicyView({ ...holding(), summary }, { facts: [], unknownKeys: [], conflicts: [] }).headlines;
-    expect(si).toMatchObject({ value: "Rs 5,00,000", tone: "read", statusText: "Read from your document" });
+    expect(si).toMatchObject({ value: "₹5,00,000", tone: "read", statusText: "Read from your document" });
     expect(pp).toMatchObject({ value: "1 Apr 2026 to 31 Mar 2027", tone: "confirmed" });
     expect(pr).toMatchObject({ value: "Two readings", tone: "review", status: "conflicting" });
     const rr = toPolicyView({ ...holding(), summary: { premium: { factKey: "premium_total", value: { amountMinor: 1850000, currency: "INR" }, status: "reviewed_reference" } } }, null).headlines[2];
-    expect(rr).toMatchObject({ value: "Rs 18,500", tone: "confirmed" });
+    expect(rr).toMatchObject({ value: "₹18,500", tone: "confirmed" });
     const un = toPolicyView({ ...holding(), summary: { premium: { factKey: "premium_total", value: null, status: "unknown" } } }, null).headlines[2];
     expect(un).toMatchObject({ value: "Not found yet", tone: "missing", status: "unknown" });
     expect(containsUin(si)).toBe(false);
@@ -170,12 +170,12 @@ describe("screens", () => {
   it("home shows the sum insured in the cover sentence; detail shows insurer, product and honest headlines", async () => {
     stub([{ ...holding("ready"), summary: SUMMARY }]);
     const home = render(<RealHome />);
-    expect(await screen.findByTestId("home-cover")).toHaveTextContent("Rs 5,00,000");
+    expect(await screen.findByTestId("home-cover")).toHaveTextContent("₹5,00,000");
     home.unmount();
     render(<RealPolicyDetail id="h1" />);
     expect(await screen.findByText("Example Health Plan 01")).toBeInTheDocument();
     expect(screen.getByText(/Example Insurer/)).toBeInTheDocument();
-    expect(await screen.findByTestId("headline-sum_insured")).toHaveTextContent("Rs 5,00,000");
+    expect(await screen.findByTestId("headline-sum_insured")).toHaveTextContent("₹5,00,000");
     // The header card shows a found value on its own (R5b.3); the status text stays on the list and on rows that still need a decision.
     expect(screen.getByTestId("headline-sum_insured")).not.toHaveTextContent("Read from your document");
     expect(screen.getByTestId("headline-policy_period")).toHaveTextContent("Two readings");
@@ -308,9 +308,9 @@ describe("real home and list visual structure (#105)", () => {
   it("home: one h2 holds the cover sentence, and only real headline values are shown", async () => {
     stub([{ ...holding("ready"), summary: SUMMARY }]);
     const { container } = render(<RealHome />);
-    expect(await screen.findByTestId("home-cover")).toHaveTextContent("Rs 5,00,000");
+    expect(await screen.findByTestId("home-cover")).toHaveTextContent("₹5,00,000");
     // The greeting line above it is its own h1 (R5b.2); the cover sentence is the only h2.
-    expect(headingLevels(container).filter((h) => h.startsWith("h2"))).toEqual(["h2:You have Rs 5,00,000 of health cover."]);
+    expect(headingLevels(container).filter((h) => h.startsWith("h2"))).toEqual(["h2:You have ₹5,00,000 of health cover."]);
     // Conflicting period and unknown premium are not a number to headline: left out, not faked. The conflict goes to the next-step tile.
     expect(container).not.toHaveTextContent("Policy period");
     expect(container).not.toHaveTextContent("Premium");

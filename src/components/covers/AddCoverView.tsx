@@ -345,16 +345,16 @@ export function AddCoverView() {
       // FOR LEGAL REVIEW: price and payment wording.
       content = (
         <div className={s.stack} data-testid="pay-card">
-          {heading(`Add another policy for Rs ${price}.`)}
-          <p className={s.lead}>Your first policy is free. Each one after that is Rs {price}, paid once.</p>
+          {heading(`Add another policy for ₹${price}.`)}
+          <p className={s.lead}>Your first policy is free. Each one after that is ₹{price}, paid once.</p>
           {stopped ? (
             <InlineStatus kind="error">{payCopy(pay)} {stopped.code === "UNAUTHENTICATED" ? signInLink : null}</InlineStatus>
           ) : null}
         </div>
       );
-      if (running) main = <Button size="lg" state="busy" busyLabel={payCopy(pay)}>Pay Rs {price}</Button>;
+      if (running) main = <Button size="lg" state="busy" busyLabel={payCopy(pay)}>Pay ₹{price}</Button>;
       else if (stopped?.proof) { const proof = stopped.proof; main = <Button size="lg" onClick={() => void recheckPay(proof)}>Check again</Button>; }
-      else if (!(stopped && !stopped.canPayAgain)) main = <Button size="lg" onClick={() => void startPay()}>Pay Rs {price}</Button>;
+      else if (!(stopped && !stopped.canPayAgain)) main = <Button size="lg" onClick={() => void startPay()}>Pay ₹{price}</Button>;
       break;
     }
     case "find":

@@ -61,7 +61,7 @@ function Test({ covers }: { covers: RealCover[] }) {
           <input inputMode="numeric" className={t.bigin} placeholder="3,00,000" value={digits ? inr(Number(digits)) : ""} onChange={(e) => setDigits(e.target.value.replace(/\D/g, "").slice(0, 9))} />
         </Field>
         <div className={t.quick}>
-          {[["Rs 1,00,000", "100000"], ["Rs 5,00,000", "500000"], ["Rs 15,00,000", "1500000"]].map(([label, amount]) => (
+          {[["₹1,00,000", "100000"], ["₹5,00,000", "500000"], ["₹15,00,000", "1500000"]].map(([label, amount]) => (
             <button key={amount} type="button" className={t.outline} data-ctl="outline" onClick={() => setDigits(amount)}>{label}</button>
           ))}
         </div>
@@ -75,16 +75,16 @@ function Test({ covers }: { covers: RealCover[] }) {
         ) : (
           <>
             <p className={t.youLabel}>You pay</p>
-            <p className={t.you} data-testid="you-pay" data-over={est?.limited === true}>Rs {inr(est ? est.youPay : 0)}</p>
+            <p className={t.you} data-testid="you-pay" data-over={est?.limited === true}>₹{inr(est ? est.youPay : 0)}</p>
             <p className={t.reason}>
-              {!est ? `Type a bill to see who pays. Sum insured read from your policy: Rs ${inr(si)}.` : est.limited ? `The bill goes past your sum insured of Rs ${inr(si)}.` : `Within your sum insured of Rs ${inr(si)}.`}
+              {!est ? `Type a bill to see who pays. Sum insured read from your policy: ₹${inr(si)}.` : est.limited ? `The bill goes past your sum insured of ₹${inr(si)}.` : `Within your sum insured of ₹${inr(si)}.`}
             </p>
             <div className={t.split} aria-hidden="true" data-pay={est !== null && est.youPay > 0}><i style={{ width: `${pct}%` }} /></div>
             <div role="list" className={t.lines}>
               {shownLines.map((l) => (
                 <div key={l.title} role="listitem" className={t.lineRow} data-row data-pay={l.kind === "pay"}>
                   <span>{l.title}</span>
-                  <span>Rs {inr(l.value)}</span>
+                  <span>₹{inr(l.value)}</span>
                 </div>
               ))}
             </div>

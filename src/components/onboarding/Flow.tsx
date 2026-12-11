@@ -247,7 +247,7 @@ function PeopleStep({ people, onToggle, status, onRetry }: { people?: Record<str
     <div className={styles.col}>
       <div className={styles.policy}>
         <span className={styles.optLogo} aria-hidden>NH</span>
-        <div><div className={styles.policyT}>Northstar Health · Group Mediclaim</div><div className={styles.policyD}>Family floater · Rs 5,00,000 · valid to 31 Mar 2027</div></div>
+        <div><div className={styles.policyT}>Northstar Health · Group Mediclaim</div><div className={styles.policyD}>Family floater · ₹5,00,000 · valid to 31 Mar 2027</div></div>
         <span className={styles.readTag}>Read in 14 s</span>
       </div>
       <div className={styles.people}>

@@ -68,10 +68,10 @@ export function planInflation(i: InflationInput): InflationPlan {
   };
 }
 
-/** "Rs 6.5L", "Rs 1.2 Cr". */
+/** "₹6.5L", "₹1.2 Cr". */
 export function formatLakh(l: number): string {
-  return l >= 100 ? `Rs ${(l / 100).toFixed(1)} Cr` : `Rs ${Math.round(l * 10) / 10}L`;
+  return l >= 100 ? `₹${(l / 100).toFixed(1)} Cr` : `₹${Math.round(l * 10) / 10}L`;
 }
 export function formatRs(n: number): string {
-  return `Rs ${Math.round(n).toLocaleString("en-IN")}`;
+  return `₹${Math.round(n).toLocaleString("en-IN")}`;
 }

@@ -11,7 +11,7 @@ import { PeopleChips } from "./PeopleChips";
 import styles from "./PolicyList.module.css";
 
 const KIND: Record<Policy["kind"], string> = { group: "Group", "top-up": "Top-up", senior: "Senior", individual: "Individual" };
-const inr = (n: number) => "Rs " + n.toLocaleString("en-IN");
+const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** 2027-03-31 becomes 31 Mar 2027; anything else is shown as it came. */
 const day = (iso: string) => {

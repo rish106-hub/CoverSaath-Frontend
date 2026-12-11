@@ -10,7 +10,7 @@ export const receipts: Receipt[] = [
 
 export const deskCases: DeskCase[] = [
   { id: "c1", title: "Father’s short-settled claim", detail: "With the TPA · reopened Mon", status: "In progress", progress: 50, eta: "Tue" },
-  { id: "c2", title: "Duplicate premium refund", detail: "Rs 15,850 · both receipts found", status: "In progress", progress: 25, eta: "Fri" },
+  { id: "c2", title: "Duplicate premium refund", detail: "₹15,850 · both receipts found", status: "In progress", progress: 25, eta: "Fri" },
   { id: "c3", title: "Sign the claim form", detail: "One signature, 30 seconds", status: "Needs you", progress: 90, eta: "today" },
   { id: "c4", title: "Compare parents’ renewal", detail: "Starts 13 Feb", status: "Scheduled", progress: 0, eta: "104 days" },
   { id: "c5", title: "Mother’s cataract pre-approval", detail: "Approved by Meridian Care", status: "Done", progress: 100, eta: "done" },

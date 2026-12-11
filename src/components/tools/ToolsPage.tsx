@@ -52,17 +52,17 @@ function Tax() {
     <div className={styles.two}>
       <div className={styles.card} onBlur={flush}>
         <Seg label="Your tax regime" value={regime} onPick={(k) => setRegime(k as Regime)} options={[{ key: "old", label: "Old regime" }, { key: "new", label: "New regime" }]} />
-        <Num label="Premium for you, spouse and children (Rs)" value={self} onChange={setSelf} />
-        <Num label="Premium for your parents (Rs)" value={par} onChange={setPar} />
+        <Num label="Premium for you, spouse and children (₹)" value={self} onChange={setSelf} />
+        <Num label="Premium for your parents (₹)" value={par} onChange={setPar} />
         <Seg label="Is a parent 60 or older?" value={senior ? "y" : "n"} onPick={(k) => setSenior(k === "y")} options={[{ key: "y", label: "Yes" }, { key: "n", label: "No" }]} />
         <div className={styles.note}>Premiums your employer paid do not count.</div>
         <SaveState status={status} onRetry={retry} />
       </div>
       <div className={styles.card} aria-live="polite">
         <div className={styles.note}>You can declare under 80D</div>
-        <div className={styles.big}>{taxEmpty ? "—" : `Rs ${inr(r.total)}`}</div>
-        <div className={styles.resRow}><span>Self, spouse, children (limit Rs 25,000)</span><span>{taxEmpty ? "—" : `Rs ${inr(r.self)}`}</span></div>
-        <div className={styles.resRow}><span>Parents (limit Rs {inr(r.parentCap)})</span><span>{taxEmpty ? "—" : `Rs ${inr(r.parents)}`}</span></div>
+        <div className={styles.big}>{taxEmpty ? "—" : `₹${inr(r.total)}`}</div>
+        <div className={styles.resRow}><span>Self, spouse, children (limit ₹25,000)</span><span>{taxEmpty ? "—" : `₹${inr(r.self)}`}</span></div>
+        <div className={styles.resRow}><span>Parents (limit ₹{inr(r.parentCap)})</span><span>{taxEmpty ? "—" : `₹${inr(r.parents)}`}</span></div>
         {!r.available ? <div className={styles.note}>Section 80D is not available under the new tax regime.</div> : null}
                 <Link href="/money" className="k-btn k-btn--primary">Add receipts</Link>
       </div>
@@ -85,18 +85,18 @@ function Room() {
   return (
     <div className={styles.two}>
       <div className={styles.card} onBlur={flush}>
-        <Num label="Cover amount (Rs)" value={cover} onChange={setCover} />
+        <Num label="Cover amount (₹)" value={cover} onChange={setCover} />
         <Num label="Room limit (% of cover per day)" value={pct} onChange={setPct} step={0.5} />
-        <Num label="Hospital room (Rs per day)" value={room} onChange={setRoom} />
-        <Num label="Other charges on the bill (Rs)" value={other} onChange={setOther} />
+        <Num label="Hospital room (₹ per day)" value={room} onChange={setRoom} />
+        <Num label="Other charges on the bill (₹)" value={other} onChange={setOther} />
         <SaveState status={status} onRetry={retry} />
       </div>
       <div className={styles.card} aria-live="polite">
                 <div className={styles.head}>{roomEmpty ? "Enter your cover and the room to see the result." : r.over ? "This room is above your limit. Other charges may be cut." : "This room is within your limit."}</div>
-        <div className={styles.resRow}><span>Room limit per day</span><span>{roomEmpty ? "—" : `Rs ${inr(r.eligible)}`}</span></div>
-        <div className={styles.resRow}><span>Room offered per day</span><span>{roomEmpty ? "—" : `Rs ${inr(room)}`}</span></div>
+        <div className={styles.resRow}><span>Room limit per day</span><span>{roomEmpty ? "—" : `₹${inr(r.eligible)}`}</span></div>
+        <div className={styles.resRow}><span>Room offered per day</span><span>{roomEmpty ? "—" : `₹${inr(room)}`}</span></div>
         <div className={styles.resRow}><span>Share of other charges paid</span><span>{roomEmpty ? "—" : `${Math.round(r.ratio * 100)}%`}</span></div>
-        <div className={styles.resRow}><span>Other charges you may pay yourself</span><span>{roomEmpty ? "—" : `Rs ${inr(r.youPayOther)}`}</span></div>
+        <div className={styles.resRow}><span>Other charges you may pay yourself</span><span>{roomEmpty ? "—" : `₹${inr(r.youPayOther)}`}</span></div>
                 <Link href="/policies" className="k-btn k-btn--primary">Check my policy</Link>
       </div>
     </div>

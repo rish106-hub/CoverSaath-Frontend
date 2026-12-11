@@ -35,9 +35,9 @@ export const months: { name: string; amountRs: number; note: string }[] = [
 ];
 
 export const renewals = [
-  { days: "12", title: "Northstar group cover", detail: "Via HR · 13 Nov · nothing to pay", amount: "Rs 0", soon: true },
-  { days: "133", title: "Meridian senior plan", detail: "Parents · 13 Mar · compare first", amount: "Rs 15,850", soon: false },
-  { days: "225", title: "Kaveri super top-up", detail: "Family · 14 Jun", amount: "Rs 7,900", soon: false },
+  { days: "12", title: "Northstar group cover", detail: "Via HR · 13 Nov · nothing to pay", amount: "₹0", soon: true },
+  { days: "133", title: "Meridian senior plan", detail: "Parents · 13 Mar · compare first", amount: "₹15,850", soon: false },
+  { days: "225", title: "Kaveri super top-up", detail: "Family · 14 Jun", amount: "₹7,900", soon: false },
 ];
 
 export const byPerson = [
@@ -47,15 +47,15 @@ export const byPerson = [
 ];
 
 export const inFlight = [
-  { title: "Father’s short-settled claim", amount: "Rs 41,800", pct: 50, status: "With the TPA · reply due Tue", done: false },
-  { title: "Duplicate premium refund", amount: "Rs 15,850", pct: 25, status: "Raised with Meridian Care · Fri", done: false },
-  { title: "Mother’s pharmacy bill", amount: "Rs 3,240", pct: 100, status: "Paid to your bank · 28 Oct", done: true },
+  { title: "Father’s short-settled claim", amount: "₹41,800", pct: 50, status: "With the TPA · reply due Tue", done: false },
+  { title: "Duplicate premium refund", amount: "₹15,850", pct: 25, status: "Raised with Meridian Care · Fri", done: false },
+  { title: "Mother’s pharmacy bill", amount: "₹3,240", pct: 100, status: "Paid to your bank · 28 Oct", done: true },
 ];
 
 export const weekLog = [
-  { at: "Mon", text: "Found two Rs 15,850 payments in March and opened a refund." },
+  { at: "Mon", text: "Found two ₹15,850 payments in March and opened a refund." },
   { at: "Mon", text: "Matched the payslip deduction to the parents add-on." },
-  { at: "Tue", text: "Built your 80D pack: Rs 63,700 across 4 receipts." },
+  { at: "Tue", text: "Built your 80D pack: ₹63,700 across 4 receipts." },
   { at: "Wed", text: "Saw Mother’s refund land in your bank and closed it." },
   { at: "Thu", text: "Flagged the group cover renewal: nothing to pay, one form to sign." },
 ];

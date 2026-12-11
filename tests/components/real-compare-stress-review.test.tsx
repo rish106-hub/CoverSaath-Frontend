@@ -45,14 +45,14 @@ describe("real compare / stress / review", () => {
     const { container } = render(<CompareP />);
     expect(await screen.findByText(/Plan a/)).toBeInTheDocument();
     expect(screen.getByText(/Plan b/)).toBeInTheDocument();
-    expect(container.textContent).toMatch(/Rs 5,00,000/);
+    expect(container.textContent).toMatch(/₹5,00,000/);
     expect(container.textContent).not.toMatch(/Meera|Kaveri|Meridian/);
   });
   it("stress test works out who pays from the real sum insured", async () => {
     real([holding("a", 500000)], [fact("co_pay", 20, "percent")]);
     const { container } = render(<StressP />);
     fireEvent.change(await screen.findByLabelText(/Hospital bill/), { target: { value: "600000" } });
-    expect(screen.getByRole("status").textContent).toMatch(/Rs 1,00,000/);
+    expect(screen.getByRole("status").textContent).toMatch(/₹1,00,000/);
     expect(container.textContent).not.toMatch(/Meera|Father|Pune/);
   });
   it("review lists real open conflicts and links to settle them", async () => {

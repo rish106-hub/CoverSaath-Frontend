@@ -17,7 +17,7 @@ import styles from "./money.module.css";
 
 const TOTAL = inbox.length;
 const MAX_MONTH = Math.max(...months.map((m) => m.amountRs));
-const ONE_LINE = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
+const ONE_LINE = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 // Bar colours by premium share, in the order of the byPerson rows (family, top-up, parents).
 const PREMIUM_SHARE_KINDS: SignalKind[] = ["ok", "warn", "orange"];
@@ -114,8 +114,8 @@ export function MoneyDesk() {
         <div className={styles.stats} aria-live="polite">
           <div><div className={styles.statLabel}>Emails scanned</div><div className={styles.stat}>{done ? "1,240" : "612"}</div></div>
           <div><div className={styles.statLabel}>Receipts found</div><div className={styles.stat}>{scan}</div></div>
-          <div><div className={styles.statLabel}>Premiums this year</div><div className={styles.stat}>Rs 63,700</div></div>
-          <div><div className={styles.statLabel}>Eligible for 80D</div><div className={`${styles.stat} ${styles.statGood}`}>Rs 63,700</div></div>
+          <div><div className={styles.statLabel}>Premiums this year</div><div className={styles.stat}>₹63,700</div></div>
+          <div><div className={styles.statLabel}>Eligible for 80D</div><div className={`${styles.stat} ${styles.statGood}`}>₹63,700</div></div>
           <div className={styles.bar} role="progressbar" aria-label="Inbox scan" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className={styles.barFill} style={{ width: `${pct}%` }} />
           </div>
@@ -198,7 +198,7 @@ export function MoneyDesk() {
           <div className={styles.card}>
             <b style={{ fontWeight: 500 }}>Father · Kothrud Care · Aug</b>
             <div className={styles.split} role="img" aria-label="Paid 78 percent, gap 22 percent"><span style={{ width: "78%", background: "var(--harbour)" }} /><span style={{ width: "22%", background: "var(--signal)" }} /></div>
-            <div className={styles.row2}><span>Paid Rs 1,48,200</span><span>Gap Rs 41,800</span></div>
+            <div className={styles.row2}><span>Paid ₹1,48,200</span><span>Gap ₹41,800</span></div>
             <Link href="/desk" className="k-btn k-btn--sm" style={{ alignSelf: "flex-start" }}>Track the gap in Desk</Link>
           </div>
         </SectionHeading>
@@ -221,7 +221,7 @@ export function MoneyDesk() {
             <div className={styles.monthNow}><span><strong style={{ fontWeight: 600 }}>{cur.name}</strong> · {cur.note || "Nothing paid this month"}</span><span className={styles.mono}>{cur.amountRs ? ONE_LINE(cur.amountRs) : "—"}</span></div>
           </div>
         </SectionHeading>
-        <SectionHeading title="Money on its way back" actions={<span className={styles.big}>Rs 60,890</span>}>
+        <SectionHeading title="Money on its way back" actions={<span className={styles.big}>₹60,890</span>}>
           <div className={styles.card}>
             {inFlight.map((f) => (
               <Link key={f.title} href="/desk" className={styles.flight}>

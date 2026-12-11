@@ -21,7 +21,7 @@ test("compare shows both policies and hides equal rows with Only what differs", 
   await expect(table).toBeVisible();
   await expect(table.getByRole("columnheader", { name: /Example Health Plan 01/ })).toBeVisible();
   await expect(table.getByRole("columnheader", { name: /Example Family Floater 02/ })).toBeVisible();
-  // Both fixture policies have a Rs 5,00,000 sum insured, so that row is equal until Only what differs hides it.
+  // Both fixture policies have a ₹5,00,000 sum insured, so that row is equal until Only what differs hides it.
   await expect(table.getByRole("rowheader", { name: "Sum insured" })).toBeVisible();
   await expect(table.locator('[role="row"][data-same="true"]').first()).toBeVisible();
   await page.getByRole("switch", { name: "Only what differs" }).click();
@@ -58,17 +58,17 @@ test("stress test shows what you pay for a typed bill and turns red past the sum
   await asRealAccount(page);
   await page.goto("/stress-test");
   const bill = page.getByLabel("Hospital bill, in rupees");
-  await expect(page.getByTestId("you-pay")).toHaveText("Rs 0");
+  await expect(page.getByTestId("you-pay")).toHaveText("₹0");
   await bill.fill("300000");
   await expect(bill).toHaveValue("3,00,000");
-  // Policy 1: sum insured Rs 5,00,000 and a 10% co-pay, so Rs 30,000 of a Rs 3,00,000 bill is the person's.
-  await expect(page.getByTestId("you-pay")).toHaveText("Rs 30,000");
+  // Policy 1: sum insured ₹5,00,000 and a 10% co-pay, so ₹30,000 of a ₹3,00,000 bill is the person's.
+  await expect(page.getByTestId("you-pay")).toHaveText("₹30,000");
   await expect(page.getByTestId("you-pay")).toHaveAttribute("data-over", "false");
-  await expect(page.getByTestId("stress-result")).toContainText("Within your sum insured of Rs 5,00,000.");
-  await page.getByRole("button", { name: "Rs 15,00,000" }).click();
+  await expect(page.getByTestId("stress-result")).toContainText("Within your sum insured of ₹5,00,000.");
+  await page.getByRole("button", { name: "₹15,00,000" }).click();
   await expect(bill).toHaveValue("15,00,000");
   await expect(page.getByTestId("you-pay")).toHaveAttribute("data-over", "true");
-  await expect(page.getByTestId("stress-result")).toContainText("The bill goes past your sum insured of Rs 5,00,000.");
+  await expect(page.getByTestId("stress-result")).toContainText("The bill goes past your sum insured of ₹5,00,000.");
   await shot(page, "stress");
 });
 
