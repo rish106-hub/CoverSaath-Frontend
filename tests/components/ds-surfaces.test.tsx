@@ -50,7 +50,8 @@ describe("ARCH-DS surfaces", () => {
     for (const [text, href] of [["Call 112", "tel:112"], ["Call 108 (ambulance)", "tel:108"]] as const) {
       const link = screen.getByRole("link", { name: text });
       expect(link.getAttribute("href")).toBe(href);
-      expect(link.getAttribute("data-btn")).toBe("primary");
+      expect(link.getAttribute("data-btn")).toBe(text === "Call 112" ? "primary" : "secondary");
+      if (text !== "Call 112") expect(link.getAttribute("data-btn-tone")).toBe("danger");
     }
     const find = screen.getByRole("link", { name: "Find network hospitals" });
     expect(find.getAttribute("href")).toBe("/hospitals");

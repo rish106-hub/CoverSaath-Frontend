@@ -1,4 +1,4 @@
-/* Still Water semantic tokens. Day = light, Dusk = dark. New screens use only --sw-* names. Old names in tokens.css stay until T8. */
+/* Still Water semantic tokens. Day = light, Dark = dark. New screens use only --sw-* names. Old names in tokens.css stay until T8. */
 
 :root, [data-theme="light"] {
   color-scheme: light;

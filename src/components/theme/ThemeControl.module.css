@@ -21,8 +21,9 @@
   cursor: pointer;
 }
 .option:hover { background: var(--ds-panel-hover); color: var(--ds-text); }
-.option[aria-pressed="true"] { background: var(--ds-blue-soft); color: var(--ds-blue); }
+/* Selected: weight and a 2px blue underline, so it never rests on hue alone (WCAG 1.4.1). */
+.option[aria-pressed="true"] { background: var(--ds-blue-soft); color: var(--ds-blue); position: relative; font-weight: 600; }
+.option[aria-pressed="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--ds-blue); }
 .option:disabled { opacity: 0.5; cursor: not-allowed; }
 .option:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
-@media (pointer: coarse) { .option { height: 40px; } }
-@media (max-width: 1023px) { .compact { display: none; } }
+@media (pointer: coarse) { .option { height: 44px; } }

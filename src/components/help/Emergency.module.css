@@ -11,15 +11,13 @@
 .cShare { background: var(--sheet); color: var(--ink); border-color: var(--line); }
 .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 24px; }
-.ecard { background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-top: 6px solid var(--harbour); border-radius: var(--r-xl); padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+.ecard { background: var(--sheet); background: var(--ds-ground, var(--sheet)); /* ground fill so the panel-filled buttons inside read as buttons */ color: var(--ink); border: 1px solid var(--line); border-top: 6px solid var(--harbour); border-radius: var(--r-xl); padding: 26px; display: flex; flex-direction: column; gap: 16px; }
 .ecardTop { display: flex; justify-content: space-between; align-items: center; }
 .ecardName { font: var(--type-h1); }
 .facts { font: var(--type-label); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0; }
 .facts dt { font: var(--type-label); color: var(--graphite); }
 .facts dd { font: var(--type-label); margin: 0; font-variant-numeric: tabular-nums; }
 .ecardBtns { display: flex; gap: 8px; flex-wrap: wrap; }
-.ebtn { font: var(--type-label); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--sheet); color: var(--ink); }
-.ebtnDark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .qr { display: grid; grid-template-columns: repeat(9, 10px); gap: 2px; padding: 10px; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; width: fit-content; }
 .qr i { width: 10px; height: 10px; background: var(--ink); display: block; }
 .qr i.off { background: var(--sheet); }
@@ -28,7 +26,7 @@
 .boxOn { background: var(--harbour); border-color: var(--harbour); color: var(--on-harbour); }
 .ref { font: var(--type-label); color: var(--tide); }
 .refWarn { color: var(--bad-ink); }
-.panel { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.panel { background: var(--ds-ground, var(--sheet)); border-radius: var(--r-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .loc { display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: var(--r-md); background: var(--paper); border: 1px solid var(--line); }
 .locDot { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--mint); }
 .prog { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--r-md); background: var(--paper); border: 1px solid var(--line); }

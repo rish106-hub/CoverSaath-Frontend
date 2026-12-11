@@ -24,8 +24,8 @@
   background: var(--ds-blue-hover); color: var(--ds-on-blue); filter: none;
 }
 
-/* Secondary: panel fill, normal text. */
-[data-surface="app"] :is([data-btn="secondary"], .k-btn:not(.k-btn--primary)) { background: var(--ds-panel); color: var(--ds-text); }
+/* Secondary: panel fill, normal text. The resting rule uses :where() so module state rules (pressed, listening, needs change) keep winning; the hover rule stays :is() to beat app-theme.css:138. */
+[data-surface="app"] :where([data-btn="secondary"], .k-btn:not(.k-btn--primary)) { background: var(--ds-panel); color: var(--ds-text); }
 [data-surface="app"] :is([data-btn="secondary"], .k-btn:not(.k-btn--primary)):not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--ds-panel-hover); color: var(--ds-text); filter: none;
 }

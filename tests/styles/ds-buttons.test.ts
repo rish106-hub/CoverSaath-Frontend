@@ -126,7 +126,7 @@ describe("ARCH-DS control layer", () => {
   it("primary, secondary, ghost and danger rules exist", () => {
     const selectors = rules.flatMap(selectorsOf).join("\n");
     expect(selectors).toContain(':is([data-btn="primary"], .k-btn--primary)');
-    expect(selectors).toContain(':is([data-btn="secondary"], .k-btn:not(.k-btn--primary))');
+    expect(selectors).toContain(':where([data-btn="secondary"], .k-btn:not(.k-btn--primary))');
     expect(selectors).toContain('[data-btn="ghost"]');
     expect(selectors).toContain(':is([data-btn-tone="danger"], .k-btn--danger)');
     const fill = (needle: string) => rules.find((r) => !r.media && r.selector.includes(needle) && !r.selector.includes(":hover") && /background/.test(r.body))?.body ?? "";

@@ -8,7 +8,9 @@
 .item, .on { display: flex; align-items: center; gap: var(--sw-s2); height: 40px; padding: 0 var(--sw-s2); border-radius: 6px; font: var(--type-label); color: var(--ds-text-2); text-decoration: none; transition: transform var(--sw-t-press) var(--sw-ease); }
 .item:hover { background: var(--ds-panel-hover); }
 .item:active, .on:active { transform: scale(0.98); }
-.on { background: var(--ds-blue-soft); color: var(--ds-blue); }
+/* Selected: weight and a 2px blue bar on the left edge, so it never rests on hue alone (WCAG 1.4.1). */
+.on { background: var(--ds-blue-soft); color: var(--ds-blue); position: relative; font-weight: 600; }
+.on::after { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--ds-blue); }
 .item:focus-visible, .on:focus-visible, .add:focus-visible { outline: 2px solid var(--sw-harbour); outline-offset: 2px; }
 .label { min-width: 0; }
 
@@ -19,6 +21,7 @@
   .aside { position: fixed; inset: auto 0 0 0; width: auto; height: auto; padding: var(--sw-s1); flex-direction: row; z-index: 30; overflow: visible; border-top: 1px solid var(--sw-t3); }
   .brand, .add { display: none; }
   .nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: var(--sw-s-half); }
+  .on::after { left: 8px; right: 8px; top: auto; bottom: 2px; width: auto; height: 2px; }
   .item, .on { flex-direction: column; height: 56px; gap: var(--sw-s-half); padding: 0; justify-content: center; font-size: 16px; }
 }
 @media (max-width: 479px) {
