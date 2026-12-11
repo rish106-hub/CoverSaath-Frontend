@@ -61,7 +61,7 @@ test("home with two policies is aligned and moves at both laptop sizes", async (
   const found: Sink = [];
   await atEveryLaptopSize(page, async () => {
     await page.goto("/home");
-    await expect(page.getByTestId("home-next")).toBeVisible();
+    await expect(page.getByTestId("today-focal")).toBeVisible();
     await measureScreen(page, "home (two policies)", found);
     await shot(page, "home");
   });
@@ -284,7 +284,7 @@ test("moving between pages animates the new page", async ({ page }) => {
   test.setTimeout(120_000);
   await asRealAccount(page);
   await page.goto("/home");
-  await expect(page.getByTestId("home-next")).toBeVisible();
+  await expect(page.getByTestId("today-focal")).toBeVisible();
   await page.waitForTimeout(600);
   // Every element that joins `main` records what it is animating the moment it appears.
   await page.evaluate(() => {

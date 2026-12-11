@@ -47,14 +47,13 @@ async function openPayScreen(page: Page): Promise<void> {
   await expect(pay).toBeVisible();
 }
 
-test("home shows the cover sentence and one next step for a real account", async ({ page }) => {
+test("home shows one focal card and the policy cards for a real account", async ({ page }) => {
   await asRealAccount(page);
   await page.goto("/home");
-  await expect(page.getByTestId("home-cover")).toHaveText("2");
-  await expect(page.getByText(/policies on Knowvia/)).toBeVisible();
-  await expect(page.getByTestId("home-next")).toBeVisible();
-  await expect(page.getByTestId("home-next")).toContainText("Ask now");
-  await expect(page.getByTestId("home-renewal")).toBeVisible();
+  await expect(page.getByTestId("today-focal")).toBeVisible();
+  await expect(page.getByTestId("home-cover")).toHaveCount(0);
+  await expect(page.getByTestId("home-renewal")).toHaveCount(0);
+  await expect(page.getByTestId("home-next")).toHaveCount(0);
   await expect(page.getByTestId("home-policy")).toHaveCount(2);
   await shot(page, "home");
 });
@@ -65,7 +64,7 @@ test("home is calm at every laptop size", async ({ page }) => {
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await page.goto("/home");
-    await expect(page.getByTestId("home-next")).toBeVisible();
+    await expect(page.getByTestId("today-focal")).toBeVisible();
     await expectCalm(page, "home", found);
     await shot(page, "home");
   }
@@ -224,12 +223,12 @@ test("under 1024px wide the rail becomes a bottom bar and the app stays usable",
   await page.goto("/home");
   await expect(page.getByTestId("viewport-gate")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Knowvia sections" })).toBeVisible();
-  await expect(page.getByTestId("home-next")).toBeVisible();
+  await expect(page.getByTestId("today-focal")).toBeVisible();
   await shot(page, "bottom-bar");
   // At 1024 the bar becomes the left rail and the page is still there.
   await page.setViewportSize({ width: 1024, height: 800 });
   await expect(page.getByTestId("viewport-gate")).toHaveCount(0);
-  await expect(page.getByTestId("home-next")).toBeVisible();
+  await expect(page.getByTestId("today-focal")).toBeVisible();
 });
 
 test("no call reaches the backend API and no app call is unhandled", async ({ page }) => {
@@ -256,7 +255,7 @@ test("long names and three open details stay inside their cards on home, list an
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await page.goto("/home");
-    await expect(page.getByTestId("home-next")).toBeVisible();
+    await expect(page.getByTestId("today-focal")).toBeVisible();
     await expectNothingCutOff(page, "long names / home", found);
     await shot(page, "long-home");
 
@@ -278,7 +277,7 @@ test("below 640px tall nothing is cut off on home, list and detail", async ({ pa
   const found: Sink = [];
   await page.setViewportSize(SHORT_VIEWPORT);
   await page.goto("/home");
-  await expect(page.getByTestId("home-next")).toBeVisible();
+  await expect(page.getByTestId("today-focal")).toBeVisible();
   await expectNothingCutOff(page, "short / home", found);
   await shot(page, "short-home");
 
@@ -343,15 +342,16 @@ test("an unconfirmed payment offers Check again and no Pay button", async ({ pag
   expect(unhandled, "no call without a fixture or to the real checkout").toEqual([]);
 });
 
-test("home with one policy shows the policy, ask and next-step cards", async ({ page }) => {
+test("home with one policy shows the focal card, the policy and the ask card", async ({ page }) => {
   await asRealAccount(page, { policies: 1 });
   await page.goto("/home");
-  await expect(page.getByTestId("home-cover")).toHaveText("₹5,00,000");
+  await expect(page.getByTestId("today-focal")).toBeVisible();
+  await expect(page.getByTestId("home-cover")).toHaveCount(0);
   await expect(page.getByTestId("home-policy")).toHaveCount(1);
   await expect(page.getByText("Ask about your cover").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "What are my waiting periods?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "What does my policy not cover?" })).toBeVisible();
-  await expect(page.getByText("Your next step")).toBeVisible();
-  await expect(page.getByTestId("home-next")).toBeVisible();
+  await expect(page.getByText("Your next step")).toHaveCount(0);
+  await expect(page.getByTestId("home-next")).toHaveCount(0);
   await shot(page, "home-one-policy");
 });

@@ -6,15 +6,12 @@ import { HomeGreeting } from "@/components/shell/HomeGreeting";
 import { Card } from "@/components/ui";
 import { TodayFocal } from "@/components/today";
 import type { PolicyView } from "@/adapters/real-policy";
-import { CreationIssues, ErrorBox, Loading, nextStepOf } from "./parts";
+import { CreationIssues, ErrorBox, Loading } from "./parts";
 import { StateSignal } from "./RealPolicies";
 import { usePolicies } from "./use-policies";
 import rows from "./RealHome.module.css";
 
 const ASK_PROMPTS = ["What are my waiting periods?", "What does my policy not cover?"];
-
-/** The one button text per kind of next step: where the link leads decides the verb, so the button always says what happens on tap. */
-const nextButtonText = (href: string) => (href.startsWith("/covers/review") ? "Decide now" : href.startsWith("/covers/add") ? "Choose your plan" : "Ask now");
 
 /** One policy as a card: who issued it, the sum insured as found (or "Not found yet"), the one state signal and an arrow to its page. */
 function HomePolicyCard({ policy, more }: { policy: PolicyView; more?: number }) {
@@ -45,7 +42,7 @@ function HomePolicyCard({ policy, more }: { policy: PolicyView; more?: number })
   );
 }
 
-/** /home body for a real account: the cover as one sentence and when it renews on top, then the policies (or Ask) and the one next step. */
+/** /home body for a real account: greeting, the one focal card from Today, then up to two cards: the policies, or the first policy and Ask. */
 export function RealHome() {
   const { state, issues, reload } = usePolicies();
   if (state.kind === "loading") return <><HomeGreeting size="line" /><Loading what="your cover" /></>;
@@ -56,42 +53,11 @@ export function RealHome() {
   const policies = state.policies;
   const first = policies[0];
   const second = policies[1];
-  const next = nextStepOf(policies);
-  const policyHref = `/policies/${encodeURIComponent(first.id)}`;
-  const sumInsured = first.headlines.find((h) => h.key === "sum_insured" && (h.tone === "read" || h.tone === "confirmed"));
-  const renewal = first.facts.find((f) => f.key === "renewal_date" && f.value && f.value !== "Not found");
 
   return (
     <div className={rows.page}>
       <CreationIssues issues={issues} onRetry={reload} />
-      <div className={rows.halves}>
-        <div className={rows.left}>
-          <HomeGreeting size="line" />
-          <h2 className={rows.sentence}>
-            {policies.length > 1 ? (
-              <>You have <span style={{ color: "var(--harbour)" }} data-testid="home-cover">{policies.length}</span> policies on Knowvia.</>
-            ) : sumInsured ? (
-              <>You have <span style={{ color: "var(--harbour)" }} data-testid="home-cover">{sumInsured.value}</span> of health cover.</>
-            ) : (
-              <>Your policy is on Knowvia.</>
-            )}
-          </h2>
-        </div>
-        <Card as="a" tone="inverse" href={policyHref} data-testid="home-renewal" className={`${rows.renewal}`}>
-          {renewal ? (
-            <>
-              <p className={rows.big}>{renewal.value}</p>
-              <p className={rows.renewLabel}>Your next renewal.</p>
-              <p className={`${rows.renewName} ${rows.clip}`} data-truncate title={first.title}>{first.title}</p>
-            </>
-          ) : (
-            <>
-              <p className={`${rows.big} ${rows.bigQuiet}`}>No renewal date yet</p>
-              <p className={rows.renewLabel}>Open your policy to check its dates.</p>
-            </>
-          )}
-        </Card>
-      </div>
+      <HomeGreeting size="line" />
       <TodayFocal />
       <div className={rows.cards}>
         <HomePolicyCard policy={first} />
@@ -105,14 +71,6 @@ export function RealHome() {
             </div>
           </Card>
         )}
-        <Card tone="next" className={`${rows.tile} ${rows.nextCard}`}>
-          <div className={rows.group}>
-            <p className={rows.label}>Your next step</p>
-            <p className={rows.step}>{next.label}</p>
-            <p className={rows.detail}>{next.detail}</p>
-          </div>
-          <Link href={next.href} className={rows.cta} data-ctl="primary" data-testid="home-next">{nextButtonText(next.href)}</Link>
-        </Card>
       </div>
     </div>
   );

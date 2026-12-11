@@ -48,8 +48,7 @@ export function TodayFocal() {
     return <SwCard tone="raised" aria-busy="true" data-testid="today-focal" data-kind="loading" className={`${s.card} ${s.loading}`} />;
   }
   const focal = state.focal;
-  // The Ask kind is dropped: RealHome's next-step card already offers the same Ask line.
-  if (!focal || focal.kind === "ask") return null;
+  if (!focal) return null;
   const { icon, area } = KIND_LOOK[focal.kind];
   return (
     <SwCard tone="raised" data-testid="today-focal" data-kind={focal.kind} className={s.card}>
