@@ -10,7 +10,7 @@ import { coverExtras } from "@/adapters/covers";
 import { errorText } from "@/adapters/documents-contract";
 import { features } from "@/adapters/features";
 import { codeOf } from "@/adapters/real-policy";
-import type { ClaimEntry, ClaimQuestions } from "@/adapters/covers-contract";
+import { HOSPITAL_REF, type ClaimEntry, type ClaimQuestions } from "@/adapters/covers-contract";
 import { SwButton, SwCard, SwChip } from "@/components/sw";
 import p from "./policies.module.css";
 
@@ -26,7 +26,7 @@ function Refusal({ code, holdingId }: { code: string; holdingId: string }) {
 
 const MULTI = "multi_choice_chips";
 
-function Question({ entry, holdingId, catalogueVersion, onStored }: { entry: ClaimEntry; holdingId: string; catalogueVersion: string; onStored: (questionId: string) => void }) {
+function Question({ entry, holdingId, catalogueVersion, onAnswered }: { entry: ClaimEntry; holdingId: string; catalogueVersion: string; onAnswered: (questionId: string, stored: boolean, followups: number) => void }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
@@ -37,8 +37,9 @@ function Question({ entry, holdingId, catalogueVersion, onStored }: { entry: Cla
     setBusy(true);
     setCode(null);
     try {
-      await coverExtras.answerClaim(holdingId, { questionId: entry.id, optionIds, catalogueVersion });
-      onStored(entry.id);
+      const r = await coverExtras.answerClaim(holdingId, { questionId: entry.id, optionIds, catalogueVersion });
+      // "Not sure" stores nothing (stored false): the question stays open and nothing is shown as saved.
+      onAnswered(entry.id, r.stored, r.followupsActivated.length);
     } catch (e) {
       setCode(codeOf(e));
     } finally {
@@ -73,6 +74,7 @@ export function ClaimPrep({ holdingId }: { holdingId: string }) {
   const [view, setView] = useState<ClaimQuestions | null>(null);
   const [loadCode, setLoadCode] = useState<string | null>(null);
   const [saved, setSaved] = useState(0);
+  const [reads, setReads] = useState(0);
   const [done, setDone] = useState<Set<string>>(new Set());
   const on = features.claimPrep;
 
@@ -81,7 +83,7 @@ export function ClaimPrep({ holdingId }: { holdingId: string }) {
     let live = true;
     coverExtras.claimQuestions(holdingId).then((v) => { if (live) { setView(v); setDone(new Set()); } }).catch((e) => { if (live) setLoadCode(codeOf(e)); });
     return () => { live = false; };
-  }, [on, holdingId]);
+  }, [on, holdingId, reads]);
 
   if (!on) return null;
   if (loadCode && !view) return <p className={p.note}>{errorText(loadCode)}</p>;
@@ -95,7 +97,13 @@ export function ClaimPrep({ holdingId }: { holdingId: string }) {
     <SwCard aria-label="Claim preparation">
       <h2 className={p.note}>Get ready for a claim</h2>
       {shown.map((e) => (
-        <Question key={e.id} entry={e} holdingId={holdingId} catalogueVersion={view.catalogueVersion} onStored={(id) => { setDone((cur) => new Set(cur).add(id)); setSaved((n) => n + 1); }} />
+        <Question key={e.id} entry={e} holdingId={holdingId} catalogueVersion={view.catalogueVersion} onAnswered={(id, stored, followups) => {
+          if (!stored) return;
+          setDone((cur) => new Set(cur).add(id));
+          setSaved((n) => n + 1);
+          // An answer can open follow-up questions; only the backend knows which, so ask it again.
+          if (followups > 0) setReads((n) => n + 1);
+        }} />
       ))}
       {shown.length === 0 ? <p className={p.note} role="status">Saved. Thank you.</p> : null}
     </SwCard>
@@ -109,7 +117,9 @@ export function CashlessPrompt({ holdingId, hospitals }: { holdingId: string; ho
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ id: string; code: string } | null>(null);
-  if (!features.claimPrep || hospitals.length === 0) return null;
+  // Same id rule as the backend: a hospital without a usable network id cannot be answered, so it gets no chips.
+  const answerable = hospitals.filter((h) => HOSPITAL_REF.test(h.id));
+  if (!features.claimPrep || answerable.length === 0) return null;
 
   async function tell(h: Hospital, cashless: boolean) {
     if (busyId) return;
@@ -128,7 +138,7 @@ export function CashlessPrompt({ holdingId, hospitals }: { holdingId: string; ho
     <SwCard aria-label="Your experience at these hospitals">
       <h2 className={p.note}>Been to one of these? Tell us how it went.</h2>
       <ul className={p.rows}>
-        {hospitals.map((h) => (
+        {answerable.map((h) => (
           <li key={h.id}>
             <span>{h.name}</span>
             <div role="group" aria-label={`Your experience at ${h.name}`}>

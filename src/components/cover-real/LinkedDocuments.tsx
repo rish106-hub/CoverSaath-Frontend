@@ -4,7 +4,7 @@
 // Unlink action behind a confirm step. It exists so a wrong or old document can be taken off a policy: the backend deletes the clauses
 // that document fed, so the confirm step says the readings from it are removed. No document id or registry number is ever shown.
 import { useEffect, useState } from "react";
-import { backendCovers, coverExtras } from "@/adapters/covers";
+import { coverExtras } from "@/adapters/covers";
 import { errorText } from "@/adapters/documents-contract";
 import type { HoldingDocuments } from "@/adapters/covers-contract";
 import { codeOf } from "@/adapters/real-policy";
@@ -37,7 +37,7 @@ export function LinkedDocuments({ holdingId, onChanged }: { holdingId: string; o
   // Reads again whenever the version moves (after an unlink). State is set only in the promise callbacks, never in the effect body.
   useEffect(() => {
     let live = true;
-    backendCovers.holdingDocuments(holdingId)
+    coverExtras.linkedDocuments(holdingId)
       .then((r) => { if (live) { setRows(r.documents); setLoadCode(null); } })
       .catch((e) => { if (live) setLoadCode(codeOf(e)); });
     return () => { live = false; };

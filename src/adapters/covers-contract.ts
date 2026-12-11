@@ -285,11 +285,12 @@ export type ClaimQuestions = z.infer<typeof claimQuestionsIn>;
 /** Body of POST /api/app/covers/holdings/{id}/claim-answers. Strict: a stray key (a consent grant id, a member id) is a 400. */
 export const claimAnswerIn = z.object({ questionId: z.string().min(1).max(100), optionIds: z.array(z.string().min(1).max(60)).min(1).max(8), catalogueVersion: z.string().min(1).max(60) }).strict();
 export type ClaimAnswerInput = z.infer<typeof claimAnswerIn>;
-export const claimAnswerOut = z.object({ questionId: z.string().max(100), status: z.string().max(40), stored: z.boolean() });
+/** `stored` false is "Not sure" (nothing kept). `followupsActivated` lists questions the answer opened, so the page asks the backend again. */
+export const claimAnswerOut = z.object({ questionId: z.string().max(100), status: z.string().max(40), stored: z.boolean(), followupsActivated: z.array(z.string().max(100)).max(20).default([]) });
 export type ClaimAnswerResult = z.infer<typeof claimAnswerOut>;
 
 // Same limits as the backend: network hospital id pattern and an 80 character name (claim-inputs-service.js:24,28). One of the two is required.
-const HOSPITAL_REF = /^[A-Za-z0-9_.:-]{1,100}$/;
+export const HOSPITAL_REF = /^[A-Za-z0-9_.:-]{1,100}$/;
 const hospitalIn = z.object({ networkHospitalId: z.string().regex(HOSPITAL_REF).optional(), name: z.string().trim().min(1).max(80).optional() }).strict()
   .refine((h) => h.networkHospitalId !== undefined || h.name !== undefined, { message: "hospital needs networkHospitalId or name" });
 /** Body of POST /api/app/covers/holdings/{id}/cashless-answers. Strict at both levels, as the backend is. */

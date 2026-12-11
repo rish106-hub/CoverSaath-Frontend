@@ -101,6 +101,25 @@ describe("claim questions", () => {
     expect(screen.getByText("PROMPT-ONE from the backend")).toBeInTheDocument();
   });
 
+  it("Not sure (stored false) keeps the question open and shows no Saved line", async () => {
+    replies["POST /api/app/covers/holdings/h1/claim-answers"] = { status: 200, body: { data: { questionId: "q.one", status: "unknown", stored: false, followupsActivated: [] } } };
+    render(<ClaimPrep holdingId="h1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Not sure" }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
+    expect(screen.getByText("PROMPT-ONE from the backend")).toBeInTheDocument();
+    expect(screen.queryByText(/Saved/)).toBeNull();
+  });
+
+  it("an answer that activates follow-ups asks the backend for the questions again", async () => {
+    replies["POST /api/app/covers/holdings/h1/claim-answers"] = { status: 200, body: { data: { questionId: "q.one", status: "user_confirmed", stored: true, followupsActivated: ["q.next"] } } };
+    render(<ClaimPrep holdingId="h1" />);
+    await screen.findByText("PROMPT-ONE from the backend");
+    replies["GET /api/app/covers/holdings/h1/claim-questions"] = { status: 200, body: { data: { ...QUESTIONS, questions: [{ questionId: "q.next" }], catalogue: { "q.next": { ...catalogue["q.one"], id: "q.next", prompt: { en: "FOLLOW-UP prompt" } } } } } };
+    fireEvent.click(screen.getByRole("button", { name: "Alpha" }));
+    await screen.findByText("FOLLOW-UP prompt");
+    expect(calls.filter((c) => c.method === "GET")).toHaveLength(2);
+  });
+
   it("renders nothing when no question is open", async () => {
     replies["GET /api/app/covers/holdings/h1/claim-questions"] = { status: 200, body: { data: { ...QUESTIONS, questions: [], catalogue: {} } } };
     const { container } = render(<ClaimPrep holdingId="h1" />);
@@ -117,6 +136,19 @@ describe("cashless chips", () => {
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0]).toMatchObject({ url: "/api/app/covers/holdings/h1/cashless-answers", body: { hospital: { networkHospitalId: "hosp-2" }, cashless: false } });
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Had to pay" })[1]).toHaveAttribute("aria-pressed", "true"));
+  });
+
+  it("hides the chips for a hospital id the backend would refuse", () => {
+    render(<CashlessPrompt holdingId="h1" hospitals={[{ id: "hosp-1", name: "Good Id Hospital" }, { id: "has space", name: "Bad Id Hospital" }, { id: "../x", name: "Path Hospital" }]} />);
+    expect(screen.getByText("Good Id Hospital")).toBeInTheDocument();
+    expect(screen.queryByText("Bad Id Hospital")).toBeNull();
+    expect(screen.queryByText("Path Hospital")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Had to pay" })).toHaveLength(1);
+  });
+
+  it("renders nothing when no hospital has a usable id", () => {
+    const { container } = render(<CashlessPrompt holdingId="h1" hospitals={[{ id: "bad id", name: "Bad" }]} />);
+    expect(container.textContent).toBe("");
   });
 
   it("a 403 CONSENT_REQUIRED is shown with the consent link", async () => {

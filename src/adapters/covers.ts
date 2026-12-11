@@ -4,7 +4,7 @@ import type { DocView } from "./documents-contract";
 import { MAX_UPLOAD_BYTES } from "./documents-contract";
 import { backendUploads, precheck } from "./uploads";
 import { useBackend } from "./mode";
-import { candidatesIn, cashlessAnswerOut, claimAnswerOut, claimQuestionsIn, unlinkedIn, type CashlessAnswerInput, type CashlessAnswerResult, type ClaimAnswerInput, type ClaimAnswerResult, type ClaimQuestions, confirmedIn, conflictsIn, coverOut, declarationView, deletedOut, declarationsIn, dueView, duesIn, factsIn, holdingDocumentsIn, holdingsIn, linkedIn, memoryDocumentIn, coverMemoryIn, premiumsIn, premiumView, readingConfirmedIn, resolvedIn } from "./covers-contract";
+import { candidatesIn, cashlessAnswerOut, claimAnswerOut, claimQuestionsIn, unlinkedIn, type HoldingDocuments, type CashlessAnswerInput, type CashlessAnswerResult, type ClaimAnswerInput, type ClaimAnswerResult, type ClaimQuestions, confirmedIn, conflictsIn, coverOut, declarationView, deletedOut, declarationsIn, dueView, duesIn, factsIn, holdingDocumentsIn, holdingsIn, linkedIn, memoryDocumentIn, coverMemoryIn, premiumsIn, premiumView, readingConfirmedIn, resolvedIn } from "./covers-contract";
 import { hospitalsIn } from "./chat-contract";
 
 // Browser client for the same-origin cover BFF (/api/app/covers). It never sees the backend token or the backend: every call goes to
@@ -184,6 +184,11 @@ export const backendCovers: CoversAdapter = {
  * no data: an empty question list and a stored answer.
  */
 export const coverExtras = {
+  /** Documents linked to a holding. Mock mode makes no BFF call and lists none. */
+  async linkedDocuments(holdingId: string): Promise<HoldingDocuments> {
+    if (!useBackend) return { holdingId, documents: [] };
+    return backendCovers.holdingDocuments(holdingId);
+  },
   /** Unlinks one document from a holding. The backend deletes the clauses it fed, so the page says the readings for this policy go. */
   async unlinkDocument(holdingId: string, documentId: string): Promise<void> {
     if (!useBackend) return;
@@ -194,7 +199,7 @@ export const coverExtras = {
     return parse(claimQuestionsIn, await call(`/api/app/covers/holdings/${enc(holdingId)}/claim-questions`));
   },
   async answerClaim(holdingId: string, answer: ClaimAnswerInput): Promise<ClaimAnswerResult> {
-    if (!useBackend) return { questionId: answer.questionId, status: "user_confirmed", stored: true };
+    if (!useBackend) return { questionId: answer.questionId, status: "user_confirmed", stored: true, followupsActivated: [] };
     return parse(claimAnswerOut, await call(`/api/app/covers/holdings/${enc(holdingId)}/claim-answers`, { method: "POST", json: answer }));
   },
   async answerCashless(holdingId: string, answer: CashlessAnswerInput): Promise<CashlessAnswerResult> {

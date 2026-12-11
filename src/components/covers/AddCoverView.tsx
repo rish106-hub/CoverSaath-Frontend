@@ -38,8 +38,6 @@ export function AddCoverView() {
   const [schedule, setSchedule] = useState<Slot>(emptySlot);
   const [holdingId, setHoldingId] = useState<string | null>(null);
   const [cands, setCands] = useState<Candidates | null>(null);
-  // The resume read of the candidates failed: the plan screen still opens (search only) and confirm reads them again when a plan is picked (M5).
-  const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [pick, setPick] = useState<Pick>(null);
   const [else_, setElse] = useState(false);
   const [q, setQ] = useState("");
@@ -82,7 +80,7 @@ export function AddCoverView() {
       setResumed(true);
       setHoldingId(open.id);
       setSchedule((cur) => (cur.status === "empty" ? { ...cur, status: "done", code: null } : cur));
-      try { const c = await adapters.covers.candidates(open.id); if (live) setCands(c); } catch { if (live) setCandidatesUnread(true); }
+      try { const c = await adapters.covers.candidates(open.id); if (live) setCands(c); } catch (e) { if (live) fail(e); }
     }).catch(() => undefined);
     return () => { live = false; };
   }, []);
@@ -247,6 +245,10 @@ export function AddCoverView() {
     } catch (e) {
       // A new key only after a refusal the person can change; a network failure keeps the key so a retry is the same statement.
       if (["INVALID_INPUT", "HOLDING_PRODUCT_UNSUPPORTED", "POLICY_PROFILE_VERSION_CONFLICT"].includes(codeOf(e))) confirmKey.current = makeRequestKey();
+      // The profile moved under the person: read the version again so the next tap sends the current one, not the stale one that was refused.
+      if (codeOf(e) === "POLICY_PROFILE_VERSION_CONFLICT") {
+        try { setCands(await adapters.covers.candidates(holdingId)); } catch { /* the refusal below is still shown; the next tap re-reads */ }
+      }
       fail(e);
     } finally {
       setBusy(false);
@@ -259,7 +261,7 @@ export function AddCoverView() {
     loadFailed: loadFailure !== null,
     done,
     peopleDone,
-    hasCandidates: cands !== null || candidatesUnread,
+    hasCandidates: cands !== null,
     slotStatus: schedule.status,
     slotCode: schedule.code,
     // The pay screen needs the price. If the slots read failed there is nothing to show, so the person stays on the find screen.

@@ -11,10 +11,11 @@ const h = vi.hoisted(() => ({
   holdings: [{ id: "h1", documentId: "d1", status: "uploaded" }] as { id: string; documentId: string | null; status: string }[],
   candidates: vi.fn(),
   confirmProduct: vi.fn(),
+  consent: { value: true },
 }));
 vi.mock("@/adapters/uploads", async (orig) => {
   const real = await orig<typeof import("@/adapters/uploads")>();
-  return { ...real, uploads: { list: async () => ({ consent: true, documents: [], largeUpload: false, policyType: "personal_health" }), grantConsent: vi.fn() } };
+  return { ...real, uploads: { list: async () => ({ consent: h.consent.value, documents: [], largeUpload: false, policyType: "personal_health" }), grantConsent: vi.fn() } };
 });
 vi.mock("@/adapters/payments", () => ({ payments: { slots: async () => ({ enabled: true, used: 0, allowed: 1, canAdd: true, pricePaise: 19900, currency: "INR" }) } }));
 vi.mock("@/adapters", () => ({
@@ -31,6 +32,7 @@ vi.mock("@/adapters", () => ({
   },
 }));
 
+import { AdapterError } from "@/adapters/types";
 import { LinkedDocuments } from "@/components/cover-real/LinkedDocuments";
 import { AddCoverView } from "@/components/covers/AddCoverView";
 
@@ -91,31 +93,60 @@ describe("linked documents", () => {
   });
 });
 
-describe("plan confirm without a candidates read (M5)", () => {
-  async function toSearchPick() {
+describe("plan confirm on the resume path", () => {
+  const consent = h.consent;
+  async function resume() {
     window.history.replaceState(null, "", "/covers/add?resume=1");
-    render(<AddCoverView />);
-    fireEvent.change(await screen.findByLabelText("Insurer or plan name"), { target: { value: "example" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    fireEvent.click(await screen.findByRole("radio", { name: /Example Health Plan 01/ }));
+    return render(<AddCoverView />);
   }
+  const guess = { candidateId: "p-1", insurerName: "Example Insurer", productName: "Example Health Plan 01", rank: 1 };
 
-  it("reads the candidates again, then confirms with the version from that read", async () => {
-    h.candidates.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce({ holdingId: "h1", profileVersion: 7, candidates: [] });
-    h.confirmProduct.mockResolvedValue({ holdingId: "h1", status: "product_reported", profileVersion: 8, replay: false });
-    await toSearchPick();
-    fireEvent.click(screen.getByRole("button", { name: "Yes, it is Example Health Plan 01" }));
-    await waitFor(() => expect(h.confirmProduct).toHaveBeenCalledTimes(1));
-    expect(h.candidates).toHaveBeenCalledTimes(2);
-    expect(h.confirmProduct).toHaveBeenCalledWith("h1", { candidateId: "p-1", expectedVersion: 7 }, expect.any(String));
+  it("a failed resume read with consent missing opens the consent screen, not the plan screen", async () => {
+    consent.value = false;
+    h.candidates.mockRejectedValue(new AdapterError("CONSENT_REQUIRED"));
+    await resume();
+    await screen.findByText("Can Knowvia read your policy?");
+    expect(screen.queryByLabelText("Insurer or plan name")).toBeNull();
+    consent.value = true;
   });
 
-  it("shows the error and posts nothing when the second read fails too", async () => {
-    h.candidates.mockRejectedValue(Object.assign(new Error("down"), {}));
-    await toSearchPick();
-    fireEvent.click(screen.getByRole("button", { name: "Yes, it is Example Health Plan 01" }));
+  it("a failed resume read with no session goes to the plan-retry screen with a sign-in link", async () => {
+    h.candidates.mockRejectedValue(new AdapterError("UNAUTHENTICATED"));
+    await resume();
+    await screen.findByText("Finding your plan.");
+    expect(screen.getAllByRole("link", { name: "Sign in" }).every((l) => l.getAttribute("href") === "/signin")).toBe(true);
+    expect(screen.queryByLabelText("Insurer or plan name")).toBeNull();
+  });
+
+  it("after a version conflict the next confirm sends the version read again and succeeds", async () => {
+    h.candidates
+      .mockResolvedValueOnce({ holdingId: "h1", profileVersion: 3, candidates: [guess] })
+      .mockResolvedValueOnce({ holdingId: "h1", profileVersion: 4, candidates: [guess] });
+    h.confirmProduct
+      .mockRejectedValueOnce(new AdapterError("POLICY_PROFILE_VERSION_CONFLICT"))
+      .mockResolvedValueOnce({ holdingId: "h1", status: "product_reported", profileVersion: 5, replay: false });
+    await resume();
+    fireEvent.click(await screen.findByRole("radio", { name: /Example Health Plan 01/ }));
+    const go = screen.getByRole("button", { name: /^Yes, it is/ });
+    fireEvent.click(go);
     await waitFor(() => expect(h.candidates).toHaveBeenCalledTimes(2));
-    expect(h.confirmProduct).not.toHaveBeenCalled();
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Yes, it is/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /^Yes, it is/ }));
+    await waitFor(() => expect(h.confirmProduct).toHaveBeenCalledTimes(2));
+    expect(h.confirmProduct.mock.calls[0]?.[1]).toEqual({ candidateId: "p-1", expectedVersion: 3 });
+    expect(h.confirmProduct.mock.calls[1]?.[1]).toEqual({ candidateId: "p-1", expectedVersion: 4 });
+  });
+});
+
+describe("linked documents in mock mode", () => {
+  it("makes no BFF call and renders nothing", async () => {
+    vi.resetModules();
+    vi.doMock("@/adapters/mode", () => ({ useBackend: false }));
+    const { LinkedDocuments: Mocked } = await import("@/components/cover-real/LinkedDocuments");
+    const { container } = render(<Mocked holdingId="h1" />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(calls).toHaveLength(0);
+    expect(container.textContent).toBe("");
+    vi.doUnmock("@/adapters/mode");
   });
 });

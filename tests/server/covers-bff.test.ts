@@ -539,7 +539,7 @@ describe("unlink a document, claim prep and cashless answers", () => {
   it("posts a claim answer unchanged and returns the stored flag", async () => {
     routes["POST /api/v1/holdings/holding-1/claim-answers"] = { status: 200, body: { questionId: "claim.group.copay", status: "user_confirmed", stored: true, followupsActivated: ["a"] } };
     const res = await claimAnswersRoute.POST(req("/x", "POST", { json: goodAnswer }), H);
-    expect((await res.json()).data).toEqual({ questionId: "claim.group.copay", status: "user_confirmed", stored: true });
+    expect((await res.json()).data).toEqual({ questionId: "claim.group.copay", status: "user_confirmed", stored: true, followupsActivated: ["a"] });
     expect(calls.at(-1)).toMatchObject({ method: "POST", body: goodAnswer });
   });
   it("refuses an extra key, an empty option list and a non-object body on claim-answers with 400", async () => {
