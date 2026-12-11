@@ -217,16 +217,31 @@ describe("feedback BFF routes", () => {
     expect(calls).toHaveLength(0);
   });
   it("forwards an NPS score at both bounds and a dismissal, and bounds the score 0..10", async () => {
-    reply = { status: 200, body: { nps: { closed: true } } };
+    // Producer: CoverSaath chat-v1-service.js answerNps returns { nps: { closed: "answered" | "dismissed" } }.
+    reply = { status: 200, body: { nps: { closed: "answered" } } };
     expect((await nps({ score: 0 })).status).toBe(200);
     expect((await nps({ score: 10 })).status).toBe(200);
-    expect((await nps({ dismissed: true })).status).toBe(200);
+    reply = { status: 200, body: { nps: { closed: "dismissed" } } };
+    const dismissed = await nps({ dismissed: true });
+    expect(dismissed.status).toBe(200);
+    expect((await dismissed.json()).data.closed).toBe("dismissed");
     expect(calls.map((c) => c.body)).toEqual([{ score: 0 }, { score: 10 }, { dismissed: true }]);
     calls.length = 0;
     expect((await nps({ score: 11 })).status).toBe(400);
     expect((await nps({ score: -1 })).status).toBe(400);
     expect((await nps({ score: 5, dismissed: true })).status).toBe(400);
     expect((await nps({})).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+  it("answers 502 BACKEND_BAD_RESPONSE when the backend closed value is not one of answered or dismissed", async () => {
+    reply = { status: 200, body: { nps: { closed: true } } };
+    const res = await nps({ score: 4 });
+    expect(res.status).toBe(502);
+    expect((await res.json()).code).toBe("BACKEND_BAD_RESPONSE");
+  });
+  it("refuses reasons on a thumbs up and duplicate reasons with 400, before any backend call", async () => {
+    expect((await put("t1", { value: "up", reasons: ["too_long"] })).status).toBe(400);
+    expect((await put("t1", { value: "down", reasons: ["too_long", "too_long"] })).status).toBe(400);
     expect(calls).toHaveLength(0);
   });
   it("passes CHAT_FEEDBACK_DISABLED through as a 503 with that code, from both routes", async () => {

@@ -4,7 +4,7 @@
 // typing anything. It renders only when the backend sent the `npsDue` key on that answer (the caller decides), and it removes itself for
 // the rest of the session when the backend answers CHAT_FEEDBACK_DISABLED.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FEEDBACK_DISABLED_CODE, FEEDBACK_REASONS, FEEDBACK_REASONS_MAX, FEEDBACK_REASON_LABEL } from "@/adapters/chat-contract";
 import { sendAnswerFeedback } from "@/adapters/threads";
 import { SwButton } from "@/components/sw/SwButton";
@@ -17,9 +17,13 @@ type Stage = "ask" | "reasons" | "sending" | "thanks" | "failed";
 
 export function AnswerFeedback({ turnId, onDisabled }: { turnId: string; onDisabled: () => void }) {
   const [stage, setStage] = useState<Stage>("ask");
+  // A ref, not `stage`: two clicks in the same tick would both read the old stage and send twice.
+  const inFlight = useRef(false);
   const [reasons, setReasons] = useState<Reason[]>([]);
 
   async function submit(value: "up" | "down", picked: Reason[]) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setStage("sending");
     try {
       await sendAnswerFeedback(turnId, { value, ...(value === "down" && picked.length > 0 ? { reasons: picked } : {}) });
@@ -27,6 +31,8 @@ export function AnswerFeedback({ turnId, onDisabled }: { turnId: string; onDisab
     } catch (e) {
       if (e instanceof AdapterError && e.code === FEEDBACK_DISABLED_CODE) { onDisabled(); return; }
       setStage("failed");
+    } finally {
+      inFlight.current = false;
     }
   }
 

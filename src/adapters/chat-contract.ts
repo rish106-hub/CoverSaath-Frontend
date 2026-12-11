@@ -238,7 +238,9 @@ export const FEEDBACK_REASON_LABEL: Record<(typeof FEEDBACK_REASONS)[number], st
 export const feedbackIn = z.object({
   value: z.enum(FEEDBACK_VALUES),
   reasons: z.array(z.enum(FEEDBACK_REASONS)).max(FEEDBACK_REASONS_MAX).optional(),
-}).strict();
+}).strict()
+  .refine((f) => f.reasons === undefined || f.value === "down", { message: "reasons only with a thumbs down", path: ["reasons"] })
+  .refine((f) => !f.reasons || new Set(f.reasons).size === f.reasons.length, { message: "reasons must be unique", path: ["reasons"] });
 export type FeedbackInput = z.infer<typeof feedbackIn>;
 
 /** Either a 0..10 score or a dismissal, never both and never neither. */

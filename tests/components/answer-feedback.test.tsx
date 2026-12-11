@@ -101,6 +101,14 @@ describe("answer feedback and NPS in chat", () => {
     expect(fetched).toEqual([{ url: "/api/app/chat/nps", method: "POST", body: { dismissed: true } }]);
   });
 
+  it("posts once when two different score chips are clicked in the same tick", async () => {
+    await askOne({ npsDue: true });
+    fireEvent.click(screen.getByRole("button", { name: "3" }));
+    fireEvent.click(screen.getByRole("button", { name: "8" }));
+    await waitFor(() => expect(screen.queryByText(/recommend Knowvia/)).toBeNull());
+    expect(fetched).toEqual([{ url: "/api/app/chat/nps", method: "POST", body: { score: 3 } }]);
+  });
+
   it("hides both for the session when the backend answers CHAT_FEEDBACK_DISABLED", async () => {
     feedbackReply = { status: 503, body: { ok: false, code: "CHAT_FEEDBACK_DISABLED", retryable: false } };
     await askOne({ npsDue: true });

@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { AppError, type AppErrorCode } from "./errors";
+import { AppError } from "./errors";
 import { mapDocFailure, need, type Ctx } from "./documents";
 import { guardedFetch } from "./resilience";
 import { runtime } from "./index";
@@ -62,15 +62,14 @@ async function feedbackCall(ctx: Ctx, method: "PUT" | "POST", path: string, payl
   try { parsed = await res.json(); } catch { /* not JSON */ }
   if (!res.ok) {
     const code = (parsed as { error?: { code?: unknown } } | null)?.error?.code;
-    // The closed AppErrorCode union lives in errors.ts, outside this change; the code is a fixed string constant, so the cast is safe.
-    if (res.status === 503 && code === FEEDBACK_DISABLED_CODE) throw new AppError(503, FEEDBACK_DISABLED_CODE as AppErrorCode);
+    if (res.status === 503 && code === FEEDBACK_DISABLED_CODE) throw new AppError(503, FEEDBACK_DISABLED_CODE);
     throw mapDocFailure(res.status, parsed, true);
   }
   return parsed;
 }
 
 const feedbackOut = z.object({ feedback: z.unknown(), changed: z.boolean().optional() });
-const npsOut = z.object({ nps: z.object({ closed: z.boolean().optional() }).passthrough() });
+const npsOut = z.object({ nps: z.object({ closed: z.enum(["answered", "dismissed"]) }) });
 
 /** Thumbs (and up to three closed reasons after a thumbs down) for one answered turn. */
 export async function putTurnFeedback(ctx: Ctx, turnId: string, input: FeedbackInput): Promise<{ data: unknown }> {
@@ -82,8 +81,9 @@ export async function putTurnFeedback(ctx: Ctx, turnId: string, input: FeedbackI
 /** One NPS answer (0..10) or a dismissal. The score is passed through and never stored or logged here. */
 export async function postNps(ctx: Ctx, input: NpsInput): Promise<{ data: unknown }> {
   const body = await feedbackCall(ctx, "POST", "/api/v1/chat/nps", input);
-  if (!npsOut.safeParse(body).success) throw new AppError(502, "BACKEND_BAD_RESPONSE");
-  return out({ closed: true });
+  const p = npsOut.safeParse(body);
+  if (!p.success) throw new AppError(502, "BACKEND_BAD_RESPONSE");
+  return out({ closed: p.data.nps.closed });
 }
 
 const frame = (event: string, data: unknown): string => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
