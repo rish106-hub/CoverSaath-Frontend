@@ -9,7 +9,7 @@
 
 /* Thread */
 .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
-.msg { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--card-r, 22px); border: var(--bw, 1.5px) solid var(--line); background: var(--sheet); font: var(--type-body); color: var(--ink); overflow-wrap: anywhere; }
+.msg { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--card-r, 22px); border: 0; background: var(--ds-panel); font: var(--type-body); color: var(--ink); overflow-wrap: anywhere; }
 .msg[data-role="user"] { align-self: flex-end; max-width: 85%; background: var(--mist); }
 .msg[data-busy="true"] { border-style: dashed; }
 .msg p { margin: 0; white-space: pre-wrap; }
@@ -21,7 +21,7 @@
 
 /* Facts used */
 .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: var(--r-md); border: var(--bw, 1.5px) solid var(--line); background: var(--paper); font: var(--type-label); min-width: 0; max-width: 100%; }
+.chip { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: var(--r-md); border: 0; background: var(--ds-panel); font: var(--type-label); min-width: 0; max-width: 100%; }
 .chip b { font-weight: 600; }
 .chip span { color: var(--graphite); }
 .chip[data-check="true"] { border-color: var(--warn); background: var(--warn-tint); }
@@ -36,7 +36,7 @@
 
 /* Hospitals */
 .hospitals { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.hospital { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: var(--r-lg); border: var(--bw, 1.5px) solid var(--line); background: var(--sheet); }
+.hospital { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: var(--r-lg); border: 0; background: var(--ds-panel); }
 .hospital b { font: var(--type-h3); color: var(--ink); overflow-wrap: anywhere; }
 .hospital span { font: var(--type-body); color: var(--graphite); overflow-wrap: anywhere; }
 .hospital [data-cashless="true"] { color: var(--ink); font-weight: 600; }
@@ -44,7 +44,7 @@
 
 /* Go-ahead card */
 .lead { margin: 0; font: var(--type-body); color: var(--ink); }
-.card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: var(--card-r, 22px); border: var(--bw, 1.5px) solid var(--line); background: var(--sheet); max-width: 640px; }
+.card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: var(--card-r, 22px); border: 0; background: var(--ds-panel); max-width: 640px; }
 .list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font: var(--type-body); color: var(--graphite); }
 .check { display: flex; gap: 10px; align-items: flex-start; font: var(--type-body); cursor: pointer; }
 .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--btn-accent); flex: none; }
