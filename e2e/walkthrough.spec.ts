@@ -8,19 +8,18 @@ async function noHorizontalScroll(page: Page) {
 }
 
 test("keyboard only: / to /signin to /welcome to /home to /emergency", async ({ page }) => {
+  // The root path is the one front door; the mock Google button signs in and lands on /welcome.
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
-  // The root path renders the sign-in screen itself. Phone is the default way in; Enter sends the code, six typed digits verify it.
-  await page.getByLabel("Mobile number").focus();
-  await page.keyboard.type("9876543210");
+  // Keyboard only: focus the Google button and press Enter.
+  await page.getByRole("button", { name: /Continue with Google/ }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Enter the code", level: 1 })).toBeVisible();
-  await page.keyboard.type("123456");
-  await expect(page.getByRole("heading", { name: "You’re in.", level: 1 })).toBeVisible();
+  await page.waitForURL(/\/welcome/);
   await noHorizontalScroll(page);
 
+  // /signin now redirects to the front door at /.
   await page.goto("/signin");
-  await expect(page.getByRole("heading").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/$|\/\?/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.goto("/welcome");
   await expect(page.getByRole("link").first()).toBeVisible();
 

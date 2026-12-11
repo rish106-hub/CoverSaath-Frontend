@@ -16,7 +16,7 @@ type State = { kind: "idle" } | { kind: "busy" } | { kind: "done"; name: string 
 /** The default demo address; the field also appears whenever the server asks for a password. */
 const DEMO_HINT = "demo@demo.com";
 const BUSY = "Too many sign-ins right now. Try again in a minute.";
-const GOOGLE_ERRORS: Record<string, string> = {
+export const GOOGLE_ERRORS: Record<string, string> = {
   google_denied: "Google sign-in was cancelled.",
   google_failed: "Google sign-in didn’t complete. Try again.",
   google_unavailable: "Google sign-in isn’t available right now.",
@@ -33,7 +33,7 @@ function nameFromEmail(email: string): string {
 }
 
 /** Name and email sign-in on the opening page. Submit goes through AccessAdapter (the BFF in dev, the mock in tests). */
-export function AccessCard() {
+export function AccessCard({ showGoogle = true }: { showGoogle?: boolean } = {}) {
   const router = useRouter();
   const returnTo = useReturnPath();
   const dest = returnTo ?? "/welcome";
@@ -167,7 +167,7 @@ export function AccessCard() {
   }
   return (
     <form className={styles.card} onSubmit={onSubmit} noValidate aria-label="Sign in">
-      {usingBackend && googleSignIn ? (
+      {showGoogle && usingBackend && googleSignIn ? (
         <>
       <a className={styles.ghost} data-ctl="outline" href={returnTo ? `/api/app/auth/google?next=${encodeURIComponent(returnTo)}` : "/api/app/auth/google"}>
         <BrandLogo id="google" size={24} />Continue with Google
@@ -175,14 +175,14 @@ export function AccessCard() {
       <div className={styles.or} aria-hidden><span />or<span /></div>
         </>
       ) : null}
-      {usingBackend ? null : (
+      {showGoogle && !usingBackend ? (
         <>
       <button type="button" className={styles.ghost} data-ctl="outline" onClick={withGoogle} disabled={busy}>
         <BrandLogo id="google" size={24} />Continue with Google
       </button>
       <div className={styles.or} aria-hidden><span />or<span /></div>
         </>
-      )}
+      ) : null}
       <label className={styles.field}>
         <span>Your name</span>
         <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "acc-name-err" : undefined} />
@@ -200,7 +200,7 @@ export function AccessCard() {
         </label>
       ) : null}
       <button type="submit" className={styles.btn} data-ctl="primary" disabled={busy}>{busy ? "Signing you in…" : "Sign in"}</button>
-      {state.kind === "error" ? <p className={styles.err} role="alert">{state.message}</p> : urlMessage ? <p className={styles.err} role="alert">{urlMessage}</p> : null}
+      {state.kind === "error" ? <p className={styles.err} role="alert">{state.message}</p> : showGoogle && urlMessage ? <p className={styles.err} role="alert">{urlMessage}</p> : null}
     </form>
   );
 }

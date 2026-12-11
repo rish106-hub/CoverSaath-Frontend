@@ -1,6 +1,15 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { seal } from "@/server/backend/session";
 import { sanitiseSse } from "@/server/backend/chat-v1";
+import * as feedbackRoute from "@/app/api/app/chat/turns/[id]/feedback/route";
+import * as npsRoute from "@/app/api/app/chat/nps/route";
 import { cardView } from "@/adapters/chat-contract";
+
+const jar = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  headers: async () => ({ get: (n: string) => ({ host: "app.test" })[n.toLowerCase()] ?? null }),
+  cookies: async () => ({ get: (n: string) => (jar.has(n) ? { value: jar.get(n) } : undefined), set: (n: string, v: string) => void jar.set(n, v), delete: (n: string) => void jar.delete(n) }),
+}));
 
 // The BFF stream guard. Every backend event below copies a real producer shape:
 //  - meta, digest on:  CoverSaath src/backend/services/chat-v1-service.js:1259 (retrieval_mode digest, fallback_reason, model_calls)
@@ -148,5 +157,109 @@ describe("answer sources", () => {
     expect(insurer.documentId).toBeNull();
     const own = sourceView.parse({ kind: "wording", documentId: "doc-own-1", page: 4 });
     expect(own.documentId).toBe("doc-own-1");
+  });
+});
+
+describe("npsDue on the answer event", () => {
+  it("keeps npsDue true and false, camelCased from nps_due, and omits it when the backend sent no key", async () => {
+    const { events } = await pipe([frame("answer", { ...ANSWER, nps_due: true }), frame("answer", { ...ANSWER, nps_due: false }), frame("answer", ANSWER), frame("done", {})]);
+    const answers = events.filter((e) => e.name === "answer").map((e) => e.data);
+    expect(answers[0]!.npsDue).toBe(true);
+    expect(answers[1]!.npsDue).toBe(false);
+    expect("npsDue" in answers[2]!).toBe(false);
+  });
+  it("still refuses a UIN-shaped value on an answer that carries nps_due", async () => {
+    const { text } = await pipe([frame("answer", { ...ANSWER, nps_due: true, answer: `Plan ${FAKE_UIN}` }), frame("done", {})]);
+    expect(text).not.toContain(FAKE_UIN);
+    expect(text).toContain("CHAT_STREAM_FAILED");
+  });
+});
+
+// Feedback BFF routes. Backend shapes: CoverSaath chat.js:24-47 (PUT turns/{id}/feedback { value, reasons? } -> { feedback, changed };
+// POST nps { score } | { dismissed: true } -> { nps: { closed } }; flag off -> 503 CHAT_FEEDBACK_DISABLED in the backend error envelope).
+describe("feedback BFF routes", () => {
+  const SECRET = "s".repeat(40);
+  let calls: Array<{ url: string; method: string; body: unknown }>;
+  let reply: { status: number; body: unknown };
+  const mk = (path: string, method: string, json: unknown) => {
+    const raw = JSON.stringify(json);
+    return new Request(`http://app.test${path}`, { method, headers: { host: "app.test", "x-knowvia-app": "1", "content-type": "application/json", "content-length": String(new TextEncoder().encode(raw).length) }, body: raw });
+  };
+  const put = (id: string, json: unknown) => feedbackRoute.PUT(mk(`/api/app/chat/turns/${id}/feedback`, "PUT", json), { params: Promise.resolve({ id }) });
+  const nps = (json: unknown) => npsRoute.POST(mk("/api/app/chat/nps", "POST", json));
+  beforeEach(() => {
+    process.env.KNOWVIA_API_URL = "http://backend.test";
+    process.env.KNOWVIA_BOOTSTRAP_TOKEN = "boot";
+    process.env.SESSION_COOKIE_SECRET = SECRET;
+    jar.clear();
+    jar.set("kv_session", seal({ t: "tok-secret", h: "h1", m: "m1", a: "adult1", exp: Date.now() + 60_000 }, SECRET));
+    calls = [];
+    reply = { status: 200, body: { feedback: { value: "up" }, changed: true } };
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      const u = new URL(url);
+      calls.push({ url: u.pathname, method: init.method ?? "GET", body: typeof init.body === "string" ? JSON.parse(init.body) : init.body });
+      return new Response(JSON.stringify(reply.body), { status: reply.status });
+    });
+  });
+  it("forwards a thumbs up and a thumbs down with reasons", async () => {
+    expect((await put("t1", { value: "up" })).status).toBe(200);
+    expect((await put("t1", { value: "down", reasons: ["wrong_answer", "too_long"] })).status).toBe(200);
+    expect(calls).toEqual([
+      { url: "/api/v1/chat/turns/t1/feedback", method: "PUT", body: { value: "up" } },
+      { url: "/api/v1/chat/turns/t1/feedback", method: "PUT", body: { value: "down", reasons: ["wrong_answer", "too_long"] } },
+    ]);
+  });
+  it("refuses an unknown reason, free text, too many reasons and a bad turn id with 400, before any backend call", async () => {
+    expect((await put("t1", { value: "down", reasons: ["rude"] })).status).toBe(400);
+    expect((await put("t1", { value: "down", comment: "free text" })).status).toBe(400);
+    expect((await put("t1", { value: "down", reasons: ["wrong_answer", "not_clear", "did_not_answer", "too_long"] })).status).toBe(400);
+    expect((await put("../x", { value: "up" })).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+  it("forwards an NPS score at both bounds and a dismissal, and bounds the score 0..10", async () => {
+    // Producer: CoverSaath chat-v1-service.js answerNps returns { nps: { closed: "answered" | "dismissed" } }.
+    reply = { status: 200, body: { nps: { closed: "answered" } } };
+    expect((await nps({ score: 0 })).status).toBe(200);
+    expect((await nps({ score: 10 })).status).toBe(200);
+    reply = { status: 200, body: { nps: { closed: "dismissed" } } };
+    const dismissed = await nps({ dismissed: true });
+    expect(dismissed.status).toBe(200);
+    expect((await dismissed.json()).data.closed).toBe("dismissed");
+    expect(calls.map((c) => c.body)).toEqual([{ score: 0 }, { score: 10 }, { dismissed: true }]);
+    calls.length = 0;
+    expect((await nps({ score: 11 })).status).toBe(400);
+    expect((await nps({ score: -1 })).status).toBe(400);
+    expect((await nps({ score: 5, dismissed: true })).status).toBe(400);
+    expect((await nps({})).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+  it("answers 502 BACKEND_BAD_RESPONSE when the backend closed value is not one of answered or dismissed", async () => {
+    reply = { status: 200, body: { nps: { closed: true } } };
+    const res = await nps({ score: 4 });
+    expect(res.status).toBe(502);
+    expect((await res.json()).code).toBe("BACKEND_BAD_RESPONSE");
+  });
+  it("refuses reasons on a thumbs up and duplicate reasons with 400, before any backend call", async () => {
+    expect((await put("t1", { value: "up", reasons: ["too_long"] })).status).toBe(400);
+    expect((await put("t1", { value: "down", reasons: ["too_long", "too_long"] })).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+  it("passes CHAT_FEEDBACK_DISABLED through as a 503 with that code, from both routes", async () => {
+    reply = { status: 503, body: { error: { code: "CHAT_FEEDBACK_DISABLED", message: "backend words" } } };
+    for (const res of [await put("t1", { value: "up" }), await nps({ score: 3 })]) {
+      expect(res.status).toBe(503);
+      const t = await res.text();
+      expect(JSON.parse(t).code).toBe("CHAT_FEEDBACK_DISABLED");
+      expect(t).not.toContain("backend words");
+    }
+  });
+  it("keeps a plain backend outage retryable and distinct from the flag being off", async () => {
+    reply = { status: 503, body: { error: { code: "SOMETHING_ELSE" } } };
+    const res = await nps({ score: 3 });
+    expect((await res.json()).code).toBe("BACKEND_UNREACHABLE");
+  });
+  it("needs a session", async () => {
+    jar.delete("kv_session");
+    expect((await nps({ score: 3 })).status).toBe(401);
   });
 });

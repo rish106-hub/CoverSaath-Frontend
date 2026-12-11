@@ -63,3 +63,15 @@ export const PRIVACY_NOTICE = {
   withdraw: "Nothing is read until you say yes. You can withdraw a permission in Settings, Your data, and processing for that purpose stops.",
   grievance: PRIVACY_CONTACT,
 } as const;
+
+// Front door trust copy, kept apart from PRIVACY_NOTICE so the one page that shows it reads from a single reviewed object.
+export const FRONT_DOOR_TRUST = {
+  // FOR LEGAL REVIEW: states what Knowvia does not do (sell policies, call users); must match how the business actually operates.
+  promise: "We don't sell policies. No calls.",
+  // FOR LEGAL REVIEW: three security and control claims shown before sign-in; each must be true of the shipped product (encryption at rest and in transit, sharing controls, deletion).
+  chips: ["Encrypted", "You control sharing", "Delete any time"],
+  // FOR LEGAL REVIEW: card title for the page-citation promise below.
+  howItWorksTitle: "How Knowvia works",
+  // FOR LEGAL REVIEW: promises answers cite a policy page; must hold for the answers the product gives.
+  howItWorks: "Answers show the page of your policy they came from.",
+} as const;

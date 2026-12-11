@@ -47,9 +47,8 @@ test("the opening page is aligned and moves at both laptop sizes", async ({ page
   await page.route((url) => url.host !== baseHost && !/^(data|blob):/.test(url.protocol), (route) => route.abort());
   const found: Sink = [];
   await atEveryLaptopSize(page, async () => {
-    await page.goto("/signin");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Health cover, finally clear.");
-    await expect.poll(() => page.locator('img[src*="family.jpg"]').evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Understand your family's health cover");
     await measureScreen(page, "opening", found);
     await shot(page, "opening");
   });
