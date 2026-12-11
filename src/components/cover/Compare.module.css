@@ -12,7 +12,8 @@
 .mono { font: var(--type-label); font-variant-numeric: tabular-nums lining-nums; }
 .strong { color: var(--ink); }
 .prios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
-.prio { min-width: 0; display: flex; gap: 16px; align-items: center; text-align: left; min-height: var(--ctl-h, 52px); padding: 16px; border-radius: var(--ctl-r, 14px); border: var(--bw, 1.5px) solid var(--line); background: var(--sheet); color: var(--ink); cursor: pointer; font-family: var(--font-sans); }
+.prio { min-width: 0; display: flex; gap: 16px; align-items: center; text-align: left; min-height: var(--ctl-h, 52px); padding: 16px; border-radius: var(--ctl-r, 14px); border: 1px solid var(--ds-field-border); background: var(--ds-ground); color: var(--ink); cursor: pointer; font-family: var(--font-sans); }
+.prio:hover:not(.prioOn) { background: var(--ds-panel-hover); }
 .prioOn { border: 2px solid var(--harbour); background: var(--mist); padding: 15px; }
 .prioOn .ic { background: var(--harbour); color: var(--marker); }
 .weight { font: var(--type-label); font-variant-numeric: tabular-nums lining-nums; }

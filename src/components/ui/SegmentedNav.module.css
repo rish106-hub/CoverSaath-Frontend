@@ -6,9 +6,7 @@
 .on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--ds-blue); }
 .item:focus-visible, .on:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
 @media (pointer: coarse) { .item, .on { height: 44px; } }
-/* Phones: the row scrolls sideways, each item stays whole (flex: none, no ellipsis), and the scrollbar is hidden so it adds no gap. */
+/* Phones: tabs wrap onto a second row instead of scrolling, so no tab ever rests cut off at the edge (WCAG 1.4.10 reflow). Scroll-snap was rejected: it left tabs part-visible. */
 @media (max-width: 599px) {
-  .track { scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
-  .item, .on { scroll-snap-align: start; }
-  .track::-webkit-scrollbar { display: none; }
+  .track { display: flex; flex-wrap: wrap; width: 100%; overflow-x: visible; }
 }
