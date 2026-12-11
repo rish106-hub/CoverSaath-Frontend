@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Card, Signal, Tabs } from "@/components/ui";
+import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import { GROUP_ORDER, groupOf } from "@/components/covers/format";
 import { labelOf } from "@/lib/fact-labels";
 import { ClaimPrep } from "./ClaimPrep";
@@ -80,7 +82,7 @@ function HeadlineRow({ policy }: { policy: PolicyView }) {
 }
 
 /** /policies/[id] for a real account: a header card with the three main numbers, then one group of facts at a time, with where each was read. */
-export function RealPolicyDetail({ id }: { id: string }) {
+export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles?: Record<string, string> }) {
   const { state, reload, refresh } = usePolicies();
   const [selected, setSelected] = useState("");
   const waiting = state.kind === "ready" && state.policies.some((x) => x.id === id && isWaitingForWording(x));
@@ -95,6 +97,8 @@ export function RealPolicyDetail({ id }: { id: string }) {
   if (state.kind === "error") return <ErrorBox code={state.code} onRetry={reload} />;
   const policy = state.kind === "ready" ? state.policies.find((x) => x.id === id) : undefined;
   if (!policy) return <EmptyState title="Policy not found" body="This policy isn't on your account." cta="Add a policy" href="/covers/add" />;
+  const insurerSlug = insurerSlugForName(policy.insurer);
+  const headerSlug = insurerSlug && Object.hasOwn(logoFiles, insurerSlug) ? insurerSlug : null;
   const groups = GROUP_ORDER.map((label) => ({ label, facts: policy.facts.filter((f) => groupOf(f.group) === label) })).filter((g) => g.facts.length > 0);
   const hasTerms = policy.stage === "needs_review" || policy.stage === "ready";
   const tabs = [
@@ -110,6 +114,7 @@ export function RealPolicyDetail({ id }: { id: string }) {
         {policy.error ? <ErrorBox code={policy.error} onRetry={reload} /> : <StageBox p={policy} onRetry={reload} />}
         <Pending p={policy} />
         <Card className={p.headerCard}>
+          {headerSlug && policy.insurer ? <InsurerTile slug={headerSlug} name={policy.insurer} files={logoFiles} size={32} /> : null}
           {policy.insurer ? <Signal kind="ok">{policy.insurer}</Signal> : null}
           <h1 className={p.name}>{policy.title}</h1>
           {policy.headlines.length > 0 ? <HeadlineRow policy={policy} /> : null}

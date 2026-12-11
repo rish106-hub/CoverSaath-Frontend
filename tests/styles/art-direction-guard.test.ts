@@ -96,6 +96,8 @@ function violations(file: string, raw: string): RuleId[] {
   const isCode = /\.(css|tsx|ts)$/.test(file);
   const isMock = file.startsWith("src/data/mock/");
   const isIconDefinition = file === "src/components/ui/Icon.tsx";
+  // Registry data: insurer names such as "Star Health" are company names, not icons.
+  const isInsurerNames = file === "src/components/logos/insurer-names.ts";
   const source = stripComments(raw);
   const hit = new Set<RuleId>();
   const iconRulesOnly = isMock;
@@ -127,7 +129,7 @@ function violations(file: string, raw: string): RuleId[] {
   if (/color-mix\(|rgba?\(|hsla?\(/.test(source)) hit.add("tint");
   if (file !== "src/styles/app-tokens.css" && /(^|[^\w&/])#[0-9a-fA-F]{3,8}\b/m.test(source.replace(/href=\{?["'`][^"'`]*["'`]/g, ""))) hit.add("hex");
   if (LEGACY_OFF.test(source)) hit.add("legacy-token");
-  if (!isIconDefinition && AI_ICON.test(source.replace(/<Icon name="star"/g, ""))) hit.add("ai-icon");
+  if (!isIconDefinition && !isInsurerNames && AI_ICON.test(source.replace(/<Icon name="star"/g, ""))) hit.add("ai-icon");
   GLYPH.lastIndex = 0;
   if (GLYPH.test(source.replace(/[→⌘]/g, ""))) hit.add("glyph-icon");
   GLYPH.lastIndex = 0;

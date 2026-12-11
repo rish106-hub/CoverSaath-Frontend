@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Card, Signal } from "@/components/ui";
+import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import type { HeadlineLine, PolicyView } from "@/adapters/real-policy";
 import p from "./policies.module.css";
 import { CreationIssues, ErrorBox, Loading } from "./parts";
@@ -36,12 +38,17 @@ export function StateSignal({ policy }: { policy: PolicyView }) {
   return <Signal kind="ok">Read and ready</Signal>;
 }
 
-function PolicyGridCard({ policy }: { policy: PolicyView }) {
+function PolicyGridCard({ policy, logoFiles }: { policy: PolicyView; logoFiles: Record<string, string> }) {
   const initial = (policy.insurer ?? policy.title).trim().charAt(0).toUpperCase();
+  const slug = insurerSlugForName(policy.insurer);
   return (
     <Card as="a" href={`/policies/${encodeURIComponent(policy.id)}`} aria-label={policy.title} data-testid="policy-card" data-enter className={p.card}>
       <div className={p.top}>
-        <span className={p.badge} aria-hidden>{initial}</span>
+        {slug && Object.hasOwn(logoFiles, slug) ? (
+          <span className={p.logo}><InsurerTile slug={slug} name={policy.insurer ?? policy.title} files={logoFiles} size={40} /></span>
+        ) : (
+          <span className={p.badge} aria-hidden>{initial}</span>
+        )}
         <div className={p.names}>
           {/* One line with an ellipsis; the title attribute holds the full name so nothing is lost, only shortened (spec R5b.7 rule 3). */}
           <h3 className={p.title} data-truncate title={policy.title}>{policy.title}</h3>
@@ -59,7 +66,7 @@ function PolicyGridCard({ policy }: { policy: PolicyView }) {
 }
 
 /** /policies for a real account: the stored holdings. The page title is the only heading above the cards; the count replaces a repeated "Your policies" subheading. */
-export function RealPolicies() {
+export function RealPolicies({ logoFiles = {} }: { logoFiles?: Record<string, string> }) {
   const { state, issues, reload } = usePolicies();
   const [page, setPage] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -87,7 +94,7 @@ export function RealPolicies() {
           <>
             <CreationIssues issues={issues} onRetry={reload} />
             <div className={p.grid} ref={gridRef}>
-              {all.slice(at * pageSize, at * pageSize + pageSize).map((x) => <PolicyGridCard key={x.id} policy={x} />)}
+              {all.slice(at * pageSize, at * pageSize + pageSize).map((x) => <PolicyGridCard key={x.id} policy={x} logoFiles={logoFiles} />)}
             </div>
             {all.length > pageSize ? (
               <div className={p.pager}>

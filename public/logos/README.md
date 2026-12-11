@@ -11,4 +11,4 @@ Drop approved files here, named exactly as below (`.svg` preferred, `.png` accep
 | `outlook.svg` | Microsoft Outlook |
 | `teams.svg` | Microsoft Teams |
 | `slack.svg` | Slack (not in simple-icons any more) |
-| `insurer-<slug>.svg` | Insurer / TPA marks, when real ones are used (mock insurers are invented and need none) |
+| `insurer-<slug>.svg` | Insurer marks: see SOURCES.md (61 registry insurers, 2026-12-11) |

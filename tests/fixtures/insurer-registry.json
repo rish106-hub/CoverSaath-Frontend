@@ -1,0 +1,519 @@
+[
+ {
+  "slug": "life-insurance-corporation-of-india",
+  "legalName": "Life Insurance Corporation of India",
+  "brand": "LIC",
+  "aliases": [
+   "LIC"
+  ]
+ },
+ {
+  "slug": "hdfc-life-insurance-company-limited",
+  "legalName": "HDFC Life Insurance Company Limited",
+  "brand": "HDFC Life",
+  "aliases": [
+   "HDFC Life"
+  ]
+ },
+ {
+  "slug": "axis-max-life-insurance-limited",
+  "legalName": "Axis Max Life Insurance Limited",
+  "brand": "Axis Max Life",
+  "aliases": [
+   "Max Life",
+   "Max New York Life",
+   "Max Life Insurance Co. Ltd."
+  ]
+ },
+ {
+  "slug": "icici-life-insurance-limited",
+  "legalName": "ICICI Life Insurance Limited",
+  "brand": "ICICI Prudential Life",
+  "aliases": [
+   "ICICI Pru Life",
+   "ICICI Prudential Life Insurance"
+  ]
+ },
+ {
+  "slug": "kotak-life-insurance-co-ltd",
+  "legalName": "Kotak Life Insurance Co. Ltd.",
+  "brand": "Kotak Life",
+  "aliases": [
+   "Kotak Mahindra Life"
+  ]
+ },
+ {
+  "slug": "aditya-birla-sun-life-insurance-co-ltd",
+  "legalName": "Aditya Birla Sun Life Insurance Co. Ltd.",
+  "brand": "Aditya Birla Sun Life",
+  "aliases": [
+   "ABSLI",
+   "Aditya Birla Sun Life Insurance"
+  ]
+ },
+ {
+  "slug": "tata-aia-life-insurance-co-ltd",
+  "legalName": "TATA AIA Life Insurance Co. Ltd.",
+  "brand": "Tata AIA Life",
+  "aliases": [
+   "Tata AIA",
+   "TATA AIA Life"
+  ]
+ },
+ {
+  "slug": "sbi-life-insurance-co-ltd",
+  "legalName": "SBI Life Insurance Co. Ltd.",
+  "brand": "SBI Life",
+  "aliases": [
+   "SBI Life Insurance"
+  ]
+ },
+ {
+  "slug": "bajaj-life-insurance-limited",
+  "legalName": "Bajaj Life Insurance Limited",
+  "brand": "Bajaj Life",
+  "aliases": [
+   "Bajaj Allianz Life",
+   "Bajaj Allianz Life Insurance Company Limited",
+   "Bajaj Life Insurance"
+  ]
+ },
+ {
+  "slug": "pnb-metlife-india-insurance-company-limited",
+  "legalName": "PNB MetLife India Insurance Company Limited",
+  "brand": "PNB MetLife",
+  "aliases": [
+   "MetLife India",
+   "PNB Metlife"
+  ]
+ },
+ {
+  "slug": "indusind-nippon-life-insurance-company-limited",
+  "legalName": "IndusInd Nippon Life Insurance Company Limited",
+  "brand": "IndusInd Nippon Life",
+  "aliases": [
+   "Reliance Nippon Life",
+   "Reliance Life",
+   "Nippon Life India"
+  ]
+ },
+ {
+  "slug": "aviva-life-insurance-company-india-ltd",
+  "legalName": "Aviva Life Insurance Company India Ltd.",
+  "brand": "Aviva Life",
+  "aliases": [
+   "Aviva India"
+  ]
+ },
+ {
+  "slug": "sahara-india-life-insurance-co-ltd",
+  "legalName": "Sahara India Life Insurance Co. Ltd.",
+  "brand": "Sahara India Life",
+  "aliases": [
+   "Sahara Life"
+  ]
+ },
+ {
+  "slug": "shriram-life-insurance-company-limited",
+  "legalName": "Shriram Life Insurance Company Limited",
+  "brand": "Shriram Life",
+  "aliases": [
+   "Shriram Life Insurance"
+  ]
+ },
+ {
+  "slug": "bharti-axa-life-insurance-co-ltd",
+  "legalName": "Bharti AXA Life Insurance Co. Ltd.",
+  "brand": "Bharti AXA Life",
+  "aliases": [
+   "Bharti Life"
+  ]
+ },
+ {
+  "slug": "generali-central-life-insurance-company-limited",
+  "legalName": "Generali Central Life Insurance Company Limited",
+  "brand": "Generali Central Life",
+  "aliases": [
+   "Generali Central",
+   "Future Generali India Life Insurance Company Limited"
+  ]
+ },
+ {
+  "slug": "ageas-federal-life-insurance-co-ltd",
+  "legalName": "Ageas Federal Life Insurance Co Ltd",
+  "brand": "Ageas Federal Life",
+  "aliases": [
+   "Federal Life"
+  ]
+ },
+ {
+  "slug": "canara-hsbc-life-insurance-co-ltd",
+  "legalName": "Canara HSBC Life Insurance Co. Ltd.",
+  "brand": "Canara HSBC Life",
+  "aliases": [
+   "Canara HSBC OBC Life"
+  ]
+ },
+ {
+  "slug": "bandhan-life-insurance-limited",
+  "legalName": "Bandhan Life Insurance Limited",
+  "brand": "Bandhan Life",
+  "aliases": [
+   "Bandhan Life Insurance"
+  ]
+ },
+ {
+  "slug": "pramerica-life-insurance-limited",
+  "legalName": "Pramerica Life Insurance Limited",
+  "brand": "Pramerica Life",
+  "aliases": [
+   "PramericaLife"
+  ]
+ },
+ {
+  "slug": "star-union-dai-ichi-life-insurance",
+  "legalName": "Star Union Dai-ichi Life Insurance",
+  "brand": "Star Union Dai-ichi Life",
+  "aliases": [
+   "SUD Life",
+   "Star Union Dai-ichi"
+  ]
+ },
+ {
+  "slug": "indiafirst-life-insurance-company-limited",
+  "legalName": "IndiaFirst Life Insurance Company Limited",
+  "brand": "IndiaFirst Life",
+  "aliases": [
+   "IndiaFirst"
+  ]
+ },
+ {
+  "slug": "edelweiss-life-insurance-company-limited",
+  "legalName": "Edelweiss Life Insurance Company Limited",
+  "brand": "Edelweiss Life",
+  "aliases": [
+   "Edelweiss Tokio Life"
+  ]
+ },
+ {
+  "slug": "credit-access-life-insurance-limited",
+  "legalName": "Credit Access Life Insurance limited",
+  "brand": "CreditAccess Life",
+  "aliases": [
+   "CreditAccess Grameen Life"
+  ]
+ },
+ {
+  "slug": "acko-life-insurance-limited",
+  "legalName": "Acko Life Insurance Limited",
+  "brand": "Acko Life",
+  "aliases": [
+   "Acko"
+  ]
+ },
+ {
+  "slug": "go-digit-life-insurance-limited",
+  "legalName": "Go Digit Life Insurance Limited",
+  "brand": "Digit Life",
+  "aliases": [
+   "Go Digit Life",
+   "Digit Life Insurance"
+  ]
+ },
+ {
+  "slug": "aditya-birla-health-insurance-company-limited",
+  "legalName": "Aditya Birla Health Insurance Company Limited",
+  "brand": "Aditya Birla Health",
+  "aliases": [
+   "ABHI",
+   "Aditya Birla Health"
+  ]
+ },
+ {
+  "slug": "manipalcigna-health-insurance-company-limited",
+  "legalName": "ManipalCigna Health Insurance Company Limited",
+  "brand": "ManipalCigna",
+  "aliases": [
+   "Manipal Cigna"
+  ]
+ },
+ {
+  "slug": "niva-bupa-health-insurance-company-limited",
+  "legalName": "Niva Bupa Health Insurance Company Limited",
+  "brand": "Niva Bupa",
+  "aliases": [
+   "Max Bupa",
+   "Niva Bupa Health Insurance"
+  ]
+ },
+ {
+  "slug": "care-health-insurance-ltd",
+  "legalName": "Care Health Insurance Ltd",
+  "brand": "Care Health",
+  "aliases": [
+   "Care Health Insurance"
+  ]
+ },
+ {
+  "slug": "star-health-and-allied-insurance-co-ltd",
+  "legalName": "Star Health and Allied Insurance Co. Ltd.",
+  "brand": "Star Health",
+  "aliases": [
+   "Star Health and Allied",
+   "Star Health Insurance"
+  ]
+ },
+ {
+  "slug": "galaxy-health-insurance-company-limited",
+  "legalName": "Galaxy Health Insurance Company Limited",
+  "brand": "Galaxy Health",
+  "aliases": [
+   "Galaxy Health and Allied Insurance Company Limited",
+   "Galaxy Health Insurance"
+  ]
+ },
+ {
+  "slug": "acko-general-insurance-limited",
+  "legalName": "Acko General Insurance Limited",
+  "brand": "Acko General",
+  "aliases": [
+   "Acko"
+  ]
+ },
+ {
+  "slug": "bajaj-general-insurance-limited",
+  "legalName": "Bajaj General Insurance Limited",
+  "brand": "Bajaj General",
+  "aliases": [
+   "Bajaj Allianz General",
+   "Bajaj Allianz General Insurance Company Limited"
+  ]
+ },
+ {
+  "slug": "cholamandalam-ms-general-insurance-company-ltd",
+  "legalName": "Cholamandalam MS General Insurance Company Ltd.",
+  "brand": "Chola MS General",
+  "aliases": [
+   "Cholamandalam MS",
+   "Chola MS"
+  ]
+ },
+ {
+  "slug": "navi-general-insurance-limited",
+  "legalName": "Navi General Insurance Limited",
+  "brand": "Navi General",
+  "aliases": [
+   "Navi"
+  ]
+ },
+ {
+  "slug": "go-digit-general-insurance-limited",
+  "legalName": "Go Digit General Insurance Limited",
+  "brand": "Go Digit General",
+  "aliases": [
+   "Go Digit",
+   "Digit Insurance",
+   "Digit General Insurance"
+  ]
+ },
+ {
+  "slug": "zuno-general-insurance-limited",
+  "legalName": "Zuno General Insurance Limited",
+  "brand": "Zuno General",
+  "aliases": [
+   "Zuno",
+   "Edelweiss General Insurance (former name per search, not site-verified)"
+  ]
+ },
+ {
+  "slug": "future-generali-india-insurance-co-ltd",
+  "legalName": "Future Generali India Insurance Co. Ltd.",
+  "brand": "Future Generali",
+  "aliases": [
+   "Future Generali India"
+  ]
+ },
+ {
+  "slug": "hdfc-ergo-general-insurance-company-ltd",
+  "legalName": "HDFC ERGO General Insurance Company Ltd.",
+  "brand": "HDFC ERGO",
+  "aliases": [
+   "HDFC ERGO General",
+   "HDFC Ergo General"
+  ]
+ },
+ {
+  "slug": "icici-lombard-general-insurance-company-ltd",
+  "legalName": "ICICI Lombard General Insurance Company Ltd.",
+  "brand": "ICICI Lombard",
+  "aliases": [
+   "ICICI Lombard General"
+  ]
+ },
+ {
+  "slug": "iffco-tokio-general-insurance-company-limited",
+  "legalName": "IFFCO-TOKIO General Insurance Company Limited",
+  "brand": "IFFCO Tokio",
+  "aliases": [
+   "IFFCO-Tokio",
+   "IFFCO Tokio General"
+  ]
+ },
+ {
+  "slug": "zurich-kotak-general-insurance-company-india-ltd",
+  "legalName": "Zurich Kotak General Insurance Company (India) Ltd.",
+  "brand": "Zurich Kotak General",
+  "aliases": [
+   "Zurich Kotak"
+  ]
+ },
+ {
+  "slug": "liberty-general-insurance-limited",
+  "legalName": "Liberty General Insurance Limited",
+  "brand": "Liberty General",
+  "aliases": [
+   "Liberty"
+  ]
+ },
+ {
+  "slug": "magma-general-insurance-limited",
+  "legalName": "Magma General Insurance Limited",
+  "brand": "Magma General",
+  "aliases": [
+   "Magma",
+   "Magma HDI General Insurance Company Limited"
+  ]
+ },
+ {
+  "slug": "national-insurance-company-ltd",
+  "legalName": "National Insurance Company Ltd.",
+  "brand": "National Insurance",
+  "aliases": [
+   "National Insurance Company"
+  ]
+ },
+ {
+  "slug": "the-new-india-assurance-company-ltd",
+  "legalName": "The New India Assurance Company Ltd.",
+  "brand": "New India Assurance",
+  "aliases": [
+   "New India"
+  ]
+ },
+ {
+  "slug": "raheja-qbe-general-insurance-co-ltd",
+  "legalName": "Raheja QBE General Insurance Co. Ltd.",
+  "brand": "Raheja QBE",
+  "aliases": [
+   "Raheja QBE General"
+  ]
+ },
+ {
+  "slug": "indusind-general-insurance-company-limited",
+  "legalName": "IndusInd General Insurance Company Limited",
+  "brand": "IndusInd General",
+  "aliases": [
+   "Reliance General",
+   "Reliance General Insurance Company Limited"
+  ]
+ },
+ {
+  "slug": "royal-sundaram-general-insurance-co-ltd",
+  "legalName": "Royal Sundaram General Insurance Co. Ltd.",
+  "brand": "Royal Sundaram",
+  "aliases": [
+   "Royal Sundaram General"
+  ]
+ },
+ {
+  "slug": "sbi-general-insurance-company-ltd",
+  "legalName": "SBI General Insurance Company Ltd.",
+  "brand": "SBI General",
+  "aliases": [
+   "SBI General Insurance"
+  ]
+ },
+ {
+  "slug": "shriram-general-insurance-company-ltd",
+  "legalName": "Shriram General Insurance Company Ltd.",
+  "brand": "Shriram General",
+  "aliases": [
+   "Shriram GI"
+  ]
+ },
+ {
+  "slug": "tata-aig-general-insurance-company-limited",
+  "legalName": "TATA AIG General Insurance Company Limited",
+  "brand": "Tata AIG",
+  "aliases": [
+   "Tata AIG General"
+  ]
+ },
+ {
+  "slug": "the-oriental-insurance-company-ltd",
+  "legalName": "The Oriental Insurance Company Ltd.",
+  "brand": "Oriental Insurance",
+  "aliases": [
+   "The Oriental"
+  ]
+ },
+ {
+  "slug": "united-india-insurance-company-limited",
+  "legalName": "United India Insurance Company Limited",
+  "brand": "United India Insurance",
+  "aliases": [
+   "United India"
+  ]
+ },
+ {
+  "slug": "universal-sompo-general-insurance-company-ltd",
+  "legalName": "Universal Sompo General Insurance Company Ltd.",
+  "brand": "Universal Sompo",
+  "aliases": [
+   "Universal Sompo General"
+  ]
+ },
+ {
+  "slug": "kshema-general-insurance-limited",
+  "legalName": "Kshema General Insurance Limited",
+  "brand": "Kshema General",
+  "aliases": [
+   "Kshema"
+  ]
+ },
+ {
+  "slug": "ecgc-limited",
+  "legalName": "ECGC Limited",
+  "brand": "ECGC",
+  "aliases": [
+   "Export Credit Guarantee Corporation",
+   "ECGC Ltd"
+  ]
+ },
+ {
+  "slug": "agriculture-insurance-company-of-india-ltd",
+  "legalName": "Agriculture Insurance Company of India Ltd.",
+  "brand": "AIC",
+  "aliases": [
+   "Agriculture Insurance Company",
+   "AIC of India"
+  ]
+ },
+ {
+  "slug": "narayana-health-insurance-limited",
+  "legalName": "Narayana Health Insurance Limited",
+  "brand": "Narayana Health Insurance",
+  "aliases": [
+   "Narayana Health",
+   "Aditi"
+  ]
+ },
+ {
+  "slug": "prudential-hcl-health-insurance-limited",
+  "legalName": "Prudential HCL Health Insurance Limited",
+  "brand": "Prudential HCL Health",
+  "aliases": [
+   "Prudential Health India"
+  ]
+ }
+]
