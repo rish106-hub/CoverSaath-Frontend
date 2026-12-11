@@ -126,8 +126,8 @@
   .waitV { grid-column: 1 / -1; text-align: left; }
 }
 
-/* Phones: the scrollbar stays visible as the cue that the cover table scrolls sideways, and column labels wrap so "Personal top-up" is not cut at rest. */
+/* Phones: the cover table is sized to fit a 375px screen so it needs no sideways scroll; overflow-x stays as a fallback for narrower screens, and column labels wrap so "Personal top-up" is not cut. */
 @media (max-width: 599px) {
-  .matrix { overflow-x: auto; scrollbar-width: thin; padding-bottom: 8px; }
-  .colHead { white-space: normal; min-width: 96px; }
+  .matrix { grid-template-columns: 88px repeat(3, minmax(72px, 1fr)); gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 8px; }
+  .colHead { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
 }
