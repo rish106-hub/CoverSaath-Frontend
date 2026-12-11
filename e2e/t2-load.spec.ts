@@ -6,15 +6,11 @@ test.use({ channel: "chrome" });
 
 const ROUTES = ["/home", "/policies", "/chat"];
 
-// Mock access: the sign-in screen at the root, phone way in; the mock takes any six digits as the code, same steps as e2e/journey.spec.ts.
+// Mock access: the front door at the root; the mock Google button signs in and lands on /welcome.
 async function signIn(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Mobile number").fill("9876543210");
-  await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByRole("heading", { name: "Enter the code", level: 1 })).toBeVisible();
-  await page.getByLabel("Digit 1").click();
-  await page.keyboard.type("123456");
-  await expect(page.getByRole("heading", { name: "You’re in.", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: /Continue with Google/ }).click();
+  await page.waitForURL(/\/welcome/);
 }
 
 async function slowApi(page: Page, ms = 800) {

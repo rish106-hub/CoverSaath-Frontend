@@ -1,7 +1,9 @@
-/* Frame for the public legal pages (Privacy, Terms, Contact). */
-.page { min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font-family: var(--font-sans); }
-.head, .foot { max-width: 1184px; width: 100%; margin: 0 auto; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
-.foot { border-top: 1px solid var(--line); font-size: var(--fs-13); color: var(--graphite); margin-top: auto; }
-.foot nav { display: flex; gap: 20px; }
-.brand { font: 500 var(--fs-24) var(--font-serif); color: var(--ink); text-decoration: none; }
-.main { max-width: 720px; width: 100%; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 16px; line-height: 1.6; }
+/* Frame for the public legal pages (Privacy, Terms, Contact), in the Still Water look: --sw-* tokens only. */
+.page { min-height: 100vh; display: flex; flex-direction: column; background: var(--sw-page); color: var(--sw-ink); font-family: var(--sw-font); font-size: 18px; }
+.head, .foot { max-width: 720px; width: 100%; margin: 0 auto; padding: var(--sw-s3); display: flex; justify-content: space-between; align-items: center; gap: var(--sw-s2); }
+.actions { display: flex; align-items: center; gap: var(--sw-s1); }
+.foot { border-top: 1px solid var(--sw-t3); font-size: 16px; color: var(--sw-ink2); margin-top: auto; }
+.foot nav { display: flex; gap: var(--sw-s3); }
+.foot a { color: var(--sw-harbour); }
+.main { max-width: 720px; width: 100%; margin: 0 auto; padding: var(--sw-s4) var(--sw-s3) var(--sw-s8); display: flex; flex-direction: column; gap: var(--sw-s2); line-height: 1.6; }
+.main h1 { font-size: 32px; font-weight: 600; margin: 0; }

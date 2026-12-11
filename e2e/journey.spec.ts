@@ -12,18 +12,13 @@ test("profile, one schedule PDF, go-ahead, clause question with citation", async
   const backendCalls: string[] = [];
   page.on("request", (r) => { if (/\/api\/v1\//.test(r.url())) backendCalls.push(r.url()); });
 
-  // Sign in with a phone number: the mock accepts any six digits as the code. The page moves on by its own link, not by a reload (mock state lives in the page).
+  // Sign in through the one front door: the mock Google button signs in and the page moves on by its own navigation (mock state lives in the page).
   await page.goto("/");
-  await page.getByRole("tab", { name: "Phone" }).click();
-  await page.getByLabel("Mobile number").fill("9876543210");
-  await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByRole("heading", { name: "Enter the code", level: 1 })).toBeVisible();
-  await page.getByLabel("Digit 1").click();
-  await page.keyboard.type("123456");
-  await expect(page.getByRole("heading", { name: "You’re in.", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: /Continue with Google/ }).click();
+  await page.waitForURL(/\/welcome/);
 
   // One upload: the schedule makes the cover. There is no second slot.
-  await page.getByRole("link", { name: "Add my policy" }).click();
+  await page.getByRole("link", { name: "1. Add your policy" }).click();
   await page.waitForURL(/\/covers\/add/);
   await expect(page.getByRole("heading", { name: "Can Knowvia read your policy?" })).toBeVisible();
   await page.getByRole("button", { name: "Yes, read my policy" }).click();

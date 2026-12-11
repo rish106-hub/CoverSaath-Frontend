@@ -1,7 +1,7 @@
-import { SignIn } from "@/components/public/SignIn";
+import { FrontDoor } from "@/components/frontdoor";
 
 export const metadata = { title: "Knowvia" };
 
 export default function Page() {
-  return <SignIn />;
+  return <FrontDoor />;
 }
