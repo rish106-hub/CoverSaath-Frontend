@@ -104,7 +104,7 @@ export function AddMemberSheet({ onClose, onSent, onAdded }: { onClose: () => vo
             </div>
             <div className={styles.twoCol}>
               <label className={styles.field}>
-                Name
+                <span className={styles.fieldLabel}>Name</span>
                 <input ref={nameRef} className={styles.input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" aria-invalid={!!errors.name} aria-describedby={errors.name ? "am-name-err" : undefined} />
                 {errors.name ? <span id="am-name-err" className={styles.err} role="alert">{errors.name}</span> : null}
               </label>

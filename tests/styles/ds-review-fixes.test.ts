@@ -73,3 +73,26 @@ describe("review fixes round 3: phone widths and Saathi", () => {
     expect(css("src/components/ui/SegmentedNav.module.css")).toMatch(/max-width:\s*599px\)\s*\{[\s\S]*scrollbar-width:\s*none/);
   });
 });
+
+describe("review fixes round 4: visible secondary buttons and chips (WCAG 1.4.11)", () => {
+  it("secondary buttons rest on ground with a field-border outline", () => {
+    const source = css("src/styles/app-controls.css");
+    expect(source).toMatch(/:where\(\[data-btn="secondary"\][^{]*\)\s*\{[^}]*background:\s*var\(--ds-ground\)/);
+    expect(source).toMatch(/:is\(\[data-btn="secondary"\][^{]*\)\s*\{\s*border:\s*1px solid var\(--ds-field-border\)/);
+  });
+  it.each(["src/components/family/family.module.css", "src/components/money/money.module.css"])("%s unselected chips are outlined and never wrap", (file) => {
+    expect(css(file)).toMatch(/\n\.chip\s*\{[^}]*border:\s*1px solid var\(--ds-field-border\)[^}]*background:\s*var\(--ds-ground\)[^}]*white-space:\s*nowrap/);
+  });
+  it("the Still Water chip is outlined on the app surface only", () => {
+    expect(css("src/components/sw/sw.module.css")).toMatch(/:global\(\[data-surface="app"\]\) \.chip:not\(\.chipSelected\)\s*\{[^}]*border-color:\s*var\(--ds-field-border\)/);
+  });
+  it("the phone segmented nav snaps tabs to the start edge", () => {
+    const source = css("src/components/ui/SegmentedNav.module.css");
+    expect(source).toMatch(/max-width:\s*599px\)\s*\{[\s\S]*scroll-snap-type:\s*x mandatory/);
+    expect(source).toMatch(/scroll-padding-inline:\s*4px/);
+    expect(source).toMatch(/scroll-snap-align:\s*start/);
+  });
+  it("the family Name input has no focus ring of its own", () => {
+    expect(css("src/components/family/family.module.css")).not.toMatch(/\.input:focus/);
+  });
+});

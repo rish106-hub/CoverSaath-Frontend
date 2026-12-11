@@ -24,8 +24,10 @@
   background: var(--ds-blue-hover); color: var(--ds-on-blue); filter: none;
 }
 
-/* Secondary: panel fill, normal text. The resting rule uses :where() so module state rules (pressed, listening, needs change) keep winning; the hover rule stays :is() to beat app-theme.css:138. */
-[data-surface="app"] :where([data-btn="secondary"], .k-btn:not(.k-btn--primary)) { background: var(--ds-panel); color: var(--ds-text); }
+/* Secondary: ground fill with a field-border outline (3:1 on ground, panel and hover surfaces, WCAG 1.4.11), so it stays visible on cards that share the panel fill. The fill rule uses :where() so module state rules (pressed, listening, needs change) keep winning; the hover rule stays :is() to beat app-theme.css:138. */
+[data-surface="app"] :where([data-btn="secondary"], .k-btn:not(.k-btn--primary)) { background: var(--ds-ground); color: var(--ds-text); }
+/* The outline needs :is(): the base rule's `border: 0` is (0,2,0) and would beat a :where() rule. */
+[data-surface="app"] :is([data-btn="secondary"], .k-btn:not(.k-btn--primary)) { border: 1px solid var(--ds-field-border); }
 [data-surface="app"] :is([data-btn="secondary"], .k-btn:not(.k-btn--primary)):not(:disabled):not([aria-disabled="true"]):hover {
   background: var(--ds-panel-hover); color: var(--ds-text); filter: none;
 }
