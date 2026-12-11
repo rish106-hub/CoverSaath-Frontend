@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adapters } from "@/adapters";
-import { ANALYTICS_CONSENT_EVENT } from "@/adapters/privacy";
+import { ANALYTICS_CONSENT_EVENT, memberPrivacy } from "@/adapters/privacy";
+import type { MemberRecord } from "@/adapters/scenarios";
+import { SwButton, SwChip } from "@/components/sw";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SectionHeading } from "@/components/type";
 import { Switch } from "@/components/ui";
@@ -22,7 +24,9 @@ const dateText = (iso: string) => {
 };
 const failText = (e: unknown, what: string) => (e && typeof e === "object" && (e as { code?: unknown }).code === "DEMO_READ_ONLY" ? "This is a demo household, so this is turned off." : `Could not ${what}. Try again.`);
 
-/** Settings > Your data: download, withdraw each permission, usage analytics, delete the household. */
+const ERASE_WORD = "DELETE";
+
+/** Settings > Your data: download, one person's data, withdraw each permission, usage analytics, delete the household. */
 export function YourDataView() {
   const router = useRouter();
   const [consents, setConsents] = useState<Consent[]>([]);
@@ -30,6 +34,10 @@ export function YourDataView() {
   const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [members, setMembers] = useState<MemberRecord[]>([]);
+  const [personId, setPersonId] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
+  const [personNotice, setPersonNotice] = useState<string | null>(null);
   const act = useSingleFlight();
 
   const loadAll = useCallback(() => {
@@ -42,6 +50,8 @@ export function YourDataView() {
       },
       () => setLoad("failed"),
     );
+    // Separate from the page load: a failed member list hides only its own section, never the permissions.
+    adapters.members.list().then(setMembers, () => setMembers([]));
   }, []);
   useEffect(() => {
     // Data comes from the backend after mount.
@@ -64,6 +74,46 @@ export function YourDataView() {
         URL.revokeObjectURL(url);
       } catch (e) {
         setNotice(failText(e, "download your data"));
+      }
+    });
+
+  const person = members.find((m) => m.id === personId) ?? null;
+  const choosePerson = (id: string) => {
+    setPersonId(id === personId ? null : id);
+    setTyped("");
+    setPersonNotice(null);
+  };
+
+  const downloadPerson = (m: MemberRecord) =>
+    act.run(async () => {
+      setPersonNotice(null);
+      try {
+        const file = await memberPrivacy.exportMember(m.id);
+        const url = URL.createObjectURL(file);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "knowvia-person-data.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        setPersonNotice(failText(e, `download ${m.name}'s data`));
+      }
+    });
+
+  const erasePerson = (m: MemberRecord) =>
+    act.run(async () => {
+      setPersonNotice(null);
+      try {
+        // Says only what the backend confirmed: "erased", or erasure started with files still being removed.
+        const done = await memberPrivacy.eraseMember(m.id, typed);
+        setPersonNotice(done.status === "erased" ? `${m.name}'s data has been erased.` : `Erasing ${m.name}'s data has started. ${done.pending} stored ${done.pending === 1 ? "file is" : "files are"} still being removed.`);
+        setMembers((list) => list.filter((x) => x.id !== m.id));
+        setPersonId(null);
+        setTyped("");
+      } catch (e) {
+        setPersonNotice(failText(e, `erase ${m.name}'s data`));
       }
     });
 
@@ -128,6 +178,36 @@ export function YourDataView() {
         <div className={s.row}>
           <span className={s.small}>Everything Knowvia holds for your household, as one file.</span>
           <button type="button" className="k-btn k-btn--primary" onClick={download} disabled={act.busy}>Download my data</button>
+        </div>
+      </SectionHeading>
+
+      <SectionHeading title="One person's data">
+        <div className={s.rows}>
+          {members.length === 0 ? <p className={s.small}>No one is listed in your household yet.</p> : null}
+          {members.length > 0 ? (
+            <div className={s.row} role="group" aria-label="Choose a person">
+              {members.map((m) => (
+                <SwChip key={m.id} selected={m.id === personId} onSelect={() => choosePerson(m.id)}>{m.name}</SwChip>
+              ))}
+            </div>
+          ) : null}
+          {person ? (
+            <div className={s.row}>
+              <span className={s.small}>Everything held about {person.name}, as one file.</span>
+              <SwButton variant="secondary" onClick={() => downloadPerson(person)} disabled={locked} aria-label={`Download ${person.name}'s data`}>Download</SwButton>
+            </div>
+          ) : null}
+          {person && !person.isOwner && !person.isYou ? (
+            <div className={s.row}>
+              <label className={s.small}>
+                Type {ERASE_WORD} to erase {person.name}&apos;s data. This cannot be undone.{" "}
+                <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" aria-label={`Type ${ERASE_WORD} to erase ${person.name}'s data`} />
+              </label>
+              <SwButton variant="secondary" onClick={() => erasePerson(person)} disabled={locked || typed !== ERASE_WORD} aria-label={`Erase ${person.name}'s data`}>Erase</SwButton>
+            </div>
+          ) : null}
+          {person && (person.isOwner || person.isYou) ? <p className={s.small}>To remove your own data, use Delete my household below.</p> : null}
+          {personNotice ? <p className={s.small} role="alert">{personNotice}</p> : null}
         </div>
       </SectionHeading>
 

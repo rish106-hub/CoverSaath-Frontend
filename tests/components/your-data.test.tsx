@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn(), 
 import { adapters } from "@/adapters";
 import { AdapterError } from "@/adapters/types";
 import { resetMockPrivacy } from "@/adapters/mock/privacy";
-import { backendPrivacy } from "@/adapters/privacy";
+import { backendPrivacy, memberPrivacy } from "@/adapters/privacy";
 import { YourDataView } from "@/components/privacy/YourDataView";
 import { PRIVACY_CONTACT } from "@/lib/privacy-contact";
 
@@ -168,5 +168,99 @@ describe("A2F analytics withdrawal and the permission rows", () => {
     expect(screen.queryByRole("button", { name: "Withdraw Usage analytics" })).toBeNull();
     expect(screen.getAllByRole("button", { name: /^Withdraw / })).toHaveLength(1);
     expect(screen.getByRole("switch", { name: "Usage analytics" })).toBeInTheDocument();
+  });
+});
+
+// T4: "One person's data". Member list is faked on the mock adapter; export and erase are spied, so no request leaves the test.
+describe("T4 one person's data", () => {
+  const MEMBERS = [
+    { id: "o1", name: "Owner One", relation: null, ageYears: null, isOwner: true, isYou: true },
+    { id: "m2", name: "Asha Test", relation: "Spouse", ageYears: 34, isOwner: false, isYou: false },
+  ];
+  const readyWithMembers = async () => {
+    vi.spyOn(adapters.members, "list").mockResolvedValue(MEMBERS);
+    await ready();
+    await screen.findByRole("button", { name: "Asha Test" });
+  };
+
+  it("adds a One person's data section with one chip per member", async () => {
+    await readyWithMembers();
+    expect(screen.getByRole("heading", { name: "One person's data" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Owner One" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Asha Test" })).toBeInTheDocument();
+  });
+
+  it("downloads one person's file through member export and names it without an id", async () => {
+    const exportMember = vi.spyOn(memberPrivacy, "exportMember").mockResolvedValue(new Blob(["{}"]));
+    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:test"), revokeObjectURL: vi.fn() });
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    await readyWithMembers();
+    fireEvent.click(screen.getByRole("button", { name: "Asha Test" }));
+    fireEvent.click(screen.getByRole("button", { name: "Download Asha Test's data" }));
+    await waitFor(() => expect(exportMember).toHaveBeenCalledTimes(1));
+    expect(exportMember).toHaveBeenCalledWith("m2");
+    expect(names).toEqual(["knowvia-person-data.json"]);
+  });
+
+  it("erase stays off until DELETE is typed, then calls member erase once with the typed word", async () => {
+    const eraseMember = vi.spyOn(memberPrivacy, "eraseMember").mockResolvedValue({ status: "erased", pending: 0 });
+    await readyWithMembers();
+    fireEvent.click(screen.getByRole("button", { name: "Asha Test" }));
+    const erase = screen.getByRole("button", { name: "Erase Asha Test's data" });
+    expect(erase).toBeDisabled();
+    const box = screen.getByRole("textbox", { name: "Type DELETE to erase Asha Test's data" });
+    for (const wrong of ["delete", "DELET", "DELETE "]) {
+      fireEvent.change(box, { target: { value: wrong } });
+      expect(erase).toBeDisabled();
+    }
+    fireEvent.click(erase);
+    expect(eraseMember).not.toHaveBeenCalled();
+    fireEvent.change(box, { target: { value: "DELETE" } });
+    fireEvent.click(erase);
+    await waitFor(() => expect(eraseMember).toHaveBeenCalledTimes(1));
+    expect(eraseMember).toHaveBeenCalledWith("m2", "DELETE");
+    expect(await screen.findByText("Asha Test's data has been erased.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Asha Test" })).toBeNull();
+    expect(push).not.toHaveBeenCalled(); // a person's erasure never signs the household out
+  });
+
+  it("says erasure has started, with the count, when the backend reports pending files", async () => {
+    vi.spyOn(memberPrivacy, "eraseMember").mockResolvedValue({ status: "erasure_pending_storage", pending: 2 });
+    await readyWithMembers();
+    fireEvent.click(screen.getByRole("button", { name: "Asha Test" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Type DELETE to erase Asha Test's data" }), { target: { value: "DELETE" } });
+    fireEvent.click(screen.getByRole("button", { name: "Erase Asha Test's data" }));
+    expect(await screen.findByText(/has started\. 2 stored files are still being removed/)).toBeInTheDocument();
+    expect(screen.queryByText(/has been erased/)).toBeNull();
+  });
+
+  it("keeps the person and says so when erasure fails", async () => {
+    vi.spyOn(memberPrivacy, "eraseMember").mockRejectedValue(new AdapterError("BACKEND_UNREACHABLE", true));
+    await readyWithMembers();
+    fireEvent.click(screen.getByRole("button", { name: "Asha Test" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Type DELETE to erase Asha Test's data" }), { target: { value: "DELETE" } });
+    fireEvent.click(screen.getByRole("button", { name: "Erase Asha Test's data" }));
+    expect(await screen.findByText("Could not erase Asha Test's data. Try again.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Asha Test" })).toBeInTheDocument();
+  });
+
+  it("the owner member has no Erase control", async () => {
+    await readyWithMembers();
+    fireEvent.click(screen.getByRole("button", { name: "Owner One" }));
+    expect(screen.getByRole("button", { name: "Download Owner One's data" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Erase / })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: /Type DELETE/ })).toBeNull();
+    expect(screen.getByText(/Delete my household below/)).toBeInTheDocument();
+  });
+
+  it("a failed member list hides only that section, not the permissions", async () => {
+    vi.spyOn(adapters.members, "list").mockRejectedValue(new AdapterError("BACKEND_UNREACHABLE", true));
+    await ready();
+    expect(screen.getByRole("button", { name: "Withdraw Reading your policy documents" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Asha Test" })).toBeNull();
+    expect(screen.queryByText(/Could not load your data settings/)).toBeNull();
   });
 });
