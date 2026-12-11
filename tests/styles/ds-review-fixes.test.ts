@@ -98,4 +98,14 @@ describe("review fixes round 4: visible secondary buttons and chips (WCAG 1.4.11
   it("the family Name input has no focus ring of its own", () => {
     expect(css("src/components/family/family.module.css")).not.toMatch(/\.input:focus/);
   });
+  it("the label focus ring skips text-type fields, so only the input's own ring shows", () => {
+    const source = css("src/styles/app-theme.css");
+    expect(source).toMatch(/\.kv-app label:has\(input:focus-visible:not\(\[type="text"\], \[type="email"\], \[type="tel"\], \[type="number"\], \[type="search"\], \[type="date"\], :not\(\[type\]\)\)\)\s*\{\s*outline:\s*2px solid var\(--harbour\)/);
+    expect(source).not.toMatch(/label:has\(input:focus-visible\)\s*\{/);
+  });
+  it("pressed controls hover to calm tokens, never a saturated fill", () => {
+    const source = css("src/styles/app-theme.css");
+    expect(source).toMatch(/\[aria-pressed\]:not\(\[aria-pressed="true"\]\):not\(\.k-btn\):hover\s*\{\s*background-color:\s*var\(--ds-panel-hover\)/);
+    expect(source).toMatch(/\[aria-pressed="true"\]:not\(\.k-btn\):hover\s*\{\s*background-color:\s*var\(--ds-blue-soft\);\s*color:\s*var\(--ds-blue\)/);
+  });
 });
