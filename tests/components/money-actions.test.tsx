@@ -145,3 +145,95 @@ describe("dues on /money", () => {
     else expect(markPaid).not.toBeNull();
   });
 });
+
+describe("Add a due date pre-fill from the policy", () => {
+  const period = (startIso: string) => ({ factKey: "policy_period", value: { startIso, endIso: "2027-06-16", days: 365 }, status: "extracted_unverified" });
+  const premium = (amountMinor: number) => ({ factKey: "premium_total", value: { amountMinor, currency: "INR" }, status: "extracted_unverified" });
+  const summary = (name: string, startIso: string | null, amountMinor: number | null) => ({
+    productName: name, insurerName: "Acme",
+    policyPeriod: startIso ? period(startIso) : null,
+    premium: amountMinor === null ? null : premium(amountMinor),
+  });
+  function seedHoldings(holdings: { id: string; summary: unknown }[]) {
+    vi.spyOn(backendCovers, "premiums").mockResolvedValue([]);
+    vi.spyOn(backendCovers, "premiumDues").mockResolvedValue([]);
+    vi.spyOn(backendCovers, "holdingsView").mockResolvedValue({ holdings, creationIssues: [] } as never);
+  }
+  const formOf = async () => await screen.findByRole("form", { name: "Add a due date" });
+
+  it("fills the date one year after the period start and the last premium, with source lines", async () => {
+    seedHoldings([{ id: "h1", summary: summary("Care Plus", "2026-06-17", 4731300) }]);
+    render(<RealMoney />);
+    const form = await formOf();
+    expect(within(form).getByLabelText(/Due on/)).toHaveValue("2027-06-17");
+    expect(within(form).getByLabelText(/Amount in rupees/)).toHaveValue("47313");
+    expect(within(form).getByText("From your policy")).toBeInTheDocument();
+    expect(within(form).getByText("Last premium from your policy. The renewal amount can change.")).toBeInTheDocument();
+  });
+
+  it("a 29 Feb start becomes 28 Feb the next year", async () => {
+    seedHoldings([{ id: "h1", summary: summary("Care Plus", "2028-02-29", 100000) }]);
+    render(<RealMoney />);
+    expect(within(await formOf()).getByLabelText(/Due on/)).toHaveValue("2029-02-28");
+  });
+
+  it("keeps paise when they are not zero", async () => {
+    seedHoldings([{ id: "h1", summary: summary("Care Plus", "2026-06-17", 1250050) }]);
+    render(<RealMoney />);
+    expect(within(await formOf()).getByLabelText(/Amount in rupees/)).toHaveValue("12500.50");
+  });
+
+  it("changing the policy chip resets untouched fields to that policy's defaults", async () => {
+    seedHoldings([
+      { id: "h1", summary: summary("Care Plus", "2026-06-17", 4731300) },
+      { id: "h2", summary: summary("Star Basic", "2026-09-01", 900000) },
+    ]);
+    render(<RealMoney />);
+    const form = await formOf();
+    expect(within(form).getByLabelText(/Due on/)).toHaveValue("");
+    fireEvent.click(within(form).getByRole("button", { name: /Care Plus/ }));
+    expect(within(form).getByLabelText(/Due on/)).toHaveValue("2027-06-17");
+    fireEvent.click(within(form).getByRole("button", { name: /Star Basic/ }));
+    expect(within(form).getByLabelText(/Due on/)).toHaveValue("2027-09-01");
+    expect(within(form).getByLabelText(/Amount in rupees/)).toHaveValue("9000");
+  });
+
+  it("changing the policy chip keeps a field the person already edited", async () => {
+    seedHoldings([
+      { id: "h1", summary: summary("Care Plus", "2026-06-17", 4731300) },
+      { id: "h2", summary: summary("Star Basic", "2026-09-01", 900000) },
+    ]);
+    render(<RealMoney />);
+    const form = await formOf();
+    fireEvent.click(within(form).getByRole("button", { name: /Care Plus/ }));
+    fireEvent.change(within(form).getByLabelText(/Amount in rupees/), { target: { value: "50000" } });
+    fireEvent.click(within(form).getByRole("button", { name: /Star Basic/ }));
+    expect(within(form).getByLabelText(/Amount in rupees/)).toHaveValue("50000");
+    expect(within(form).queryByText(/Last premium from your policy/)).not.toBeInTheDocument();
+    expect(within(form).getByLabelText(/Due on/)).toHaveValue("2027-09-01");
+  });
+
+  it("leaves a missing or unreadable period and premium empty with no source line", async () => {
+    seedHoldings([{ id: "h1", summary: { productName: "Care Plus", insurerName: "Acme", policyPeriod: { factKey: "policy_period", value: { startIso: "soon" }, status: "extracted_unverified" }, premium: { factKey: "premium_total", value: null, status: "unknown" } } }]);
+    render(<RealMoney />);
+    const form = await formOf();
+    expect(within(form).getByLabelText(/Due on/)).toHaveValue("");
+    expect(within(form).getByLabelText(/Amount in rupees/)).toHaveValue("");
+    expect(within(form).queryByText("From your policy")).not.toBeInTheDocument();
+    expect(within(form).queryByText(/Last premium/)).not.toBeInTheDocument();
+  });
+
+  it("nothing is saved on load, and after Add the fields return to the defaults", async () => {
+    seedHoldings([{ id: "h1", summary: summary("Care Plus", "2026-06-17", 4731300) }]);
+    const add = vi.spyOn(backendCovers, "addPremiumDue").mockResolvedValue(due());
+    render(<RealMoney />);
+    const form = await formOf();
+    expect(add).not.toHaveBeenCalled();
+    fireEvent.change(within(form).getByLabelText(/Amount in rupees/), { target: { value: "50000" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Add due date" }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith({ holdingId: "h1", dueOn: "2027-06-17", amountPaise: 5000000 }));
+    await waitFor(() => expect(within(screen.getByRole("form", { name: "Add a due date" })).getByLabelText(/Amount in rupees/)).toHaveValue("47313"));
+    expect(within(screen.getByRole("form", { name: "Add a due date" })).getByLabelText(/Due on/)).toHaveValue("2027-06-17");
+    expect(screen.getByText("Last premium from your policy. The renewal amount can change.")).toBeInTheDocument();
+  });
+});

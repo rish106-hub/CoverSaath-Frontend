@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { backendCovers } from "@/adapters/covers";
-import type { PremiumView, DueView } from "@/adapters/covers-contract";
+import type { PremiumView, DueView, HoldingSummary } from "@/adapters/covers-contract";
 import { errorText } from "@/adapters/documents-contract";
-import { codeOf } from "@/adapters/real-policy";
+import { codeOf, headlinesOf } from "@/adapters/real-policy";
+import { rupeesOfMoney } from "@/lib/real-cover";
 import { paiseFrom } from "@/components/covers/DeclarationsView";
 import { SwButton, SwChip } from "@/components/sw";
 import { DueRow } from "./DueRow";
@@ -17,19 +18,68 @@ import styles from "./money.module.css";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const rs = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
 
-type Data = { premiums: PremiumView[]; dues: DueView[]; names: Record<string, string> };
+/** What the policy itself prints for a new due: the period start (as the next anniversary) and the last premium. Either may be absent. */
+type DueDefaults = { dueOn: string | null; amount: string | null };
+type Data = { premiums: PremiumView[]; dues: DueView[]; names: Record<string, string>; defaults: Record<string, DueDefaults> };
+
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
+
+/**
+ * One calendar year after the policy start, as YYYY-MM-DD. The year before the next period begins is the renewal date; a 29 Feb start has
+ * no 29 Feb next year, so it becomes 28 Feb.
+ */
+export function anniversaryOf(startIso: string): string | null {
+  const m = ISO_DAY.exec(startIso);
+  if (!m) return null;
+  const year = Number(m[1]) + 1;
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1) return null;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (day > daysInMonth && !(month === 2 && day === 29)) return null;
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(Math.min(day, daysInMonth)).padStart(2, "0")}`;
+}
+
+/**
+ * Defaults from a holding summary. The shared headline readers decide whether a headline is readable (a missing, unknown or conflicting
+ * one is skipped); only then are the typed values read. The fact status is never shown or upgraded here.
+ */
+export function dueDefaultsOf(summary: HoldingSummary | null | undefined): DueDefaults {
+  const readable = new Set(headlinesOf(summary).filter((h) => h.tone !== "missing" && h.tone !== "review").map((h) => h.key));
+  let dueOn: string | null = null;
+  const period = summary?.policyPeriod?.value;
+  if (readable.has("policy_period") && typeof period === "object" && period !== null) {
+    const start = (period as { startIso?: unknown }).startIso;
+    dueOn = typeof start === "string" ? anniversaryOf(start) : null;
+  }
+  let amount: string | null = null;
+  const rupees = readable.has("premium_total") ? rupeesOfMoney(summary?.premium?.value) : null;
+  if (rupees !== null && rupees > 0) amount = Number.isInteger(rupees) ? String(rupees) : rupees.toFixed(2);
+  return { dueOn, amount };
+}
 
 /** Picks a policy by chip, a date and an amount, then stores a premium due. A repeat for the same policy and day returns the existing due. */
-function AddDueForm({ names, onAdded }: { names: Record<string, string>; onAdded: () => void }) {
+function AddDueForm({ names, defaults, onAdded }: { names: Record<string, string>; defaults: Record<string, DueDefaults>; onAdded: () => void }) {
   const holdingIds = Object.keys(names);
-  const [holdingId, setHoldingId] = useState<string | null>(holdingIds.length === 1 ? holdingIds[0]! : null);
-  const [dueOn, setDueOn] = useState("");
-  const [amount, setAmount] = useState("");
+  const firstId = holdingIds.length === 1 ? holdingIds[0]! : null;
+  const [holdingId, setHoldingId] = useState<string | null>(firstId);
+  const [dueOn, setDueOn] = useState(firstId ? defaults[firstId]?.dueOn ?? "" : "");
+  const [amount, setAmount] = useState(firstId ? defaults[firstId]?.amount ?? "" : "");
+  // A field the person typed in keeps their value when the policy chip changes; only untouched fields follow the policy.
+  const [dueOnEdited, setDueOnEdited] = useState(false);
+  const [amountEdited, setAmountEdited] = useState(false);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   if (holdingIds.length === 0) return null;
   const paise = paiseFrom(amount);
   const ready = holdingId !== null && dueOn !== "" && paise !== null;
+  const current = holdingId ? defaults[holdingId] : undefined;
+
+  function pick(id: string) {
+    setHoldingId(id);
+    if (!dueOnEdited) setDueOn(defaults[id]?.dueOn ?? "");
+    if (!amountEdited) setAmount(defaults[id]?.amount ?? "");
+  }
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -38,8 +88,11 @@ function AddDueForm({ names, onAdded }: { names: Record<string, string>; onAdded
     setCode(null);
     try {
       await backendCovers.addPremiumDue({ holdingId, dueOn, amountPaise: paise });
-      setDueOn("");
-      setAmount("");
+      // Back to the policy's defaults, not to empty, so the next due starts from the same honest pre-fill.
+      setDueOn(current?.dueOn ?? "");
+      setAmount(current?.amount ?? "");
+      setDueOnEdited(false);
+      setAmountEdited(false);
       onAdded();
     } catch (err) {
       setCode(codeOf(err));
@@ -53,11 +106,17 @@ function AddDueForm({ names, onAdded }: { names: Record<string, string>; onAdded
       <b>Add a due date</b>
       {code ? <p className={styles.toast} role="alert">{errorText(code)}</p> : null}
       <div className={styles.remind} role="group" aria-label="Policy">
-        {holdingIds.map((id) => <SwChip key={id} selected={holdingId === id} onSelect={() => setHoldingId(id)}>{names[id]}</SwChip>)}
+        {holdingIds.map((id) => <SwChip key={id} selected={holdingId === id} onSelect={() => pick(id)}>{names[id]}</SwChip>)}
       </div>
       <div className={styles.remind}>
-        <label>Due on <input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} required /></label>
-        <label>Amount in rupees <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" required /></label>
+        <div className={styles.field}>
+          <label>Due on <input type="date" value={dueOn} onChange={(e) => { setDueOn(e.target.value); setDueOnEdited(true); }} required /></label>
+          {!dueOnEdited && current?.dueOn && dueOn === current.dueOn ? <span className={styles.source}>From your policy</span> : null}
+        </div>
+        <div className={styles.field}>
+          <label>Amount in rupees <input inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setAmountEdited(true); }} autoComplete="off" required /></label>
+          {!amountEdited && current?.amount && amount === current.amount ? <span className={styles.source}>Last premium from your policy. The renewal amount can change.</span> : null}
+        </div>
         <SwButton type="submit" disabled={busy || !ready}>Add due date</SwButton>
       </div>
     </form>
@@ -76,8 +135,12 @@ export function RealMoney() {
       ([premiums, dues, hv]) => {
         if (!live) return;
         const names: Record<string, string> = {};
-        for (const h of hv?.holdings ?? []) names[h.id] = [h.summary?.productName, h.summary?.insurerName].filter(Boolean).join(" · ") || "Your policy";
-        setData({ premiums, dues, names });
+        const defaults: Record<string, DueDefaults> = {};
+        for (const h of hv?.holdings ?? []) {
+          names[h.id] = [h.summary?.productName, h.summary?.insurerName].filter(Boolean).join(" · ") || "Your policy";
+          defaults[h.id] = dueDefaultsOf(h.summary);
+        }
+        setData({ premiums, dues, names, defaults });
         setCode(null);
       },
       (e) => { if (live) setCode(codeOf(e)); },
@@ -102,7 +165,7 @@ export function RealMoney() {
     return (
       <>
         <EmptyState title="No money activity yet" body="Premiums you record and dues that are expected show here once your policy is read." />
-        <AddDueForm names={data.names} onAdded={reload} />
+        <AddDueForm names={data.names} defaults={data.defaults} onAdded={reload} />
       </>
     );
   }
@@ -127,7 +190,7 @@ export function RealMoney() {
           <div className={styles.col}>
             {data.dues.length === 0 ? <div className={styles.dash}><b>No dues yet</b><span>Dues you add for a policy show here.</span></div> : null}
             {data.dues.map((d) => <DueRow key={d.id} due={d} policyName={nameOf(d.holdingId)} onChanged={reload} />)}
-            <AddDueForm names={data.names} onAdded={reload} />
+            <AddDueForm names={data.names} defaults={data.defaults} onAdded={reload} />
           </div>
         </SectionHeading>
 

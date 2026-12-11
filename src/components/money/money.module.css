@@ -104,3 +104,6 @@
 @keyframes fly { 0% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rc { animation: none; } }
 @media (max-width: 560px) { .months { gap: 3px; } .month { min-width: 0; } }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.source { font: var(--type-label); color: var(--graphite); }
