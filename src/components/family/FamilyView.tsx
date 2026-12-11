@@ -142,6 +142,25 @@ export function FamilyView() {
             </div>
           ))}
         </div>
+        {/* Phones get a per-person list because four grid columns do not fit 375px without breaking words. */}
+        <div className={styles.phoneList}>
+          {familyPeople.map((p, k) => (
+            <div key={p.id} className={styles.phonePerson}>
+              <span className={styles.rowHead} data-on={k === sel}><span className={styles.avatarSm}>{p.initials}</span>{details[p.id].name}</span>
+              {p.has.map((h, i) => (
+                <div key={i} className={styles.phoneLine} data-tone={POLICY_TONE[i]}>
+                  <span className={styles.colName}>{familyPolicies[i].name}</span>
+                  <span className={styles.phoneStatus} data-tone={POLICY_TONE[i]}>
+                    <span className={styles.swatch} data-on={h ? "" : undefined} />
+                    <span><span className={styles.cellT}>{h ? "Covered" : "Not on this policy"}</span>{h ? <span className={styles.mono}>{policyRefs[i]}</span> : null}</span>
+                  </span>
+                  {h && k === sel ? <Link href="/policies" className="k-btn k-btn--sm">Open</Link> : null}
+                  {!h && i === 1 && (k === 1 || k === 2) ? <Link href="/tools" className="k-btn k-btn--sm">Add</Link> : null}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </SectionHeading>
 
       <SectionHeading title={`${person.name} at a glance`} actions={<Link className="k-btn k-btn--sm" href="/cards">E-card</Link>}>
