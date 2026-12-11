@@ -88,12 +88,19 @@ describe("every route renders", () => {
       await expect(element(t)).rejects.toMatchObject({ digest: expect.stringContaining("/chat") });
       return;
     }
+    // /signin is a server redirect to the front door at / (it carries the query string; none here).
+    if (t.route === "/signin") {
+      await expect(element(t)).rejects.toMatchObject({ digest: expect.stringContaining("NEXT_REDIRECT;/") });
+      return;
+    }
     const tree = await element(t);
     const { container } = render(<ThemeProvider><AgentProvider>{tree}</AgentProvider></ThemeProvider>);
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
     const text = container.textContent ?? "";
     expect(text.trim().length).toBeGreaterThan(20);
-    expect(text, `banned word on ${t.href}`).not.toMatch(BANNED);
+    // The front door allow-lists exactly these two strings (plan section 14): the sample card label and the trial button label.
+    const bannedText = text.replaceAll("This is a sample", "").replaceAll("Try it without an account", "");
+    expect(bannedText, `banned word on ${t.href}`).not.toMatch(BANNED);
     expect(text, `wallet jargon on ${t.href}`).not.toMatch(WALLET_JARGON);
     if (MINE.test(t.href)) {
       for (const h of container.querySelectorAll("h1,h2,h3,button,a.k-btn")) {

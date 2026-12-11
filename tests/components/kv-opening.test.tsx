@@ -2,7 +2,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/signin" }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/signin",
+  redirect: (to: string) => { throw Object.assign(new Error("redirect"), { digest: `NEXT_REDIRECT;${to}` }); },
+}));
 // Under test the adapters are the mock set, so SignIn shows the mock start form; the backend access form is rendered directly.
 
 import SignInRoute from "@/app/signin/page";
@@ -61,9 +65,9 @@ describe("opening page", () => {
     expect(frame.querySelectorAll("figcaption, p, span")).toHaveLength(0);
   });
 
-  it("the home route renders the same opening page", () => {
-    expect(HomeRoute()).toEqual(SignInRoute());
+  it("the home route renders the front door and /signin redirects to it", async () => {
     render(HomeRoute());
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(PUNCH_LINE);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Understand your family's health cover");
+    await expect(SignInRoute({ searchParams: Promise.resolve({}) })).rejects.toMatchObject({ digest: "NEXT_REDIRECT;/" });
   });
 });

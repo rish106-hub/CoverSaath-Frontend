@@ -1,0 +1,251 @@
+/* Front door at /. Only --sw-* tokens; spacing on the 4/8/16/24/32/40/48/64/80 grid; sizes 16/18/20/24/32. */
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--sw-page);
+  color: var(--sw-ink);
+  font-family: var(--sw-font);
+  font-size: 16px;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--sw-s2) var(--sw-s3);
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+  gap: var(--sw-s3);
+  padding: 0 var(--sw-s3) var(--sw-s3);
+}
+.scene {
+  display: grid;
+  grid-template-rows: 3fr 2fr;
+  gap: var(--sw-s3);
+  border-radius: var(--sw-r24);
+  overflow: hidden;
+  background: var(--sw-t1);
+}
+.art {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+}
+.artSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.artSaathi {
+  position: absolute;
+  right: 24%;
+  top: 46%;
+}
+.how {
+  align-self: end;
+  margin: 0 var(--sw-s3) var(--sw-s3);
+}
+.howTitle {
+  margin: 0 0 var(--sw-s1);
+  font-size: 20px;
+  font-weight: 600;
+}
+.howText {
+  margin: 0;
+  font-size: 18px;
+}
+.login {
+  max-width: 420px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sw-s3);
+}
+.title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+}
+.lede {
+  margin: 0;
+  font-size: 18px;
+  color: var(--sw-ink2);
+}
+.wide {
+  width: 100%;
+  justify-content: center;
+}
+.g {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--sw-pill);
+  background: var(--sw-page);
+  color: var(--sw-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.providers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sw-s1);
+}
+.alert {
+  margin: 0;
+  color: var(--sw-warn);
+  background: var(--sw-warn-bg);
+  border-radius: var(--sw-r12);
+  padding: var(--sw-s1) var(--sw-s2);
+}
+.promise {
+  margin: 0;
+  color: var(--sw-ink2);
+}
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sw-s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trustChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sw-s1);
+  min-height: 32px;
+  padding: 0 var(--sw-s2);
+  border-radius: var(--sw-pill);
+  background: var(--sw-t1);
+  font-size: 16px;
+  font-weight: 500;
+}
+.foot {
+  padding: var(--sw-s3);
+}
+.footNav {
+  display: flex;
+  justify-content: center;
+  gap: var(--sw-s3);
+}
+.footNav a {
+  color: var(--sw-harbour);
+  font-size: 16px;
+}
+
+/* Sample card */
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sw-s2);
+  padding: var(--sw-s3);
+  border-radius: var(--sw-r16);
+  background: var(--sw-cover-bg);
+  color: var(--sw-ink);
+}
+.sampleHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.samplePill {
+  padding: var(--sw-s-half) var(--sw-s2);
+  border-radius: var(--sw-pill);
+  background: var(--sw-page);
+  color: var(--sw-cover-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.sampleQ {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sw-s1);
+}
+.sampleHint {
+  margin: 0;
+  color: var(--sw-ink2);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sw-s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sw-s1);
+  padding: var(--sw-s1) var(--sw-s2);
+  border-radius: var(--sw-r12);
+  animation: answerEnter var(--sw-t-enter) var(--sw-ease-enter) both;
+}
+.row:nth-child(2) { animation-delay: 40ms; }
+.row:nth-child(3) { animation-delay: 80ms; }
+.rowGood { color: var(--sw-good); background: var(--sw-good-bg); }
+.rowWarn { color: var(--sw-warn); background: var(--sw-warn-bg); }
+.rowUnk { color: var(--sw-unk); background: var(--sw-unk-bg); }
+.rowNext { color: var(--sw-ink); background: var(--sw-t1); }
+.rowText {
+  flex: 1;
+  min-width: 0;
+}
+.pageChip {
+  flex: none;
+  padding: 0 var(--sw-s1);
+  border-radius: var(--sw-pill);
+  background: var(--sw-page);
+  color: var(--sw-ink2);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* First paint only: the login column rises in; only transform and opacity move, nothing loops. */
+.login > * {
+  animation: loginEnter var(--sw-t-enter) var(--sw-ease-enter) both;
+}
+.login > :nth-child(2) { animation-delay: 60ms; }
+.login > :nth-child(3) { animation-delay: 120ms; }
+.login > :nth-child(4) { animation-delay: 180ms; }
+.login > :nth-child(5) { animation-delay: 240ms; }
+.login > :nth-child(n + 6) { animation-delay: 300ms; }
+@keyframes answerEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes loginEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+:global(html[data-motion="reduced"]) .row,
+:global(html[data-motion="reduced"]) .login > * {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .login > * {
+    animation: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scene {
+    min-height: 280px;
+  }
+}
