@@ -19,6 +19,9 @@ import { CoverOptions } from "@/components/covers/holding-label";
 import { Skeleton } from "@/components/ui/Skeleton";
 import s from "./chat.module.css";
 import { Citations, ContactActions } from "./AnswerParts";
+import { AnswerFeedback } from "./AnswerFeedback";
+import { NpsPrompt } from "./NpsPrompt";
+import { isFeedbackOff } from "@/adapters/threads";
 
 // Existing importers (tests, other pages) still reach these through ChatView.
 export { citationLines, insurerQuotes, contactHref, draftHref, draftClipboardText, MAILTO_MAX_LENGTH } from "./AnswerParts";
@@ -128,6 +131,8 @@ export function ChatView() {
   const holdingId = current?.id;
   // null while checking. A failed check counts as not given: the card shows (fail closed).
   const cc = useChatConsent();
+  // Answer feedback and NPS stay hidden until an answer carries the `npsDue` key, and for good once either route says the backend flag is off.
+  const [feedbackOff, setFeedbackOff] = useState(isFeedbackOff);
   const { consent, required } = cc;
 
   useEffect(() => {
@@ -293,6 +298,8 @@ export function ChatView() {
                 {m.answer ? <Citations a={m.answer} /> : null}
                 {m.answer ? <ContactActions a={m.answer} /> : null}
                 {m.answer ? <Checks a={m.answer} /> : null}
+                {m.answer && !feedbackOff && m.answer.npsDue !== undefined ? <AnswerFeedback turnId={m.answer.turnId} onDisabled={() => setFeedbackOff(true)} /> : null}
+                {m.answer && !feedbackOff && m.answer.npsDue === true ? <NpsPrompt onDisabled={() => setFeedbackOff(true)} /> : null}
                 {m.answer && m.answer.openConflicts.length > 0 ? <p className={s.quiet}>Some details in your cover are not settled. <Link href="/covers/review">Review them</Link>.</p> : null}
                 {m.answer?.intent === "network_hospitals" ? <p className={s.quiet}><Link href="/hospitals">Open network hospitals</Link></p> : null}
                 {m.error ? <p className={s.alert} role="alert">{turnErrorText(m.error)}</p> : null}

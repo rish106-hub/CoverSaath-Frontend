@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { backendChat } from "@/adapters/threads";
+import { backendChat, isFeedbackOff, resetFeedbackOff, sendAnswerFeedback, sendNps } from "@/adapters/threads";
 import { TURN_IDLE_MS } from "@/adapters/chat-timing";
 import { AdapterError } from "@/adapters/types";
 import type { TurnEvent } from "@/adapters/chat-contract";
@@ -141,5 +141,40 @@ describe("browser chat go-ahead client", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("feedback and NPS client", () => {
+  afterEach(() => resetFeedbackOff());
+  it("keeps npsDue on the answer event, present or absent", async () => {
+    const seen = await run(stream([frame("answer", { ...ANSWER, npsDue: false }), frame("answer", ANSWER), frame("done", {})]));
+    const answers = seen.filter((e) => e.type === "answer").map((e) => (e.data as { npsDue?: boolean }));
+    expect(answers[0]!.npsDue).toBe(false);
+    expect("npsDue" in answers[1]!).toBe(false);
+  });
+  it("puts feedback on its own origin with the app marker, and encodes the turn id", async () => {
+    const f = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    await sendAnswerFeedback("t 1", { value: "down", reasons: ["too_long"] });
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/app/chat/turns/t%201/feedback");
+    expect(init.method).toBe("PUT");
+    expect((init.headers as Record<string, string>)["x-knowvia-app"]).toBe("1");
+    expect(JSON.parse(init.body as string)).toEqual({ value: "down", reasons: ["too_long"] });
+  });
+  it("posts an NPS score or a dismissal", async () => {
+    const f = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    await sendNps({ score: 7 });
+    await sendNps({ dismissed: true });
+    expect(f.mock.calls.map((c) => ((c as unknown as [string, RequestInit])[1].body))).toEqual(['{"score":7}', '{"dismissed":true}']);
+  });
+  it("remembers CHAT_FEEDBACK_DISABLED from either route, and not a plain failure", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ code: "BACKEND_UNREACHABLE", retryable: true }), { status: 502 })));
+    await expect(sendNps({ score: 1 })).rejects.toMatchObject({ code: "BACKEND_UNREACHABLE" });
+    expect(isFeedbackOff()).toBe(false);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ code: "CHAT_FEEDBACK_DISABLED", retryable: false }), { status: 503 })));
+    await expect(sendAnswerFeedback("t1", { value: "up" })).rejects.toMatchObject({ code: "CHAT_FEEDBACK_DISABLED" });
+    expect(isFeedbackOff()).toBe(true);
   });
 });

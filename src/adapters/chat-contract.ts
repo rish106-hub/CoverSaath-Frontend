@@ -184,6 +184,8 @@ export const answerEvent = z.object({
   /** "numbers_unverified" when the model wrote figures that were not checked against a fact. Unknown values are kept as text, never shown raw. */
   modelStatus: z.string().max(60).optional(),
   modelErrorClass: z.string().max(60).optional(),
+  /** Present only when the backend has CHAT_FEEDBACK_ENABLED on (CoverSaath chat.js nps_due note). Key present = feedback is on; true = ask the NPS question on this answer. */
+  npsDue: z.boolean().optional(),
 });
 export const errorEvent = z.object({ code: z.string().max(60) });
 export type TurnStage = z.infer<typeof stageEvent>;
@@ -212,3 +214,36 @@ export const hospitalView = z.object({
 export type HospitalView = z.infer<typeof hospitalView>;
 export const hospitalsIn = z.object({ hospitals: z.array(hospitalView).max(200), truncated: z.boolean().optional() });
 export type Hospitals = z.infer<typeof hospitalsIn>;
+
+// ---- Answer feedback and NPS ----------------------------------------------------------------------------------------------------
+// Copied from CoverSaath origin/main src/contracts/chat.js:38-47 (CHAT_FEEDBACK_VALUES, CHAT_FEEDBACK_REASONS, CHAT_FEEDBACK_REASONS_MAX,
+// CHAT_NPS_REQUEST_KEYS). Closed lists: no free text rides along. Backend request caps: feedback 512 bytes, NPS 256 bytes.
+
+export const FEEDBACK_VALUES = ["up", "down"] as const;
+export const FEEDBACK_REASONS = ["wrong_answer", "not_clear", "did_not_answer", "wrong_source", "too_long"] as const;
+export const FEEDBACK_REASONS_MAX = 3;
+export const FEEDBACK_BODY_MAX_BYTES = 512;
+export const NPS_BODY_MAX_BYTES = 256;
+/** Code the backend (and so the BFF) answers with, status 503, while CHAT_FEEDBACK_ENABLED is off. */
+export const FEEDBACK_DISABLED_CODE = "CHAT_FEEDBACK_DISABLED";
+/** Plain-language label for each reason chip. */
+export const FEEDBACK_REASON_LABEL: Record<(typeof FEEDBACK_REASONS)[number], string> = {
+  wrong_answer: "Wrong answer",
+  not_clear: "Not clear",
+  did_not_answer: "Did not answer my question",
+  wrong_source: "Wrong source",
+  too_long: "Too long",
+};
+
+export const feedbackIn = z.object({
+  value: z.enum(FEEDBACK_VALUES),
+  reasons: z.array(z.enum(FEEDBACK_REASONS)).max(FEEDBACK_REASONS_MAX).optional(),
+}).strict();
+export type FeedbackInput = z.infer<typeof feedbackIn>;
+
+/** Either a 0..10 score or a dismissal, never both and never neither. */
+export const npsIn = z.union([
+  z.object({ score: z.number().int().min(0).max(10) }).strict(),
+  z.object({ dismissed: z.literal(true) }).strict(),
+]);
+export type NpsInput = z.infer<typeof npsIn>;
