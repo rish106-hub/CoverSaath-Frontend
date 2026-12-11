@@ -6,8 +6,14 @@ import { AskMark, ICON_NAMES, Icon } from "@/components/ui";
 afterEach(cleanup);
 
 describe("flat icon set", () => {
-  it("has the 13 pinned icons", () => {
-    expect(ICON_NAMES).toHaveLength(13);
+  it("has the 26 pinned icons", () => {
+    expect(ICON_NAMES).toHaveLength(26);
+  });
+
+  it("T6 includes the 13 Still Water names and no AI-style names", () => {
+    const added = ["home", "shield", "family", "rupee", "user", "question", "clock", "info", "sun", "moon", "lock", "share", "trash"];
+    for (const name of added) expect(ICON_NAMES).toContain(name);
+    expect(ICON_NAMES.filter((name) => /star|wand|magic|bot|brain|zap|orb/.test(name))).toEqual(["star"]);
   });
 
   it.each(ICON_NAMES)("%s renders an aria-hidden svg", (name) => {
