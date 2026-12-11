@@ -140,6 +140,7 @@ test("H9 keyboard: the skip link leads through six spaces to Ask a question; sla
   await page.keyboard.press("/");
   const dialog = page.getByRole("dialog", { name: "Ask Knowvia" });
   await expect(dialog).toBeVisible();
+  // Two Esc presses: the first folds the chat view back to voice, the second closes the panel (existing Ask panel behaviour).
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
