@@ -154,6 +154,24 @@ describe("plan step defaults and honesty", () => {
     const line = await screen.findByText("We couldn't read all your cover details this time. You can carry on; you'll be able to check them later.");
     expect(line).toHaveAttribute("role", "status");
   });
+  it("tells the person the cover details were not all read when the reading provider is down", async () => {
+    vi.spyOn(mockCovers, "uploadDocument").mockResolvedValue({ documentId: "doc-sf", busy: false });
+    vi.spyOn(mockCovers, "holdingFor").mockResolvedValue("holding-sf");
+    vi.spyOn(mockCovers, "candidates").mockResolvedValue({ holdingId: "holding-sf", profileVersion: 1, candidates: [
+      { candidateId: "c1", insurerName: "Example Insurer", productName: "Plan One", rank: 1 },
+      { candidateId: "c2", insurerName: "Example Insurer", productName: "Plan Two", rank: 2 },
+    ] });
+    vi.spyOn(mockUploads, "list").mockResolvedValue({
+      consent: true, largeUpload: false, policyType: "personal_health",
+      documents: [{ id: "doc-sf", kind: "policy_schedule", sizeBytes: 10, uploadedAt: null, note: "STRUCTURING_PROVIDER_DOWN", busy: false, steps: { uploaded: "done", scanned: "done", reading: "done", structured: "failed" } }],
+    } as unknown as Awaited<ReturnType<typeof mockUploads.list>>);
+    render(<AddCoverView />);
+    await screen.findByTestId("policy-type");
+    fireEvent.change(screen.getByTestId("schedule-input"), { target: { files: [pdf("schedule.pdf")] } });
+    await screen.findByRole("heading", { name: "Which plan is this?" });
+    const line = await screen.findByText("We couldn't read all your cover details this time. You can carry on; you'll be able to check them later.");
+    expect(line).toHaveAttribute("role", "status");
+  });
   it("shows no such line when the cover details were read", async () => {
     await toPlanStep([{ candidateId: "c1", insurerName: "Example Insurer", productName: "Plan One", rank: 1 }]);
     expect(screen.queryByText(/couldn't read all your cover details/)).toBeNull();

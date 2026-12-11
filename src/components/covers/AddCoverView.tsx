@@ -167,7 +167,7 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
       if (documentId) {
         uploads.list().then((list) => {
           const note = list.documents.find((d) => d.id === documentId)?.note;
-          if (note === "STRUCTURING_FAILED") setDetailsUnread(true);
+          if (note === "STRUCTURING_FAILED" || note === "STRUCTURING_PROVIDER_DOWN") setDetailsUnread(true);
         }).catch(() => undefined);
       }
       await loadCandidates(r.holdingId);
