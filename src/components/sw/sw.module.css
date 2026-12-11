@@ -122,6 +122,21 @@
   font-size: 16px;
   font-weight: 600;
 }
+.soonButton {
+  cursor: default;
+  gap: var(--sw-s1);
+}
+.button.soonButton:hover,
+.button.soonButton:active {
+  transform: none;
+}
+/* Same values as the base .primary / .secondary backgrounds so hover does not suggest the button works. */
+.primary.soonButton:hover {
+  background: var(--sw-harbour);
+}
+.secondary.soonButton:hover {
+  background: var(--sw-sel);
+}
 .soonLine {
   margin: 0;
   color: var(--sw-ink2);

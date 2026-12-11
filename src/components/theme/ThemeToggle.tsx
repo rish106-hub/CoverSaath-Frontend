@@ -1,15 +1,23 @@
 "use client";
 
+// Day | Dusk segmented control: the one theme switch for the front door and the app shell.
+// Two explicit options replace the old one-button toggle so the current theme is always visible.
+import { Icon } from "@/components/ui/Icon";
 import { useTheme } from "./ThemeProvider";
 import styles from "./ThemeToggle.module.css";
 
 export function ThemeToggle() {
-  const { theme, toggle } = useTheme();
-  const target = theme === "dark" ? "Light" : "Dark";
-  // The accessible name must start with the visible word (WCAG 2.5.3) so voice-control users can say it.
+  const { theme, setTheme } = useTheme();
   return (
-    <button type="button" className={styles.toggle} onClick={toggle} aria-label={`${target}, switch colour theme`}>
-      <span aria-hidden>◐</span> {target}
-    </button>
+    <div role="group" aria-label="Colour theme" className={styles.seg}>
+      <button type="button" aria-pressed={theme === "light"} aria-label="Day theme" className={styles.opt} onClick={() => setTheme("light")}>
+        <Icon name="sun" size={16} />
+        <span className={styles.word}>Day</span>
+      </button>
+      <button type="button" aria-pressed={theme === "dark"} aria-label="Dusk theme" className={styles.opt} onClick={() => setTheme("dark")}>
+        <Icon name="moon" size={16} />
+        <span className={styles.word}>Dusk</span>
+      </button>
+    </div>
   );
 }
