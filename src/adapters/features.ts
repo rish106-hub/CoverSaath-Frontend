@@ -16,15 +16,19 @@ export const features = {
   advisorBooking: !useBackend,
   /** Settings, Sharing: one switch per person. The backend keeps one family-view switch. */
   perPersonSharing: !useBackend,
+  /** Policy detail and Hospitals: claim prep questions and "cashless worked here". The backend consumer CHAT_CLAIM_ROUTE_ENABLED is off in prod. */
+  claimPrep: !useBackend,
 } as const;
 
-export type FeatureName = keyof typeof features;
+/** Controls the persistence report audits: those that would store a value the backend cannot keep. claimPrep stores through a live backend route, so it is gated but not listed there. */
+export type FeatureName = Exclude<keyof typeof features, "claimPrep">;
 
 /** Reason each control is off, for the persistence report. */
-export const FEATURE_REASON: Record<FeatureName, string> = {
+export const FEATURE_REASON: Record<keyof typeof features, string> = {
   profileMobile: "no backend route stores a mobile number for a signed-in person",
   digilockerFetch: "no DigiLocker integration in the backend; the fetch was a mock",
   memberContact: "no backend field for member mobile, e-mail or invite channel, and no invite service",
   advisorBooking: "a booking is not a scenario kind; nothing stores it",
   perPersonSharing: "backend holds one family-view switch, not one per person",
+  claimPrep: "claim-route consumer CHAT_CLAIM_ROUTE_ENABLED is off in prod (backend docs/STATE.md:63)",
 };

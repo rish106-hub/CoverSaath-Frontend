@@ -257,3 +257,43 @@ export type MemoryDocument = z.infer<typeof memoryDocumentIn>;
 // The household-wide document covers several policies, so it may be longer than one holding's.
 export const coverMemoryIn = z.object({ markdown: z.string().min(1).max(MEMORY_DOCUMENT_MAX * 4) });
 export type CoverMemory = z.infer<typeof coverMemoryIn>;
+
+// ---- Unlink a document, claim prep, cashless answers (CoverSaath holding-documents-routes.js, holding-claim-routes.js) ------------
+// Question wording comes only from the backend's reviewed claim catalogue (FOR LEGAL REVIEW); nothing here authors or translates it.
+
+export const unlinkedIn = z.object({ holdingId: id, documentId: id, unlinked: z.boolean() });
+export type Unlinked = z.infer<typeof unlinkedIn>;
+
+const claimText = z.object({ en: z.string().max(400) });
+const claimOption = z.object({ id: z.string().min(1).max(60), label: claimText });
+export const claimEntry = z.object({
+  id: z.string().min(1).max(100),
+  prompt: claimText,
+  why: claimText.nullish(),
+  // yes_no_unsure and single_choice take one option; multi_choice_chips takes several. Any other kind is not rendered.
+  input: z.object({ kind: z.string().max(40), options: z.array(claimOption).max(12) }),
+});
+export type ClaimEntry = z.infer<typeof claimEntry>;
+export const claimQuestionsIn = z.object({
+  catalogueVersion: z.string().min(1).max(60),
+  holdingId: id,
+  questions: z.array(z.object({ questionId: z.string().min(1).max(100) })).max(40),
+  catalogue: z.record(z.string(), claimEntry.nullable()),
+});
+export type ClaimQuestions = z.infer<typeof claimQuestionsIn>;
+
+/** Body of POST /api/app/covers/holdings/{id}/claim-answers. Strict: a stray key (a consent grant id, a member id) is a 400. */
+export const claimAnswerIn = z.object({ questionId: z.string().min(1).max(100), optionIds: z.array(z.string().min(1).max(60)).min(1).max(8), catalogueVersion: z.string().min(1).max(60) }).strict();
+export type ClaimAnswerInput = z.infer<typeof claimAnswerIn>;
+export const claimAnswerOut = z.object({ questionId: z.string().max(100), status: z.string().max(40), stored: z.boolean() });
+export type ClaimAnswerResult = z.infer<typeof claimAnswerOut>;
+
+// Same limits as the backend: network hospital id pattern and an 80 character name (claim-inputs-service.js:24,28). One of the two is required.
+const HOSPITAL_REF = /^[A-Za-z0-9_.:-]{1,100}$/;
+const hospitalIn = z.object({ networkHospitalId: z.string().regex(HOSPITAL_REF).optional(), name: z.string().trim().min(1).max(80).optional() }).strict()
+  .refine((h) => h.networkHospitalId !== undefined || h.name !== undefined, { message: "hospital needs networkHospitalId or name" });
+/** Body of POST /api/app/covers/holdings/{id}/cashless-answers. Strict at both levels, as the backend is. */
+export const cashlessAnswerIn = z.object({ hospital: hospitalIn, cashless: z.boolean() }).strict();
+export type CashlessAnswerInput = z.infer<typeof cashlessAnswerIn>;
+export const cashlessAnswerOut = z.object({ stored: z.boolean(), count: z.number().int().min(0).max(100_000) });
+export type CashlessAnswerResult = z.infer<typeof cashlessAnswerOut>;

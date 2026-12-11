@@ -38,6 +38,8 @@ export function AddCoverView() {
   const [schedule, setSchedule] = useState<Slot>(emptySlot);
   const [holdingId, setHoldingId] = useState<string | null>(null);
   const [cands, setCands] = useState<Candidates | null>(null);
+  // The resume read of the candidates failed: the plan screen still opens (search only) and confirm reads them again when a plan is picked (M5).
+  const [candidatesUnread, setCandidatesUnread] = useState(false);
   const [pick, setPick] = useState<Pick>(null);
   const [else_, setElse] = useState(false);
   const [q, setQ] = useState("");
@@ -80,7 +82,7 @@ export function AddCoverView() {
       setResumed(true);
       setHoldingId(open.id);
       setSchedule((cur) => (cur.status === "empty" ? { ...cur, status: "done", code: null } : cur));
-      try { const c = await adapters.covers.candidates(open.id); if (live) setCands(c); } catch { /* the plan search below still works */ }
+      try { const c = await adapters.covers.candidates(open.id); if (live) setCands(c); } catch { if (live) setCandidatesUnread(true); }
     }).catch(() => undefined);
     return () => { live = false; };
   }, []);
@@ -231,11 +233,15 @@ export function AddCoverView() {
   }
 
   async function confirm() {
-    if (!pick || !holdingId || !cands) return;
+    if (!pick || !holdingId) return;
     setBusy(true);
     setChecking(true);
     try {
-      await adapters.covers.confirmProduct(holdingId, { candidateId: pick.candidateId, expectedVersion: cands.profileVersion }, confirmKey.current);
+      // A plan picked from search needs no candidates read, and that read may have failed or never run (M5). The version the backend
+      // checks the confirmation against comes from that read, so make it now. A failure here is shown, never swallowed: a dead tap is
+      // worse than an error.
+      const profileVersion = cands ? cands.profileVersion : (await adapters.covers.candidates(holdingId)).profileVersion;
+      await adapters.covers.confirmProduct(holdingId, { candidateId: pick.candidateId, expectedVersion: profileVersion }, confirmKey.current);
       setDone(true);
       setError(null);
     } catch (e) {
@@ -253,7 +259,7 @@ export function AddCoverView() {
     loadFailed: loadFailure !== null,
     done,
     peopleDone,
-    hasCandidates: cands !== null,
+    hasCandidates: cands !== null || candidatesUnread,
     slotStatus: schedule.status,
     slotCode: schedule.code,
     // The pay screen needs the price. If the slots read failed there is nothing to show, so the person stays on the find screen.

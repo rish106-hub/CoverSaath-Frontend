@@ -7,6 +7,7 @@ import { PINCODE, type HospitalView } from "@/adapters/chat-contract";
 import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Button, Card, Field, Signal } from "@/components/ui";
+import { CashlessPrompt } from "@/components/cover-real/ClaimPrep";
 import { useFit } from "@/components/cover-real/use-fit";
 import { codeOf, useHoldings } from "@/components/covers/use-holdings";
 import { CoverOptions } from "@/components/covers/holding-label";
@@ -99,6 +100,7 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
               );
             })}
           </ul>
+          <CashlessPrompt holdingId={id!} hospitals={hospitals.slice(at * perPage, at * perPage + perPage).map((h) => ({ id: h.id, name: h.name }))} />
           {hospitals.length > perPage ? (
             <div className={`${t.pager} ${t.pagerEnd}`}>
               <button type="button" className={t.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
