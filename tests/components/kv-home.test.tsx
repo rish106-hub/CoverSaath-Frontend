@@ -104,9 +104,13 @@ describe("Home (R3d)", () => {
     const { container } = render(<RealHome />);
     await screen.findAllByTestId("home-policy");
     // The focal card may link to chat itself (pick-focal.ts Ask kind); the cards row must not.
+    // This covers both the link check and the "Ask about your cover" text check below.
     const rowLinks = Array.from(container.querySelectorAll('a[href^="/chat?q="]')).filter((l) => !l.closest('[data-testid="today-focal"]'));
     expect(rowLinks).toHaveLength(0);
-    expect(screen.queryByText("Ask about your cover")).toBeNull();
+    const askCardsOutsideFocal = screen
+      .queryAllByText("Ask about your cover")
+      .filter((el) => !el.closest('[data-testid="today-focal"]'));
+    expect(askCardsOutsideFocal).toHaveLength(0);
   });
 
   it("home has no Soon tile and no Cover per person", async () => {
