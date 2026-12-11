@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/shell/EmptyState";
 import { Card, Signal, Tabs } from "@/components/ui";
 import { GROUP_ORDER, groupOf } from "@/components/covers/format";
 import { labelOf } from "@/lib/fact-labels";
+import { ClaimPrep } from "./ClaimPrep";
+import { LinkedDocuments } from "./LinkedDocuments";
 import { MemoryDocument } from "./MemoryDocument";
 import { PassageSearch } from "./PassageSearch";
 import { isWaitingForWording, ErrorBox, Loading, Pending, StageBox, TermsStatus } from "./parts";
@@ -134,6 +136,8 @@ export function RealPolicyDetail({ id }: { id: string }) {
       <div className={p.rightCol}>
         {hasTerms ? <PassageSearch holdingId={policy.id} /> : null}
         {hasTerms ? <TermsStatus p={policy} onAdded={reload} /> : null}
+        <LinkedDocuments holdingId={policy.id} onChanged={reload} />
+        <ClaimPrep holdingId={policy.id} />
         <Link className={`${p.cta} ${p.wide}`} data-ctl="primary" href={`/chat?holding=${encodeURIComponent(policy.id)}`}>Ask about this policy</Link>
         <Link className={`${p.outline} ${p.wide}`} data-ctl="outline" href="/policies">All policies</Link>
       </div>

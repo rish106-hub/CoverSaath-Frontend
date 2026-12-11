@@ -21,6 +21,10 @@ import * as candidates from "@/app/api/app/covers/holdings/[id]/candidates/route
 import * as confirm from "@/app/api/app/covers/holdings/[id]/confirm/route";
 import * as facts from "@/app/api/app/covers/holdings/[id]/facts/route";
 import * as holdingDocs from "@/app/api/app/covers/holdings/[id]/documents/route";
+import * as unlinkDoc from "@/app/api/app/covers/holdings/[id]/documents/[documentId]/route";
+import * as claimQuestionsRoute from "@/app/api/app/covers/holdings/[id]/claim-questions/route";
+import * as claimAnswersRoute from "@/app/api/app/covers/holdings/[id]/claim-answers/route";
+import * as cashlessRoute from "@/app/api/app/covers/holdings/[id]/cashless-answers/route";
 import * as conflicts from "@/app/api/app/covers/holdings/[id]/conflicts/route";
 import * as resolve from "@/app/api/app/covers/holdings/[id]/conflicts/[cid]/resolve/route";
 import * as confirmReading from "@/app/api/app/covers/holdings/[id]/facts/[factId]/confirm/route";
@@ -419,7 +423,7 @@ describe("no client component calls the backend", () => {
     }
   });
   it("no cover route runs on the edge", () => {
-    for (const f of ["src/app/api/app/covers/holdings/route.ts", "src/app/api/app/covers/declarations/route.ts", "src/app/api/app/covers/premiums/route.ts", "src/app/api/app/covers/declarations/[did]/route.ts", "src/app/api/app/covers/premiums/[pid]/route.ts", "src/app/api/app/covers/premium-dues/route.ts", "src/app/api/app/covers/premium-dues/[did]/pay/route.ts", "src/server/backend/covers.ts"]) {
+    for (const f of ["src/app/api/app/covers/holdings/route.ts", "src/app/api/app/covers/declarations/route.ts", "src/app/api/app/covers/premiums/route.ts", "src/app/api/app/covers/declarations/[did]/route.ts", "src/app/api/app/covers/premiums/[pid]/route.ts", "src/app/api/app/covers/premium-dues/route.ts", "src/app/api/app/covers/premium-dues/[did]/pay/route.ts", "src/app/api/app/covers/holdings/[id]/documents/[documentId]/route.ts", "src/app/api/app/covers/holdings/[id]/claim-questions/route.ts", "src/app/api/app/covers/holdings/[id]/claim-answers/route.ts", "src/app/api/app/covers/holdings/[id]/cashless-answers/route.ts", "src/server/backend/covers.ts"]) {
       expect(readFileSync(f, "utf8")).not.toMatch(/runtime\s*=\s*["']edge["']/);
     }
   });
@@ -491,6 +495,85 @@ describe("cover memory", () => {
   it("needs a session", async () => {
     jar.delete("kv_session");
     expect((await coverMemory.GET(req("/api/app/covers/cover-memory"))).status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("unlink a document, claim prep and cashless answers", () => {
+  const catalogue = { "claim.group.copay": { id: "claim.group.copay", prompt: { en: "Do you pay a share of every claim on this cover?", hi: null }, why: { en: "A co-payment is deducted from every claim.", hi: null }, input: { kind: "yes_no_unsure", options: [{ id: "yes", label: { en: "Yes", hi: null } }, { id: "no", label: { en: "No", hi: null } }, { id: "not_sure", label: { en: "Not sure", hi: null } }] }, sensitivity: "money", legalReview: "pending" } };
+  const questions = { catalogueVersion: "claim-catalogue/v1", holdingId: "holding-1", questions: [{ questionId: "claim.group.copay", memberId: null }], catalogue };
+  const goodAnswer = { questionId: "claim.group.copay", optionIds: ["no"], catalogueVersion: "claim-catalogue/v1" };
+  const goodCashless = { hospital: { networkHospitalId: "hosp-1" }, cashless: true };
+
+  it("unlinks with the encoded ids and returns the backend's own result", async () => {
+    routes["DELETE /api/v1/holdings/holding-1/documents/doc%3A2"] = { status: 200, body: { holdingId: "holding-1", documentId: "doc:2", unlinked: true, chunks: 4 } };
+    const res = await unlinkDoc.DELETE(req("/x", "DELETE"), p({ id: "holding-1", documentId: "doc:2" }));
+    expect(res.status).toBe(200);
+    expect((await res.json()).data).toEqual({ holdingId: "holding-1", documentId: "doc:2", unlinked: true });
+    expect(calls.at(-1)).toMatchObject({ method: "DELETE", url: "/api/v1/holdings/holding-1/documents/doc%3A2" });
+    expect(calls.at(-1)?.headers.authorization).toBe("Bearer tok-secret");
+  });
+  it("refuses a malformed id with 400 before the backend", async () => {
+    for (const bad of ["../x", "a/b", "", "-lead", "x".repeat(200)]) {
+      expect((await unlinkDoc.DELETE(req("/x", "DELETE"), p({ id: "holding-1", documentId: bad }))).status, bad).toBe(400);
+      expect((await unlinkDoc.DELETE(req("/x", "DELETE"), p({ id: bad, documentId: "doc-2" }))).status, bad).toBe(400);
+    }
+    expect(calls).toHaveLength(0);
+  });
+  it("maps the backend's 404 HOLDING_NOT_FOUND on unlink to the app's NOT_FOUND", async () => {
+    const res = await unlinkDoc.DELETE(req("/x", "DELETE"), p({ id: "holding-1", documentId: "doc-9" }));
+    expect([res.status, (await res.json()).code]).toEqual([404, "NOT_FOUND"]);
+  });
+  it("lists claim questions with the catalogue wording and keeps only contract fields", async () => {
+    routes["GET /api/v1/holdings/holding-1/claim-questions"] = { status: 200, body: questions };
+    const res = await claimQuestionsRoute.GET(req("/x"), H);
+    const body = (await res.json()).data;
+    expect(body.questions).toEqual([{ questionId: "claim.group.copay" }]);
+    expect(body.catalogue["claim.group.copay"].prompt).toEqual({ en: "Do you pay a share of every claim on this cover?" });
+    expect(JSON.stringify(body)).not.toContain("legalReview");
+  });
+  it("refuses a claim question response that holds a UIN", async () => {
+    routes["GET /api/v1/holdings/holding-1/claim-questions"] = { status: 200, body: { ...questions, catalogue: { x: { ...catalogue["claim.group.copay"], prompt: { en: FAKE_UIN } } } } };
+    expect((await claimQuestionsRoute.GET(req("/x"), H)).status).toBe(502);
+  });
+  it("posts a claim answer unchanged and returns the stored flag", async () => {
+    routes["POST /api/v1/holdings/holding-1/claim-answers"] = { status: 200, body: { questionId: "claim.group.copay", status: "user_confirmed", stored: true, followupsActivated: ["a"] } };
+    const res = await claimAnswersRoute.POST(req("/x", "POST", { json: goodAnswer }), H);
+    expect((await res.json()).data).toEqual({ questionId: "claim.group.copay", status: "user_confirmed", stored: true, followupsActivated: ["a"] });
+    expect(calls.at(-1)).toMatchObject({ method: "POST", body: goodAnswer });
+  });
+  it("refuses an extra key, an empty option list and a non-object body on claim-answers with 400", async () => {
+    for (const json of [{ ...goodAnswer, consentGrantId: "g-1" }, { ...goodAnswer, memberId: "m1" }, { ...goodAnswer, optionIds: [] }, { questionId: "q" }, "text"]) {
+      expect((await claimAnswersRoute.POST(req("/x", "POST", { json }), H)).status).toBe(400);
+    }
+    expect(calls).toHaveLength(0);
+  });
+  it("forwards 403 CONSENT_REQUIRED unchanged on both claim writes and keeps the session", async () => {
+    routes["POST /api/v1/holdings/holding-1/claim-answers"] = { status: 403, body: bk("CONSENT_REQUIRED") };
+    routes["POST /api/v1/holdings/holding-1/cashless-answers"] = { status: 403, body: bk("CONSENT_REQUIRED") };
+    for (const res of [await claimAnswersRoute.POST(req("/x", "POST", { json: goodAnswer }), H), await cashlessRoute.POST(req("/x", "POST", { json: goodCashless }), H)]) {
+      expect([res.status, (await res.json()).code]).toEqual([403, "CONSENT_REQUIRED"]);
+    }
+    expect(jar.has("kv_session")).toBe(true);
+  });
+  it("posts a cashless answer with a network id or a name and returns stored and count", async () => {
+    routes["POST /api/v1/holdings/holding-1/cashless-answers"] = { status: 200, body: { stored: true, count: 3, extra: "dropped" } };
+    for (const hospital of [{ networkHospitalId: "hosp-1" }, { name: "Example Hospital" }, { networkHospitalId: "hosp-1", name: "Example Hospital" }]) {
+      const res = await cashlessRoute.POST(req("/x", "POST", { json: { hospital, cashless: false } }), H);
+      expect((await res.json()).data).toEqual({ stored: true, count: 3 });
+      expect(calls.at(-1)?.body).toEqual({ hospital, cashless: false });
+    }
+  });
+  it("refuses cashless bodies with neither hospital field, an extra key at either level, or a non-boolean", async () => {
+    for (const json of [{ hospital: {}, cashless: true }, { hospital: { name: "   " }, cashless: true }, { hospital: { networkHospitalId: "h", address: "x" }, cashless: true }, { ...goodCashless, consentGrantId: "g" }, { hospital: { networkHospitalId: "bad id" }, cashless: true }, { hospital: { name: "n".repeat(81) }, cashless: true }, { hospital: { networkHospitalId: "h" }, cashless: "yes" }, { cashless: true }]) {
+      expect((await cashlessRoute.POST(req("/x", "POST", { json }), H)).status, JSON.stringify(json)).toBe(400);
+    }
+    expect(calls).toHaveLength(0);
+  });
+  it("answers 401 without a session and 403 without the app marker", async () => {
+    jar.delete("kv_session");
+    expect((await claimQuestionsRoute.GET(req("/x"), H)).status).toBe(401);
+    expect((await claimAnswersRoute.POST(req("/x", "POST", { json: goodAnswer, marker: false }), H)).status).toBe(403);
     expect(calls).toHaveLength(0);
   });
 });

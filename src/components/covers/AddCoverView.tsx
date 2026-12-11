@@ -80,7 +80,7 @@ export function AddCoverView() {
       setResumed(true);
       setHoldingId(open.id);
       setSchedule((cur) => (cur.status === "empty" ? { ...cur, status: "done", code: null } : cur));
-      try { const c = await adapters.covers.candidates(open.id); if (live) setCands(c); } catch { /* the plan search below still works */ }
+      try { const c = await adapters.covers.candidates(open.id); if (live) setCands(c); } catch (e) { if (live) fail(e); }
     }).catch(() => undefined);
     return () => { live = false; };
   }, []);
@@ -231,16 +231,24 @@ export function AddCoverView() {
   }
 
   async function confirm() {
-    if (!pick || !holdingId || !cands) return;
+    if (!pick || !holdingId) return;
     setBusy(true);
     setChecking(true);
     try {
-      await adapters.covers.confirmProduct(holdingId, { candidateId: pick.candidateId, expectedVersion: cands.profileVersion }, confirmKey.current);
+      // A plan picked from search needs no candidates read, and that read may have failed or never run (M5). The version the backend
+      // checks the confirmation against comes from that read, so make it now. A failure here is shown, never swallowed: a dead tap is
+      // worse than an error.
+      const profileVersion = cands ? cands.profileVersion : (await adapters.covers.candidates(holdingId)).profileVersion;
+      await adapters.covers.confirmProduct(holdingId, { candidateId: pick.candidateId, expectedVersion: profileVersion }, confirmKey.current);
       setDone(true);
       setError(null);
     } catch (e) {
       // A new key only after a refusal the person can change; a network failure keeps the key so a retry is the same statement.
       if (["INVALID_INPUT", "HOLDING_PRODUCT_UNSUPPORTED", "POLICY_PROFILE_VERSION_CONFLICT"].includes(codeOf(e))) confirmKey.current = makeRequestKey();
+      // The profile moved under the person: read the version again so the next tap sends the current one, not the stale one that was refused.
+      if (codeOf(e) === "POLICY_PROFILE_VERSION_CONFLICT") {
+        try { setCands(await adapters.covers.candidates(holdingId)); } catch { /* the refusal below is still shown; the next tap re-reads */ }
+      }
       fail(e);
     } finally {
       setBusy(false);

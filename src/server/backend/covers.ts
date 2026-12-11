@@ -2,7 +2,7 @@ import "server-only";
 import type { z } from "zod";
 import { AppError } from "./errors";
 import { need, withDocuments, withReadGrant, type Ctx } from "./documents";
-import { containsUin, candidatesIn, confirmedIn, conflictsIn, coverMemoryIn, declarationIn, holdingDocumentsIn, linkDocumentIn, linkedIn, declarationsIn, declarationUpdateIn, declarationView, deletedOut, DUE_STATES, dueIn, duesIn, dueView, factsIn, holdingsIn, memoryDocumentIn, PATH_ID, payDueIn, premiumIn, premiumsIn, premiumView, readingConfirmedIn, resolvedIn, type ConfirmProduct, type ResolveConflict } from "@/adapters/covers-contract";
+import { containsUin, candidatesIn, cashlessAnswerIn, cashlessAnswerOut, claimAnswerIn, claimAnswerOut, claimQuestionsIn, unlinkedIn, confirmedIn, conflictsIn, coverMemoryIn, declarationIn, holdingDocumentsIn, linkDocumentIn, linkedIn, declarationsIn, declarationUpdateIn, declarationView, deletedOut, DUE_STATES, dueIn, duesIn, dueView, factsIn, holdingsIn, memoryDocumentIn, PATH_ID, payDueIn, premiumIn, premiumsIn, premiumView, readingConfirmedIn, resolvedIn, type ConfirmProduct, type ResolveConflict } from "@/adapters/covers-contract";
 
 // BFF for the cover screens: holdings, product candidates, confirm product, facts, conflicts and their resolution, declarations,
 // premiums and dues and dues (CoverSaath /api/v1/holdings and /api/v1/households/{id}/...). Server only. The backend token stays in the sealed
@@ -98,6 +98,34 @@ export async function linkHoldingDocument(ctx: Ctx, holdingId: string, body: unk
   need(ctx.session);
   const r = await ctx.client.send("POST", `/api/v1/holdings/${enc(holdingId)}/documents`, ctx.session.t, { json: input(linkDocumentIn, body) });
   return out(shape(linkedIn, r.body));
+}
+
+/** Unlinks a document from a holding. The backend deletes the clauses it fed; the standalone holding it once had is not recreated. */
+export async function unlinkHoldingDocument(ctx: Ctx, holdingId: string, documentId: string): Promise<{ data: unknown }> {
+  need(ctx.session);
+  const r = await ctx.client.send("DELETE", `/api/v1/holdings/${enc(holdingId)}/documents/${enc(documentId)}`, ctx.session.t);
+  return out(shape(unlinkedIn, r.body));
+}
+
+/** The claim questions not yet answered for a holding, with the backend's reviewed catalogue wording. Off in prod until CHAT_CLAIM_ROUTE_ENABLED is on. */
+export async function listClaimQuestions(ctx: Ctx, holdingId: string): Promise<{ data: unknown }> {
+  need(ctx.session);
+  const r = await ctx.client.send("GET", `/api/v1/holdings/${enc(holdingId)}/claim-questions`, ctx.session.t);
+  return out(shape(claimQuestionsIn, r.body));
+}
+
+/** One claim answer. The backend needs a current profile_intake grant and answers 403 CONSENT_REQUIRED without one; that code passes through unchanged. */
+export async function answerClaim(ctx: Ctx, holdingId: string, body: unknown): Promise<{ data: unknown }> {
+  need(ctx.session);
+  const r = await ctx.client.send("POST", `/api/v1/holdings/${enc(holdingId)}/claim-answers`, ctx.session.t, { json: input(claimAnswerIn, body) });
+  return out(shape(claimAnswerOut, r.body));
+}
+
+/** One "cashless worked here / had to pay" answer for a hospital. Same consent rule as `answerClaim`. */
+export async function answerCashless(ctx: Ctx, holdingId: string, body: unknown): Promise<{ data: unknown }> {
+  need(ctx.session);
+  const r = await ctx.client.send("POST", `/api/v1/holdings/${enc(holdingId)}/cashless-answers`, ctx.session.t, { json: input(cashlessAnswerIn, body) });
+  return out(shape(cashlessAnswerOut, r.body));
 }
 
 export async function getConflicts(ctx: Ctx, holdingId: string): Promise<{ data: unknown }> {
