@@ -61,7 +61,7 @@ export function PolicyList() {
                 <div><dt>Renews</dt><dd>{day(p.renewsOn)}</dd></div>
               </dl>
               <span className={styles.who}><PeopleChips people={people(p.memberIds)} /></span>
-              <span className={`k-btn k-btn--secondary k-btn--sm ${styles.open}`}>Open policy</span>
+              <span data-btn="secondary" className={styles.open}>Open policy</span>
             </Link>
           ))}
         </div>

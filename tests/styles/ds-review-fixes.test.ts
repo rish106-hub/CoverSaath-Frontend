@@ -48,3 +48,28 @@ describe("review fixes: Emergency, theme control and hover ring", () => {
     expect(css("src/styles/app-theme.css")).toMatch(/:not\(\[data-ctl\],\s*\[data-btn\],\s*\.k-btn/);
   });
 });
+
+describe("review fixes round 3: phone widths and Saathi", () => {
+  it("the scroll area ends above a reserved Saathi band on desktop and under 1024px", () => {
+    const source = css("src/components/shell/AppShell.module.css");
+    expect(source).toMatch(/\.content\s*\{[^}]*margin-bottom:\s*calc\(/);
+    expect(source).toMatch(/@media \(max-width: 1023px\)\s*\{[\s\S]*\.content\s*\{[^}]*margin-bottom:\s*calc\(/);
+  });
+  it("Open policy uses the layer's secondary look", () => {
+    const source = readFileSync(join(process.cwd(), "src/components/cover/PolicyList.tsx"), "utf8");
+    expect(source).toMatch(/<span data-btn="secondary" className=\{styles\.open\}>Open policy<\/span>/);
+  });
+  it("People avatars keep a 40px circle and the badge can wrap on phones", () => {
+    const source = css("src/components/family/family.module.css");
+    expect(source).toMatch(/\.avatar\s*\{[^}]*flex:\s*none[^}]*min-width:\s*40px[^}]*min-height:\s*40px/);
+    expect(source).toMatch(/\.personTop \.badge\s*\{[^}]*white-space:\s*normal/);
+  });
+  it("the Emergency 112 and TPA tiles use on-blue text on the error and blue fills", () => {
+    const source = css("src/components/help/Emergency.module.css");
+    expect(source).toMatch(/\.c112\s*\{[^}]*background:\s*var\(--ds-error\)[^}]*color:\s*var\(--ds-on-blue\)/);
+    expect(source).toMatch(/\.cTpa\s*\{[^}]*background:\s*var\(--ds-blue\)[^}]*color:\s*var\(--ds-on-blue\)/);
+  });
+  it("the phone segmented nav scrolls sideways without a visible scrollbar", () => {
+    expect(css("src/components/ui/SegmentedNav.module.css")).toMatch(/max-width:\s*599px\)\s*\{[\s\S]*scrollbar-width:\s*none/);
+  });
+});

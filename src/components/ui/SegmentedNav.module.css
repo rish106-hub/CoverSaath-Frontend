@@ -6,3 +6,8 @@
 .on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--ds-blue); }
 .item:focus-visible, .on:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
 @media (pointer: coarse) { .item, .on { height: 44px; } }
+/* Phones: the row scrolls sideways, each item stays whole (flex: none, no ellipsis), and the scrollbar is hidden so it adds no gap. */
+@media (max-width: 599px) {
+  .track { scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+}

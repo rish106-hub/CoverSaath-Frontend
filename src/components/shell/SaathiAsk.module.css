@@ -1,4 +1,4 @@
-/* Saathi button, fixed bottom-right. AppShell reserves matching padding at the end of the page so it never covers content. */
+/* Saathi button, fixed bottom-right. AppShell ends the scroll area above this button (matching bottom margin on its content column) so it never covers content. */
 .fab { position: fixed; right: var(--sw-s3); bottom: var(--sw-s3); z-index: 35; display: inline-flex; border: 0; background: transparent; padding: 0; border-radius: var(--sw-pill); cursor: pointer; transition: opacity var(--sw-t-hover) var(--sw-ease), transform var(--sw-t-hover) var(--sw-ease); }
 .fab[data-hidden="true"] { opacity: 0; pointer-events: none; }
 .fab:hover { transform: translateY(-2px); }
