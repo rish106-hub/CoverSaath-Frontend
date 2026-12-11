@@ -116,3 +116,9 @@
   .steps { width: auto; min-width: 0; overflow: hidden; }
   .step:not([aria-current="step"]) { font-size: 0; gap: 0; }
 }
+
+/* Under 1024px the wordmark would collide with the step strip, so only the mark shows. The wordmark is the link's text span; the mark is its image. */
+@media (max-width: 1023px) {
+  .topStart { flex: none; }
+  .topStart a > span { display: none; }
+}

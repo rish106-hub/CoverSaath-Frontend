@@ -42,7 +42,7 @@ describe("add a cover after a reload", () => {
     h.documents = [doc()];
     h.resume.mockResolvedValue({ documentId: "d1", busy: true });
     render(<AddCoverView />);
-    await screen.findByText(/Still working on it/);
+    await screen.findByText(/Still reading your cover details/);
     expect(h.resume).toHaveBeenCalledWith("d1", expect.any(Function));
     expect(screen.queryByTestId("pay-card")).toBeNull();
     await waitFor(() => expect(screen.getByRole("button", { name: "Check again" })).toBeEnabled());

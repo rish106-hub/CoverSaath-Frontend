@@ -257,7 +257,7 @@ describe("add-a-policy wizard", () => {
     });
     h.resume.mockResolvedValue({ documentId: "d1", busy: true });
     const { unmount } = render(<AddCoverView />);
-    await screen.findByText(/Still working on it/);
+    await screen.findByText(/Still reading your cover details/);
     expect(h.resume).toHaveBeenCalledTimes(1);
     await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
     expect(h.resume).toHaveBeenCalledTimes(2);

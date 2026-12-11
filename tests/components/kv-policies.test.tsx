@@ -174,7 +174,7 @@ describe("Policy detail (R3e.3)", () => {
     stub([holding("h1")], { facts: [fact("sum_insured", "money"), fact("room_rent_limit", "limits"), fact("waiting_initial", "waiting")], unknownKeys: ["waiting_specific_0"] });
     render(<RealPolicyDetail id="h1" />);
     await screen.findByRole("tablist", { name: "Policy sections" });
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Limits", "Waiting", "Money", "Not found (1)", "Insurer terms"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Limits", "Waiting", "Money", "Insurer terms"]);
   });
 
   it("choosing a group tab shows its facts and hides the others", async () => {
@@ -201,16 +201,6 @@ describe("Policy detail (R3e.3)", () => {
     fireEvent.click(within(limits).getByRole("button", { name: "Next" }));
     expect(within(limits).getAllByRole("listitem")).toHaveLength(3);
     expect(within(limits).getByRole("status")).toHaveTextContent("Page 2 of 2");
-  });
-
-  it("Not found tab shows the count and the labels", async () => {
-    const unknownKeys = ["waiting_specific_0", "waiting_specific_1"];
-    stub([holding("h1")], { unknownKeys });
-    const { container } = render(<RealPolicyDetail id="h1" />);
-    fireEvent.click(await screen.findByRole("tab", { name: "Not found (2)" }));
-    const missing = panel(container, "not-found");
-    expect(missing.hidden).toBe(false);
-    expect(within(missing).getAllByRole("listitem").map((li) => li.textContent)).toEqual(unknownKeys.map((k) => labelOf(k)));
   });
 
   it("Insurer terms tab appears only when the policy is ready or needs review", async () => {

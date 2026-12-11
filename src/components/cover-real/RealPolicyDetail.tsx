@@ -7,7 +7,6 @@ import { Card, Signal, Tabs } from "@/components/ui";
 import { InsurerTile } from "@/components/logos";
 import { insurerSlugForName } from "@/components/logos/insurer-names";
 import { GROUP_ORDER, groupOf } from "@/components/covers/format";
-import { labelOf } from "@/lib/fact-labels";
 import { ClaimPrep } from "./ClaimPrep";
 import { LinkedDocuments } from "./LinkedDocuments";
 import { MemoryDocument } from "./MemoryDocument";
@@ -103,7 +102,6 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
   const hasTerms = policy.stage === "needs_review" || policy.stage === "ready";
   const tabs = [
     ...groups.map((g) => ({ id: tabIdOf(g.label), label: g.label })),
-    ...(policy.notFound > 0 ? [{ id: "not-found", label: `Not found (${policy.notFound})` }] : []),
     ...(hasTerms ? [{ id: "terms", label: "Insurer terms" }] : []),
   ];
   // The first tab starts selected. A refresh can drop the tab the person is on (for example a group that no longer has facts); fall back to the first tab.
@@ -123,11 +121,6 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
           <>
             <Tabs label="Policy sections" tabs={tabs} value={active} onChange={setSelected} />
             {groups.map((g) => <GroupPanel key={g.label} id={tabIdOf(g.label)} hidden={active !== tabIdOf(g.label)} facts={g.facts} />)}
-            {policy.notFound > 0 ? (
-              <div role="tabpanel" data-panel="not-found" className={p.panel} hidden={active !== "not-found"}>
-                <ul className={p.missing}>{policy.notFoundKeys.map((k) => <li key={k}>{labelOf(k)}</li>)}</ul>
-              </div>
-            ) : null}
             {hasTerms ? (
               <div role="tabpanel" data-panel="terms" className={`${p.panel} ${p.terms}`} hidden={active !== "terms"}>
                 <MemoryDocument holdingId={policy.id} />
