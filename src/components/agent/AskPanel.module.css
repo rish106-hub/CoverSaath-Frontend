@@ -1,4 +1,5 @@
-.sheet { --spring: cubic-bezier(0.3, 1.12, 0.5, 1); position: fixed; z-index: 45; left: 50%; bottom: 86px; transform: translateX(-50%); width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 110px); display: flex; flex-direction: column; border-radius: var(--card-r, 22px); border: var(--bw, 1.5px) solid var(--line); background: var(--sheet); color: var(--ink); overflow: hidden; font: var(--type-label); animation: sheet-in 300ms cubic-bezier(0.25, 1, 0.5, 1) both; }
+.backdrop { position: fixed; inset: 0; z-index: 44; background: var(--ds-scrim); }
+.sheet { --spring: cubic-bezier(0.3, 1.12, 0.5, 1); position: fixed; z-index: 45; top: 8px; right: 8px; bottom: 8px; width: min(440px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); display: flex; flex-direction: column; border: 0; border-radius: 8px; background: var(--ds-ground); color: var(--ds-text); overflow: hidden; font: var(--type-body); animation: sheet-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); min-width: 0; }
 .headText { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .headText b { font: var(--type-body-strong); }
@@ -8,7 +9,8 @@
 .chatWrap { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--t-xslow, 420ms) var(--spring), opacity var(--t-base) var(--ease), visibility 0s linear var(--t-xslow, 420ms); }
 .chatWrap[data-open="true"] { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
 .chatInner { min-height: 0; overflow: hidden; }
-.chatBody { display: flex; flex-direction: column; height: min(380px, calc(100dvh - 330px)); }
+.chatWrap[data-open="true"] { flex: 1 1 auto; min-height: 0; }
+.chatBody { display: flex; flex-direction: column; height: min(960px, calc(100dvh - 220px)); }
 
 .voice { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 16px 16px; min-width: 0; }
 .status { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
@@ -24,22 +26,22 @@
 .go { width: 100%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-btn); background: var(--btn-accent); color: var(--btn-accent-ink); font: var(--type-button); text-decoration: none; }
 
 .controls { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.mic { position: relative; width: 76px; height: 76px; border-radius: 22px; border: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--forest); color: var(--on-harbour); cursor: pointer; transition: transform var(--t-base) var(--ease); }
+.mic { position: relative; width: 76px; height: 76px; border-radius: 8px; border: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--forest); color: var(--on-harbour); cursor: pointer; transition: transform var(--t-base) var(--ease); }
 .mic:hover { transform: translateY(-1px); }
 .mic:active { transform: scale(0.97); }
 .mic:focus-visible, .arrow:focus-visible { outline: 2px solid var(--btn-accent); outline-offset: 3px; }
-.micRing { position: absolute; inset: -6px; border-radius: 26px; border: 2px solid var(--btn-accent); opacity: 0; pointer-events: none; }
+.micRing { position: absolute; inset: -6px; border-radius: 8px; border: 2px solid var(--btn-accent); opacity: 0; pointer-events: none; }
 [data-state="listening"] .micRing { animation: ring 1.4s var(--ease) infinite; }
 [data-state="speaking"] .micRing { opacity: 1; border-color: var(--mint); }
 [data-state="thinking"] .mic { background: var(--harbour); }
-.arrow { width: 44px; height: 44px; border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--sheet); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
+.arrow { width: 44px; height: 44px; border-radius: var(--r-btn); border: 0; background: var(--ds-panel); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
 .arrow:hover { border-color: var(--btn-accent); background: var(--sunken); }
 .chev { transition: transform var(--t-slow) var(--spring); }
 .arrow[aria-expanded="true"] .chev { transform: rotate(180deg); }
 
 .examples { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 .tryLabel { font: var(--type-label); color: var(--graphite); }
-.ex { text-align: left; min-height: 36px; padding: 6px 12px; border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: var(--type-label); cursor: pointer; overflow-wrap: anywhere; }
+.ex { text-align: left; min-height: 36px; padding: 6px 12px; border-radius: var(--r-btn); border: 0; background: var(--ds-panel); color: var(--ink); font: var(--type-label); cursor: pointer; overflow-wrap: anywhere; }
 .ex:hover { border-color: var(--btn-accent); }
 
 /* Chat view: the mic shrinks to a toolbar row beside the arrow. */
@@ -48,22 +50,23 @@
 [data-view="chat"] .controls { flex-direction: row; gap: 10px; }
 [data-view="chat"] .mic { width: 44px; height: 44px; border-radius: var(--r-btn); }
 [data-view="chat"] .mic svg { width: 22px; height: 22px; }
-[data-view="chat"] .micRing { inset: -4px; border-radius: 14px; }
+[data-view="chat"] .micRing { inset: -4px; border-radius: 8px; }
 
-@keyframes sheet-in { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes sheet-in-mobile { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateX(16px); } }
+@keyframes sheet-fade { from { opacity: 0; } }
 @keyframes ring { 0% { opacity: 0.7; transform: scale(0.96); } 100% { opacity: 0; transform: scale(1.18); } }
 
-@media (max-width: 640px) {
-  .sheet { left: 0; right: 0; bottom: 0; width: 100%; max-height: 92dvh; transform: none; border-radius: var(--card-r, 22px) var(--card-r, 22px) 0 0; border-bottom: 0; animation-name: sheet-in-mobile; }
-  .chatBody { height: min(380px, calc(100dvh - 300px)); }
+@media (max-width: 639px) {
+  .sheet { top: 0; right: 0; bottom: 0; width: 100vw; max-height: 100dvh; border-radius: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet, .micRing, .chev { animation: none !important; }
+  .micRing, .chev { animation: none !important; }
+  .sheet { animation-name: sheet-fade; }
   .chatWrap, .chev, .mic { transition: none !important; }
 }
-html[data-motion="reduced"] .sheet, html[data-motion="reduced"] .micRing, html[data-motion="reduced"] .chev { animation: none !important; }
+html[data-motion="reduced"] .sheet { animation-name: sheet-fade; }
+html[data-motion="reduced"] .micRing, html[data-motion="reduced"] .chev { animation: none !important; }
 html[data-motion="reduced"] .chatWrap, html[data-motion="reduced"] .chev, html[data-motion="reduced"] .mic { transition: none !important; }
 
 .holdHint { display: none; font: var(--type-label); color: var(--graphite); }

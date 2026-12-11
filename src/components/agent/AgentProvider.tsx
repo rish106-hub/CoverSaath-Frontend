@@ -366,18 +366,17 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
   }, [listen, open, setView]);
 
-  // Esc folds the chat back to voice; a second Esc closes. Works from inside the input too.
+  // One Esc closes the topmost layer: help overlay, then palette, then the Ask sheet (from voice or chat). Works from inside the input too.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (helpOpen) setHelpOpen(false);
       else if (paletteOpen) setPaletteOpen(false);
-      else if (viewRef.current === "chat") setChat(false);
-      else if (viewRef.current === "voice") close();
+      else if (viewRef.current !== "closed") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [close, setChat, helpOpen, paletteOpen]);
+  }, [close, helpOpen, paletteOpen]);
 
   // Command palette: Cmd K / Ctrl K, from anywhere.
   useEffect(() => {

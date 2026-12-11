@@ -77,7 +77,7 @@ describe("Ask Knowvia panel, voice first", () => {
     expect(within(dialog).queryByRole("textbox")).toBeNull();
   });
 
-  it("the arrow expands to chat, points back down, and Esc folds back to voice", async () => {
+  it("the arrow expands to chat and folds back; Esc closes the panel and returns focus", async () => {
     const dialog = await openVoice();
     fireEvent.click(within(dialog).getByRole("button", { name: "Open chat" }));
     expect(dialog.getAttribute("data-view")).toBe("chat");
@@ -86,9 +86,10 @@ describe("Ask Knowvia panel, voice first", () => {
     const input = await within(dialog).findByRole("textbox", { name: "Message to Ask Knowvia" });
     await waitFor(() => expect(input).toHaveFocus());
     expect(within(dialog).getByRole("button", { name: "Talk to Knowvia" })).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(back);
     expect(dialog.getAttribute("data-view")).toBe("voice");
     expect(within(dialog).getByRole("button", { name: "Open chat" })).toHaveFocus();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Open chat" }));
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ask Knowvia" })).toBeNull());
   });
