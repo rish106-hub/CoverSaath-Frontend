@@ -21,6 +21,8 @@ vi.mock("@vercel/blob/client", () => ({ handleUpload: vi.fn() }));
 
 import * as exportRoute from "@/app/api/app/my-data/export/route";
 import * as eraseRoute from "@/app/api/app/my-data/erase/route";
+import * as memberExport from "@/app/api/app/my-data/members/[memberId]/export/route";
+import * as memberErase from "@/app/api/app/my-data/members/[memberId]/erase/route";
 import * as consentsRoute from "@/app/api/app/my-data/consents/route";
 import * as consentOne from "@/app/api/app/my-data/consents/[id]/route";
 import * as analyticsConsent from "@/app/api/app/analytics/consent/route";
@@ -438,5 +440,107 @@ describe("A2F data route timeout and failure paths", () => {
     expect(res.ok).toBe(false);
     expect(typeof (await res.json()).code).toBe("string");
     expect(jar.get("kv_analytics")).toBe(`granted.${ANON}`);
+  });
+});
+
+// T4: one person's export and erasure. Backend shapes: CoverSaath src/server/routes/data-lifecycle-routes.js (paths, `{confirm: <member id>}`)
+// and src/backend/services/data-lifecycle-service.js dto (`status` is "erased" or "erasure_pending_storage", `documents.pending`).
+describe("T4 member export and erase", () => {
+  const MEMBER_EXPORT = `/api/v1/households/${H}/members/m2/export`;
+  const MEMBER_ERASE = `/api/v1/households/${H}/members/m2/erasure`;
+  const mp = (memberId: string) => ({ params: Promise.resolve({ memberId }) });
+  const erase = (body: unknown, memberId = "m2") => memberErase.POST(req(`/api/app/my-data/members/${memberId}/erase`, "POST", body), mp(memberId));
+
+  beforeEach(() => {
+    routes[`GET ${MEMBER_EXPORT}`] = { status: 200, body: { member: { id: "m2" }, records: [] } };
+    routes[`POST ${MEMBER_ERASE}`] = { status: 200, body: { status: "erased", scope: "member", id: "m2", documents: { total: 0, bytesRemoved: 0, pending: 0 } } };
+  });
+
+  it("export streams a download with no-store and a file name that holds no id", async () => {
+    const res = await memberExport.GET(req("/api/app/my-data/members/m2/export"), mp("m2"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("content-disposition")).toBe('attachment; filename="knowvia-person-data.json"');
+    expect(await res.json()).toEqual({ member: { id: "m2" }, records: [] });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: "GET", path: MEMBER_EXPORT });
+    expect(calls[0]!.headers.authorization).toBe("Bearer tok-secret");
+  });
+
+  it("export refuses a malformed member id and the demo session without a backend call", async () => {
+    expect((await memberExport.GET(req("/api/app/my-data/members/a%20b/export"), mp("a b"))).status).toBe(400);
+    signIn({ t: "demo", h: "demo", a: undefined, demo: true });
+    expect((await memberExport.GET(req("/api/app/my-data/members/m2/export"), mp("m2"))).status).toBe(403);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("erase without the literal DELETE is 400 and makes no backend call", async () => {
+    for (const body of [undefined, {}, { confirm: "delete" }, { confirm: "m2" }, { confirm: "DELETE", extra: 1 }, "DELETE"]) {
+      expect((await erase(body)).status).toBe(400);
+    }
+    expect(calls).toHaveLength(0);
+  });
+
+  it("erase with DELETE posts {confirm: memberId} and answers only what the backend confirmed", async () => {
+    const res = await erase({ confirm: "DELETE" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, status: "erased", pending: 0 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: "POST", path: MEMBER_ERASE, body: { confirm: "m2" } });
+  });
+
+  it("a pending erasure is reported as pending, with the count", async () => {
+    routes[`POST ${MEMBER_ERASE}`] = { status: 202, body: { status: "erasure_pending_storage", documents: { total: 3, bytesRemoved: 1, pending: 2 } } };
+    expect(await (await erase({ confirm: "DELETE" })).json()).toEqual({ ok: true, status: "erasure_pending_storage", pending: 2 });
+  });
+
+  it("an answer that is not a known erasure status is a bad response, not a success", async () => {
+    routes[`POST ${MEMBER_ERASE}`] = { status: 200, body: { status: "queued" } };
+    const res = await erase({ confirm: "DELETE" });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toMatchObject({ ok: false, code: "BACKEND_BAD_RESPONSE" });
+  });
+
+  it("refuses the signed-in member and a malformed id without a backend call", async () => {
+    const own = await erase({ confirm: "DELETE" }, "m1");
+    expect(own.status).toBe(403);
+    expect(await own.json()).toMatchObject({ code: "MEMBER_PROTECTED" });
+    expect((await erase({ confirm: "DELETE" }, "../x")).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("keeps the household session and the docs cookie: only the household erase clears them", async () => {
+    setDocs(docsState());
+    const before = jar.get("kv_session");
+    await erase({ confirm: "DELETE" });
+    expect(jar.get("kv_session")).toBe(before);
+    expect(jar.has(DOCS_COOKIE)).toBe(true);
+  });
+
+  it("after a confirmed erase it removes unclaimed uploads only, best effort", async () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "blob-test";
+    const old = new Date(Date.now() - 31 * 60_000).toISOString();
+    blob.list.mockResolvedValue({ blobs: [{ url: "https://b/old", uploadedAt: old }, { url: "https://b/fresh", uploadedAt: new Date().toISOString() }], hasMore: false });
+    const res = await erase({ confirm: "DELETE" });
+    expect(await res.json()).toEqual({ ok: true, status: "erased", pending: 0 });
+    expect(blob.list).toHaveBeenCalledWith(expect.objectContaining({ prefix: blobPrefix({ t: "tok-secret", h: H, m: "m1", exp: 0 }) }));
+    expect(blob.del).toHaveBeenCalledWith(["https://b/old"]);
+  });
+
+  it("a failing blob store never changes the erase result, and nothing is swept when the erase is refused", async () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "blob-test";
+    blob.list.mockRejectedValue(new Error("store down"));
+    expect(await (await erase({ confirm: "DELETE" })).json()).toEqual({ ok: true, status: "erased", pending: 0 });
+    blob.list.mockClear();
+    routes[`POST ${MEMBER_ERASE}`] = { status: 403, body: { error: { code: "HOUSEHOLD_WRITE_FORBIDDEN", message: "x" } } };
+    expect((await erase({ confirm: "DELETE" })).status).toBe(403);
+    expect(blob.list).not.toHaveBeenCalled();
+  });
+
+  it("a backend refusal keeps its code and answers no success", async () => {
+    routes[`POST ${MEMBER_ERASE}`] = { status: 403, body: { error: { code: "HOUSEHOLD_WRITE_FORBIDDEN", message: "read only" } } };
+    const res = await erase({ confirm: "DELETE" });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ ok: false, code: "FORBIDDEN" });
   });
 });
