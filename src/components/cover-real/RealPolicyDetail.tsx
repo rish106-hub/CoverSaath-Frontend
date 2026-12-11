@@ -116,7 +116,7 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
         <Card className={p.headerCard}>
           {headerSlug && policy.insurer ? <InsurerTile slug={headerSlug} name={policy.insurer} files={logoFiles} size={32} /> : null}
           {policy.insurer ? <Signal kind="ok">{policy.insurer}</Signal> : null}
-          <h1 className={p.name}>{policy.title}</h1>
+          <h2 className={p.name}>{policy.title}</h2>
           {policy.headlines.length > 0 ? <HeadlineRow policy={policy} /> : null}
         </Card>
         {tabs.length > 0 ? (

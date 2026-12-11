@@ -4,7 +4,7 @@ import { FamilyView } from "@/components/family";
 import { RealFamily } from "@/components/family/RealFamily";
 import { pageFor } from "@/lib/ia";
 
-export const metadata = { title: "People and invites" };
+export const metadata = { title: "Family" };
 
 export default function Page() {
   const page = pageFor("/family");

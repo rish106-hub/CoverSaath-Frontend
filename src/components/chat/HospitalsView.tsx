@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { adapters } from "@/adapters";
 import { errorText } from "@/adapters/documents-contract";
 import { PINCODE, type HospitalView } from "@/adapters/chat-contract";
-import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Button, Card, Field, Signal } from "@/components/ui";
 import { CashlessPrompt } from "@/components/cover-real/ClaimPrep";
@@ -51,8 +50,6 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
   const cashlessCount = hospitals.filter((h) => h.cashless).length;
   return (
     <div className={t.page}>
-      <PageTitle>Network hospitals</PageTitle>
-
       {noPolicy ? <EmptyState title="No policy yet" body="Add your policy and we can show the hospitals in its network." cta="Add a policy" href="/covers/add" /> : null}
 
       {!noPolicy && id ? (

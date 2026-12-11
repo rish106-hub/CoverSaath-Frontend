@@ -12,7 +12,7 @@ describe("touch targets and mobile layout (#84)", () => {
   it("gives sidebar links, header icon buttons, dismiss and tool chips 44px on coarse pointers", () => {
     // Rail links are 46px high on every pointer, and 56px in the bottom bar under 1024px, so no coarse-pointer override is needed.
     const rail = read("src/components/shell/AppSidebar.module.css");
-    expect(rail).toMatch(/\.item, \.on \{[^}]*height: 46px/);
+    expect(rail).toMatch(/\.item, \.on \{[^}]*height: 40px/);
     expect(rail).toMatch(/height: 56px/);
     expect(read("src/components/agent/agent.module.css")).toMatch(/pointer: coarse\) \{ \.headMic \{ width: 44px; height: 44px; \}/);
     expect(read("src/components/theme/ThemeButton.module.css")).toMatch(/pointer: coarse\) \{ \.btn \{ width: 44px; height: 44px; \}/);

@@ -13,7 +13,7 @@ describe("family page title", () => {
   it("a real account never sees the sample household name", () => {
     h.state = { status: "ready", me: { source: "backend" } };
     render(<FamilyTitle demo="Sample household" />);
-    expect(screen.getByRole("heading", { name: "Your household" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.queryByText(/Sample household/)).toBeNull();
   });
   it("the demo keeps its sample name", () => {

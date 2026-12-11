@@ -12,20 +12,20 @@ import { useMe } from "./useMe";
 import { AdultAttestationGate } from "@/components/privacy/AdultAttestation";
 import { SwButton } from "@/components/sw/SwButton";
 import { ThemeControl } from "@/components/theme/ThemeControl";
+import { InShellHeader } from "@/components/type";
 import { Icon } from "@/components/ui/Icon";
 import styles from "./AppShell.module.css";
 
-/** Top bar: sub-tabs on the left; voice, "Search or jump to", the labelled Ask button and the Day|Dusk switch on the right. Lives inside AgentProvider so it can open the palette and Ask. */
-function TopBar({ pathname }: { pathname: string }) {
+/** Top bar: "Search or jump to" on the left; voice, the labelled Ask button and the theme control on the right. Lives inside AgentProvider so it can open the palette and Ask. */
+function TopBar() {
   const { setPaletteOpen, open } = useAgent();
   return (
     <div className={styles.bar}>
-      <PageHeader pathname={pathname} />
+      <button type="button" className={styles.search} onClick={() => setPaletteOpen(true)}>
+        Search or jump to <kbd className={styles.kbd}>⌘K</kbd>
+      </button>
       <div className={styles.tools}>
         <HeaderMic />
-        <button type="button" className={styles.search} onClick={() => setPaletteOpen(true)}>
-          Search or jump to <kbd className={styles.kbd}>⌘K</kbd>
-        </button>
         {/* data-ask-trigger makes this the element the "/" shortcut opens from and returns focus to. */}
         <SwButton variant="secondary" aria-label="Ask a question" data-ask-trigger="" data-testid="topbar-ask" onClick={(e) => open(e.currentTarget, { mode: "text" })}>
           <Icon name="chat" size={20} />
@@ -38,7 +38,7 @@ function TopBar({ pathname }: { pathname: string }) {
 }
 
 /**
- * One layout for every app page: six-space rail, a top bar with sub-tabs and Ask, the page, and Saathi bottom-right.
+ * One layout for every app page: six-space rail, a top bar with search, Ask and theme, the space header (h1 and segmented nav), the page, and Saathi bottom-right.
  * Under 1024px the rail becomes a bottom bar. The ask bar and the laptop-only viewport gate are no longer rendered.
  */
 export function AppShell({ pathname: given, children }: { pathname?: string; children: ReactNode }) {
@@ -69,8 +69,13 @@ export function AppShell({ pathname: given, children }: { pathname?: string; chi
         <a href="#main-content" className={styles.skip}>Skip to content</a>
         <AppSidebar pathname={pathname} />
         <div className={styles.column}>
-          <TopBar pathname={pathname} />
-          <main id="main-content" tabIndex={-1} className={`${styles.content} k-content`}>{children}</main>
+          <TopBar />
+          <main id="main-content" tabIndex={-1} className={`${styles.content} k-content`}>
+            <InShellHeader.Provider value={true}>
+              <PageHeader pathname={pathname} />
+              {children}
+            </InShellHeader.Provider>
+          </main>
         </div>
         <AgentLayer />
         <SaathiAsk />

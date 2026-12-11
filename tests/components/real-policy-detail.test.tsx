@@ -85,13 +85,13 @@ describe("policy header insurer logo", () => {
   }
   it("shows the logo before the insurer name when a file exists", async () => {
     const { container } = setupWith({ [HDFC_SLUG]: `insurer-${HDFC_SLUG}.svg` });
-    await screen.findByRole("heading", { level: 1 });
+    await screen.findAllByRole("heading", { level: 2 });
     expect(container.querySelector("img")?.getAttribute("src")).toBe(`/logos/insurer-${HDFC_SLUG}.svg`);
     expect(screen.getByText("HDFC ERGO General Insurance Company Ltd.", { selector: "span:not(img)" })).toBeTruthy();
   });
   it("shows no image when no file exists", async () => {
     const { container } = setupWith({});
-    await screen.findByRole("heading", { level: 1 });
+    await screen.findAllByRole("heading", { level: 2 });
     expect(container.querySelector("img")).toBeNull();
     expect(screen.getByText("HDFC ERGO General Insurance Company Ltd.")).toBeTruthy();
   });

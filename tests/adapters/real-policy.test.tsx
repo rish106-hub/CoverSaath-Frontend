@@ -317,7 +317,7 @@ describe("real home and list visual structure (#105)", () => {
     const { container } = render(<RealPolicies />);
     expect(await screen.findByTestId("policy-count")).toHaveTextContent("1 policy");
     expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
-    expect(headingLevels(container)).toEqual(["h1:My policies", expect.stringMatching(/^h3:/)]);
+    expect(headingLevels(container)).toEqual([expect.stringMatching(/^h3:/)]);
   });
   it("empty holdings still show the empty state on the list", async () => {
     stub([]);
