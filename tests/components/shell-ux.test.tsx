@@ -22,20 +22,22 @@ const dockBtn = () => screen.getByRole("button", { name: "Talk to Knowvia" });
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 
 describe("sidebar rail and brand", () => {
-  it("shows the K mark link inside the sidebar and the five rail places", async () => {
+  it("shows the K mark link inside the sidebar and the six rail spaces", async () => {
     const { container } = shell();
     await flush();
     const side = container.querySelector("aside") as HTMLElement;
     const brand = within(side).getByRole("link", { name: "Knowvia home" });
     expect(brand.querySelector("img")?.getAttribute("src")).toBe("/brand/knowvia-mark.svg");
     const links = within(within(side).getByRole("navigation", { name: "Knowvia sections" })).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Home", "My policies", "Ask", "Family", "Money"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Today", "Covers", "Family", "Money & tax", "Help", "You"]);
   });
 
-  it("keeps the theme control out of the shell", async () => {
-    shell();
+  it("puts the Day and Dusk switch in the top bar, not in the rail", async () => {
+    const { container } = shell();
     await flush();
-    expect(screen.queryByRole("button", { name: /theme/i })).toBeNull();
+    const group = screen.getByRole("group", { name: "Colour theme" });
+    expect(container.querySelector("aside")?.contains(group)).toBe(false);
+    expect(within(group).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Day theme", "Dusk theme"]);
   });
 });
 

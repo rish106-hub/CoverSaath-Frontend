@@ -2,19 +2,22 @@
 
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { AgentProvider, AgentLayer, AskBar, HeaderMic, useAgent } from "@/components/agent";
+import { AgentProvider, AgentLayer, HeaderMic, useAgent } from "@/components/agent";
 import { groupOf } from "@/lib/ia";
 import { signInUrl } from "@/lib/return-path";
 import { PageHeader } from "./PageHeader";
 import { AppSidebar } from "./AppSidebar";
-import { ViewportGate } from "./ViewportGate";
+import { SaathiAsk } from "./SaathiAsk";
 import { useMe } from "./useMe";
 import { AdultAttestationGate } from "@/components/privacy/AdultAttestation";
+import { SwButton } from "@/components/sw/SwButton";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { Icon } from "@/components/ui/Icon";
 import styles from "./AppShell.module.css";
 
-/** Top bar: sub-tabs on the left, voice and "Search or jump to" on the right. Lives inside AgentProvider so it can open the palette. */
+/** Top bar: sub-tabs on the left; voice, "Search or jump to", the labelled Ask button and the Day|Dusk switch on the right. Lives inside AgentProvider so it can open the palette and Ask. */
 function TopBar({ pathname }: { pathname: string }) {
-  const { setPaletteOpen } = useAgent();
+  const { setPaletteOpen, open } = useAgent();
   return (
     <div className={styles.bar}>
       <PageHeader pathname={pathname} />
@@ -23,14 +26,20 @@ function TopBar({ pathname }: { pathname: string }) {
         <button type="button" className={styles.search} onClick={() => setPaletteOpen(true)}>
           Search or jump to <kbd className={styles.kbd}>⌘K</kbd>
         </button>
+        {/* data-ask-trigger makes this the element the "/" shortcut opens from and returns focus to. */}
+        <SwButton variant="secondary" aria-label="Ask a question" data-ask-trigger="" data-testid="topbar-ask" onClick={(e) => open(e.currentTarget, { mode: "text" })}>
+          <Icon name="chat" size={20} />
+          <span className={styles.askWord}>Ask a question</span>
+        </SwButton>
+        <ThemeToggle />
       </div>
     </div>
   );
 }
 
 /**
- * One layout for every app page: pinned rail, a top bar with sub-tabs, the page, then the ask bar.
- * Under 1024px wide the shell is hidden by CSS and the viewport gate is shown instead.
+ * One layout for every app page: six-space rail, a top bar with sub-tabs and Ask, the page, and Saathi bottom-right.
+ * Under 1024px the rail becomes a bottom bar. The ask bar and the laptop-only viewport gate are no longer rendered.
  */
 export function AppShell({ pathname: given, children }: { pathname?: string; children: ReactNode }) {
   const current = usePathname();
@@ -42,7 +51,7 @@ export function AppShell({ pathname: given, children }: { pathname?: string; chi
     // Keep the page the person was on, so signing in again brings them back to it (the helper drops any unsafe path).
     if (signedOut) router.replace(signInUrl({ path: pathname }));
   }, [signedOut, router, pathname]);
-  // The add-a-policy wizard owns the whole screen: no rail, top bar or ask bar. The sign-in redirect above and the laptop gate still apply.
+  // The add-a-policy wizard owns the whole screen: no rail, top bar or Saathi. The sign-in redirect above still applies.
   const bare = pathname === "/covers/add";
   if (bare) {
     return (
@@ -50,7 +59,6 @@ export function AppShell({ pathname: given, children }: { pathname?: string; chi
         <div className={styles.bare} data-shell="bare">
           <main id="main-content" tabIndex={-1}>{children}</main>
         </div>
-        <div className={styles.gateWrap}><ViewportGate /></div>
         <AdultAttestationGate />
       </AgentProvider>
     );
@@ -63,11 +71,10 @@ export function AppShell({ pathname: given, children }: { pathname?: string; chi
         <div className={styles.column}>
           <TopBar pathname={pathname} />
           <main id="main-content" tabIndex={-1} className={`${styles.content} k-content`}>{children}</main>
-          <AskBar />
         </div>
         <AgentLayer />
+        <SaathiAsk />
       </div>
-      <div className={styles.gateWrap}><ViewportGate /></div>
       <AdultAttestationGate />
     </AgentProvider>
   );

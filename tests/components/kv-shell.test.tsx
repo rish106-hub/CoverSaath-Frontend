@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// R2 shell: five-place rail, sub-tabs, ask bar, laptop gate, palette filter and shell-state copy.
+// App shell: six-space rail, sub-tabs, top-bar Ask, Saathi, palette filter and shell-state copy.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { PAGES, RAIL, navHref, railFor } from "@/lib/ia";
+import { PAGES, RAIL, railFor } from "@/lib/ia";
 
 const nav = vi.hoisted(() => ({ path: "/home", push: vi.fn() }));
 const me = vi.hoisted(() => ({ state: { status: "ready", me: { source: "mock" } } as unknown }));
-const agent = vi.hoisted(() => ({ setPaletteOpen: vi.fn(), open: vi.fn(), submit: vi.fn(), paletteOpen: true }));
+const agent = vi.hoisted(() => ({ setPaletteOpen: vi.fn(), open: vi.fn(), submit: vi.fn(), paletteOpen: true, view: "closed" }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => nav.path,
@@ -70,63 +70,42 @@ describe("AppSidebar", () => {
     const brand = within(side).getByRole("link", { name: "Knowvia home" });
     const add = within(side).getByRole("link", { name: "Add a policy" });
     const rail = within(side).getByRole("navigation", { name: "Knowvia sections" });
-    const emergency = within(side).getByRole("link", { name: "Emergency" });
-    const settings = within(side).getByRole("link", { name: "Settings" });
-    const chip = within(side).getByTestId("user-chip");
     expect(add).toHaveAttribute("data-testid", "rail-add");
     expect(add).toHaveAttribute("href", "/covers/add");
-    expect(settings).toHaveAttribute("href", "/settings");
+    // Emergency lives under Help and Settings under You, so the rail has no rows or user chip of their own for them.
+    expect(within(side).queryByRole("link", { name: "Emergency" })).toBeNull();
+    expect(within(side).queryByRole("link", { name: "Settings" })).toBeNull();
+    expect(within(side).queryByTestId("user-chip")).toBeNull();
     const links = within(rail).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Home", "My policies", "Ask", "Family", "Money"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Today", "Covers", "Family", "Money & tax", "Help", "You"]);
     expect(links.map((l) => l.getAttribute("href"))).toEqual(RAIL.map((p) => p.href));
-    const order = [brand, add, rail, emergency, settings, chip];
+    const order = [brand, add, rail];
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING, `element ${i}`).toBeTruthy();
     }
   });
 
   it("AppSidebar aria-current follows railFor", async () => {
-    for (const [path, label] of [["/policies/abc", "My policies"], ["/covers/declarations", "Family"], ["/chat", "Ask"]]) {
+    for (const [path, label] of [["/policies/abc", "Covers"], ["/covers/declarations", "Covers"], ["/chat", "Covers"], ["/emergency", "Help"], ["/settings", "You"]]) {
       cleanup();
       await sidebarAt(path);
       const marked = within(screen.getByRole("navigation", { name: "Knowvia sections" })).getAllByRole("link").filter((l) => l.getAttribute("aria-current") === "page");
       expect(marked.map((l) => l.textContent), path).toEqual([label]);
     }
     cleanup();
-    await sidebarAt("/emergency");
+    await sidebarAt("/nope");
     const none = within(screen.getByRole("navigation", { name: "Knowvia sections" })).getAllByRole("link").filter((l) => l.hasAttribute("aria-current"));
     expect(none).toHaveLength(0);
   });
 
-  it("AppSidebar Emergency and Settings aria-current", async () => {
-    const emergencyPage = PAGES.find((p) => p.route === "/emergency")!;
-    for (const [source, audience] of [["mock", "demo"], ["backend", "real"]] as const) {
-      cleanup();
-      me.state = { status: "ready", me: { source } };
-      await sidebarAt("/emergency");
-      const emergency = screen.getByRole("link", { name: "Emergency" });
-      expect(emergency).toHaveAttribute("aria-current", "page");
-      expect(emergency).toHaveAttribute("href", navHref(emergencyPage, audience));
-      expect(screen.getByRole("link", { name: "Settings" })).not.toHaveAttribute("aria-current");
-    }
-    cleanup();
-    await sidebarAt("/settings");
-    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Emergency" })).not.toHaveAttribute("aria-current");
-    cleanup();
-    await sidebarAt("/home");
-    expect(screen.getByRole("link", { name: "Emergency" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "Settings" })).not.toHaveAttribute("aria-current");
-  });
-
-  it("AppSidebar has no group headings, collapse, today, reading list or drawer", async () => {
+  it("AppSidebar has no group headings, collapse, reading list or drawer", async () => {
     const side = await sidebarAt("/home");
     expect(side.querySelector("[aria-expanded]")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
     expect(screen.queryByTestId("sidebar-scrim")).toBeNull();
-    expect(document.body.textContent).not.toMatch(/Today|Reading list/);
-    for (const g of ["My cover", "My family", "My money", "Help"]) expect(within(side).queryByText(g)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Reading list/);
+    for (const g of ["My cover", "My family", "My money"]) expect(within(side).queryByText(g)).toBeNull();
   });
 });
 
@@ -140,10 +119,10 @@ describe("PageHeader", () => {
   it("PageHeader renders sub-tabs for the current place", () => {
     const nav1 = tabsAt("/compare")!;
     expect(nav1.tagName).toBe("NAV");
-    expect(nav1).toHaveAttribute("aria-label", "My policies");
+    expect(nav1).toHaveAttribute("aria-label", "Money & tax");
     const links = within(nav1).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["All policies", "Compare", "Stress test", "Hospitals"]);
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/policies", "/compare", "/stress-test", "/hospitals"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Premiums", "Calculators", "Stress test", "Compare"]);
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/money", "/tools", "/stress-test", "/compare"]);
     expect(links.filter((l) => l.getAttribute("aria-current") === "page").map((l) => l.textContent)).toEqual(["Compare"]);
   });
 
@@ -151,43 +130,43 @@ describe("PageHeader", () => {
     const detail = tabsAt("/policies/abc")!;
     expect(currentLabels(detail)).toEqual(["All policies"]);
     const add = tabsAt("/covers/add")!;
-    expect(add).toHaveAttribute("aria-label", "My policies");
+    expect(add).toHaveAttribute("aria-label", "Covers");
     expect(currentLabels(add)).toEqual([]);
   });
 
   it("PageHeader family and money tabs", () => {
-    const family = tabsAt("/covers/declarations")!;
+    const covers = tabsAt("/covers/declarations")!;
+    expect(covers).toHaveAttribute("aria-label", "Covers");
+    expect(within(covers).getAllByRole("link").map((l) => l.textContent)).toEqual(["All policies", "Health details", "Ask"]);
+    expect(currentLabels(covers)).toEqual(["Health details"]);
+    const family = tabsAt("/family/memory")!;
     expect(family).toHaveAttribute("aria-label", "Family");
-    expect(within(family).getAllByRole("link").map((l) => l.textContent)).toEqual(["People", "Cover memory", "Health details"]);
-    expect(currentLabels(family)).toEqual(["Health details"]);
+    expect(within(family).getAllByRole("link").map((l) => l.textContent)).toEqual(["People", "Cover memory"]);
+    expect(currentLabels(family)).toEqual(["Cover memory"]);
     const money = tabsAt("/money")!;
-    expect(money).toHaveAttribute("aria-label", "Money");
-    expect(within(money).getAllByRole("link").map((l) => l.textContent)).toEqual(["Premiums", "Calculators"]);
+    expect(money).toHaveAttribute("aria-label", "Money & tax");
+    expect(within(money).getAllByRole("link").map((l) => l.textContent)).toEqual(["Premiums", "Calculators", "Stress test", "Compare"]);
     expect(currentLabels(money)).toEqual(["Premiums"]);
   });
 
   it("PageHeader renders nothing without tabs", () => {
-    for (const path of ["/home", "/chat", "/emergency", "/settings", "/nope"]) {
+    for (const path of ["/home", "/nope", "/"]) {
       expect(tabsAt(path), path).toBeNull();
     }
   });
 });
 
 describe("AppShell", () => {
-  it("AppShell renders AskBar, search button and ViewportGate", async () => {
+  it("AppShell renders the top bar, search button and Saathi, with no AskBar or ViewportGate", async () => {
     const { container } = render(<AppShell pathname="/home"><p>body</p></AppShell>);
     await flush();
     const mains = container.querySelectorAll("main");
     expect(mains).toHaveLength(1);
-    const form = screen.getByRole("search", { name: "Ask about your cover" });
-    expect(mains[0].compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(mains[0].contains(form)).toBe(false);
+    expect(screen.queryByRole("search", { name: "Ask about your cover" })).toBeNull();
     const search = screen.getByRole("button", { name: /Search or jump to/ });
     expect(search.textContent).toContain("⌘K");
-    const shellRoot = container.querySelector("[data-group]") as HTMLElement;
-    const gate = screen.getByTestId("viewport-gate");
-    expect(shellRoot.contains(gate)).toBe(false);
-    expect(gate.closest("[data-group]")).toBeNull();
+    expect(screen.queryByTestId("viewport-gate")).toBeNull();
+    expect(screen.getByTestId("saathi-ask")).toBeInTheDocument();
   });
 
   it("AppShell search button calls setPaletteOpen", async () => {
@@ -322,8 +301,9 @@ describe("Shell state copy", () => {
 describe("railFor", () => {
   it("railFor maps every RAIL href and tab route", () => {
     const table: [string, string][] = [
-      ["/home", "home"], ["/policies", "policies"], ["/compare", "policies"], ["/stress-test", "policies"], ["/hospitals", "policies"],
-      ["/chat", "ask"], ["/family", "family"], ["/family/memory", "family"], ["/covers/declarations", "family"], ["/money", "money"], ["/tools", "money"],
+      ["/home", "today"], ["/policies", "covers"], ["/chat", "covers"], ["/covers/declarations", "covers"], ["/family", "family"], ["/family/memory", "family"],
+      ["/money", "money"], ["/tools", "money"], ["/stress-test", "money"], ["/compare", "money"],
+      ["/hospitals", "help"], ["/emergency", "help"], ["/profile", "you"], ["/settings", "you"], ["/settings/data", "you"],
     ];
     for (const [path, id] of table) {
       expect(railFor(path)?.id, path).toBe(id);
@@ -336,9 +316,7 @@ describe("railFor", () => {
   });
 
   it("railFor prefixes and no-place paths", () => {
-    for (const path of ["/policies/abc", "/policies/abc/def", "/covers/add", "/covers/xyz"]) expect(railFor(path)?.id, path).toBe("policies");
-    expect(railFor("/covers/declarations")?.id).toBe("family");
-    for (const path of ["/emergency", "/settings", "/profile", "/nope", "/", ""]) expect(railFor(path), path).toBeUndefined();
-    expect(railFor("/emergency/")).toBeUndefined();
+    for (const path of ["/policies/abc", "/policies/abc/def", "/covers/add", "/covers/xyz", "/covers/setup"]) expect(railFor(path)?.id, path).toBe("covers");
+    for (const path of ["/nope", "/", ""]) expect(railFor(path), path).toBeUndefined();
   });
 });
