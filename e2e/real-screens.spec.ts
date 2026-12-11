@@ -218,18 +218,17 @@ test("the wizard is calm on every step at every laptop size", async ({ browser }
   expectNoFindings(found, "the wizard breaks calm rules");
 });
 
-test("under 1024px wide the laptop gate shows and the app is hidden", async ({ page }) => {
+test("under 1024px wide the rail becomes a bottom bar and the app stays usable", async ({ page }) => {
   await asRealAccount(page);
-  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/home");
-  await expect(page.getByTestId("viewport-gate")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Open Knowvia on a laptop." })).toBeVisible();
-  await expect(page.locator("main")).toBeHidden();
-  await expect(page.getByTestId("home-next")).toBeHidden();
-  await shot(page, "gate");
-  // At 1024 the gate is gone and the app shows.
+  await expect(page.getByTestId("viewport-gate")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Knowvia sections" })).toBeVisible();
+  await expect(page.getByTestId("home-next")).toBeVisible();
+  await shot(page, "bottom-bar");
+  // At 1024 the bar becomes the left rail and the page is still there.
   await page.setViewportSize({ width: 1024, height: 800 });
-  await expect(page.getByTestId("viewport-gate")).toBeHidden();
+  await expect(page.getByTestId("viewport-gate")).toHaveCount(0);
   await expect(page.getByTestId("home-next")).toBeVisible();
 });
 

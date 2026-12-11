@@ -59,8 +59,8 @@ test("wizard lands on setup, chat gates until setup is ready", async ({ page }) 
   await expect(page).toHaveURL(/\/covers\/setup\?holding=/);
   const setupUrl = new URL(page.url());
 
-  // Chat before finishing setup (rail link, so the in-memory mock holdings survive): the gate, not the composer.
-  await page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link", { name: "Ask", exact: true }).click();
+  // Chat before finishing setup (Covers sub-tab link, so the in-memory mock holdings survive): the gate, not the composer.
+  await page.getByRole("navigation", { name: "Covers" }).getByRole("link", { name: "Ask", exact: true }).click();
   await expect(page.getByRole("link", { name: "Finish setup" })).toHaveAttribute("href", `/covers/setup${setupUrl.search}`);
   await expect(page.getByLabel("Your question")).toHaveCount(0);
 

@@ -8,13 +8,6 @@
     ]
   },
   {
-    "file": "src/components/shell/AppSidebar.module.css",
-    "rules": [
-      "hex",
-      "type-size"
-    ]
-  },
-  {
     "file": "src/components/shell/BackendDown.module.css",
     "rules": [
       "type-size"

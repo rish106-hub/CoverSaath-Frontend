@@ -1,5 +1,7 @@
 /** Information architecture (BUILD-SPEC section 4). Single source for nav, headers and placeholders. */
 
+import type { IconName } from "@/components/ui/Icon";
+
 export type GroupId = "cover" | "family" | "money" | "help";
 
 export type Group = {
@@ -252,29 +254,31 @@ export function groupOf(pathname: string): GroupId | "none" {
   return pageFor(pathname)?.group ?? "none";
 }
 
-/** The five places of the side rail. Added next to GROUPS and PAGES, which stay as they are for voice navigation, return paths and page context. */
-export type RailId = "home" | "policies" | "ask" | "family" | "money";
-export type RailPlace = { id: RailId; label: string; href: string; tabs: { route: string; label: string }[] };
+/** The six spaces of the app rail (and the bottom bar under 1024px). Added next to GROUPS and PAGES, which stay as they are for voice navigation, return paths and page context. Every route belongs to exactly one space. */
+export type RailId = "today" | "covers" | "family" | "money" | "help" | "you";
+export type RailArea = "cover" | "family" | "money" | "help" | "rating";
+export type RailPlace = { id: RailId; label: string; href: string; icon: IconName; area: RailArea; tabs: { route: string; label: string }[] };
 export const RAIL: readonly RailPlace[] = [
-  { id: "home", label: "Home", href: "/home", tabs: [] },
-  { id: "policies", label: "My policies", href: "/policies", tabs: [
-    { route: "/policies", label: "All policies" }, { route: "/compare", label: "Compare" },
-    { route: "/stress-test", label: "Stress test" }, { route: "/hospitals", label: "Hospitals" } ] },
-  { id: "ask", label: "Ask", href: "/chat", tabs: [] },
-  { id: "family", label: "Family", href: "/family", tabs: [
-    { route: "/family", label: "People" }, { route: "/family/memory", label: "Cover memory" },
-    { route: "/covers/declarations", label: "Health details" } ] },
-  { id: "money", label: "Money", href: "/money", tabs: [
-    { route: "/money", label: "Premiums" }, { route: "/tools", label: "Calculators" } ] },
+  { id: "today", label: "Today", href: "/home", icon: "home", area: "cover", tabs: [] },
+  { id: "covers", label: "Covers", href: "/policies", icon: "shield", area: "cover", tabs: [
+    { route: "/policies", label: "All policies" }, { route: "/covers/declarations", label: "Health details" }, { route: "/chat", label: "Ask" } ] },
+  { id: "family", label: "Family", href: "/family", icon: "family", area: "family", tabs: [
+    { route: "/family", label: "People" }, { route: "/family/memory", label: "Cover memory" } ] },
+  { id: "money", label: "Money & tax", href: "/money", icon: "rupee", area: "money", tabs: [
+    { route: "/money", label: "Premiums" }, { route: "/tools", label: "Calculators" }, { route: "/stress-test", label: "Stress test" }, { route: "/compare", label: "Compare" } ] },
+  { id: "help", label: "Help", href: "/hospitals", icon: "hospital", area: "help", tabs: [
+    { route: "/hospitals", label: "Hospitals" }, { route: "/emergency", label: "Emergency" } ] },
+  { id: "you", label: "You", href: "/profile", icon: "user", area: "rating", tabs: [
+    { route: "/profile", label: "Profile" }, { route: "/settings", label: "Settings" }, { route: "/settings/data", label: "Your data" } ] },
 ];
 
-/** The rail place a pathname belongs to, or undefined for pages outside the rail (Emergency, Settings, Profile, unknown paths). */
+/** The rail space a pathname belongs to, or undefined for pages outside the rail (public pages, unknown paths). */
 export function railFor(pathname: string): RailPlace | undefined {
   const clean = pathname.replace(/\/+$/, "");
   if (!clean) return undefined;
   const direct = RAIL.find((p) => p.href === clean || p.tabs.some((t) => t.route === clean));
   if (direct) return direct;
-  // /covers/declarations is a Family tab (matched above); every other add-a-policy or policy detail path belongs to My policies.
-  if (clean.startsWith("/policies/") || clean.startsWith("/covers/")) return RAIL.find((p) => p.id === "policies");
+  // /covers/declarations is a Covers tab (matched above); every other add-a-policy, setup or policy detail path belongs to Covers too.
+  if (clean.startsWith("/policies/") || clean.startsWith("/covers/")) return RAIL.find((p) => p.id === "covers");
   return undefined;
 }

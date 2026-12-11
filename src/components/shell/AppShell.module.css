@@ -1,21 +1,25 @@
-/* Shell grid (spec R2.4): 236px rail + 16px margin, then one column. Only <main> scrolls. Under 1024px the shell is hidden and the gate shows. */
-.shell { display: grid; grid-template-columns: calc(236px + 16px) minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+/* Shell grid: 224px rail, then one column. Only <main> scrolls. Under 1024px the rail becomes a fixed bottom bar and the grid is one column. */
+.shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 100dvh; overflow: hidden; font-family: var(--sw-font); color: var(--sw-ink); background: var(--sw-page); }
 .column { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 40px 0 34px; }
-.tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-.search { display: inline-flex; align-items: center; gap: 10px; min-height: var(--ctl-h); padding: 0 16px; border: var(--bw) solid var(--line); border-radius: var(--ctl-r); background: var(--sheet); color: var(--ink); font-size: 18px; font-weight: 600; font-family: inherit; cursor: pointer; }
-.search:hover { border-color: var(--harbour); }
-.kbd { padding: 2px 8px; border-radius: 8px; background: var(--mist); color: var(--harbour); font-family: inherit; font-size: 16px; font-weight: 600; }
-.content { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 40px 16px 34px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+/* The sub-tabs scroll inside their own row and the tools wrap below them on narrow screens, so the page never scrolls sideways. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sw-s1) var(--sw-s2); min-width: 0; min-height: 64px; padding: var(--sw-s2) var(--sw-s4) 0; }
+.bar > nav { min-width: 0; max-width: 100%; overflow-x: auto; }
+.tools { display: flex; align-items: center; gap: var(--sw-s1); margin-left: auto; }
+.search { display: inline-flex; align-items: center; gap: var(--sw-s1); min-height: 44px; padding: 0 var(--sw-s2); border: 1px solid var(--sw-t4); border-radius: var(--sw-r12); background: var(--sw-page); color: var(--sw-ink); font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer; }
+.search:hover { border-color: var(--sw-harbour); }
+.kbd { padding: var(--sw-s-half) var(--sw-s1); border-radius: var(--sw-r8); background: var(--sw-t2); color: var(--sw-harbour); font-family: inherit; font-size: 16px; font-weight: 600; }
+.askWord { white-space: nowrap; }
+/* Reading column: equal edges on desktop. The bottom padding keeps the last line clear of Saathi (64px button + 24px inset + 24px gap). */
+.content { flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; width: 100%; max-width: 960px; margin-inline: auto; padding: var(--sw-s1) var(--sw-s4) calc(var(--sw-s8) + var(--sw-s6)); display: flex; flex-direction: column; gap: var(--sw-s3); min-width: 0; }
 .content > * { min-width: 0; }
-.skip { position: absolute; left: 8px; top: -64px; z-index: 100; padding: 10px 16px; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); font-size: 16px; font-weight: 600; }
-.skip:focus { top: 8px; }
-/* The gate wrapper is hidden from 1024px up; the viewport gate itself only draws the message. */
-.gateWrap { display: none; }
+.skip { position: absolute; left: var(--sw-s1); top: -64px; z-index: 100; padding: var(--sw-s1) var(--sw-s2); border-radius: var(--sw-r8); background: var(--sw-ink); color: var(--sw-page); font-size: 16px; font-weight: 600; }
+.skip:focus { top: var(--sw-s1); }
 /* Bare mode (the add-a-policy wizard): the page draws its own frame and never scrolls. */
 .bare { height: 100dvh; overflow: hidden; }
 @media (max-width: 1023px) {
-  .shell { display: none; }
-  .bare { display:none; }
-  .gateWrap { display: block; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .bar { padding-inline: var(--sw-s2); }
+  .search, .askWord { display: none; }
+  /* Room for the bottom bar (56px + 8px padding each side) and for Saathi above it; overflow-x: clip keeps untuned pages from scrolling sideways. */
+  .content { max-width: none; padding-inline: var(--sw-s2); padding-bottom: calc(var(--sw-s8) + var(--sw-s8) + var(--sw-s6)); overflow-x: clip; }
 }

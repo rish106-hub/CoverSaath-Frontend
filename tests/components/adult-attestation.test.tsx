@@ -12,7 +12,7 @@ vi.mock("@/components/shell/useMe", () => ({ useMe: () => ({ state: me, retry: v
 vi.mock("@/adapters", () => ({ adapters: { onboarding: { get: async () => null, save: async () => undefined } } }));
 vi.mock("@/components/shell/AppSidebar", () => ({ AppSidebar: () => null }));
 vi.mock("@/components/shell/PageHeader", () => ({ PageHeader: () => null }));
-vi.mock("@/components/agent", () => ({ AgentProvider: ({ children }: { children: unknown }) => <>{children as never}</>, AgentLayer: () => null, HeaderMic: () => null, AskBar: () => null, useAgent: () => ({ setPaletteOpen: vi.fn() }) }));
+vi.mock("@/components/agent", () => ({ AgentProvider: ({ children }: { children: unknown }) => <>{children as never}</>, AgentLayer: () => null, HeaderMic: () => null, AskBar: () => null, useAgent: () => ({ setPaletteOpen: vi.fn(), open: vi.fn(), view: "closed" }) }));
 
 import { OnboardingFlow } from "@/components/onboarding/Flow";
 import { AppShell } from "@/components/shell/AppShell";
