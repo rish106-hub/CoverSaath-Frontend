@@ -56,4 +56,16 @@ describe("declarations and money field errors", () => {
     expect(details).toHaveAttribute("aria-describedby", "decl-error");
     expect(document.getElementById("premium-error")).toBeNull();
   });
+
+  it("keeps a failed delete error on its own premium row", async () => {
+    seedHousehold();
+    vi.spyOn(mockCovers, "premiums").mockResolvedValue([{ id: "p1", holdingId: "h1", amountPaise: 500000, paidOn: "2026-02-10", channel: "upi", paidVia: "self" }]);
+    vi.spyOn(mockCovers, "deletePremium").mockRejectedValue(new AdapterError("BACKEND_UNREACHABLE"));
+    render(<DeclarationsView />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Delete premium/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, delete" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.closest("li")).not.toBeNull();
+    expect(document.getElementById("premium-error")).toBeNull();
+  });
 });
