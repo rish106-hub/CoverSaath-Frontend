@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { shot, SIZES } from "./real-calm";
+import { expectNothingCutOff, shot, SIZES } from "./real-calm";
 
 // The front door (/) in a real browser on a dev server in backend mode. No session cookie is set and
 // asRealAccount is not used: this is what a first-time visitor sees. Run with playwright.real.config.ts (own port).
@@ -31,6 +31,7 @@ test("the front door looks the same at every laptop size", async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADLINE);
+    await expectNothingCutOff(page, "front-door");
     await shot(page, "front-door");
   }
 });
@@ -45,5 +46,5 @@ test("no beta or showcase text is on the front door", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADLINE);
   const text = await page.locator("body").innerText();
-  for (const banned of ["Private beta", "Get access", "What you’ll see", "Beta"]) expect(text).not.toContain(banned);
+  for (const banned of ["Private beta", "Get access", "What you’ll see", "Trial", "Beta"]) expect(text).not.toContain(banned);
 });
