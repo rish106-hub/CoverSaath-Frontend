@@ -33,6 +33,30 @@ describe("SwButton", () => {
   });
 });
 
+describe("SwButton soon", () => {
+  it("T4 soon is focusable, inert, badged, and drops href", () => {
+    const onClick = vi.fn();
+    const { container, rerender } = render(<SwButton soon onClick={onClick}>Microsoft</SwButton>);
+    const button = screen.getByRole("button", { name: "Microsoft Soon" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.textContent).toContain("Soon");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+
+    rerender(<SwButton soon href="/x">Microsoft</SwButton>);
+    expect(container.querySelector("a")).toBeNull();
+  });
+
+  it("T5 without soon has no aria-disabled and still fires onClick", () => {
+    const onClick = vi.fn();
+    render(<SwButton onClick={onClick}>Go</SwButton>);
+    const button = screen.getByRole("button", { name: "Go" });
+    expect(button.hasAttribute("aria-disabled")).toBe(false);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("SwChip", () => {
   it("R2 aria-pressed follows selected, selected shows a check glyph, click calls onSelect", () => {
     const onSelect = vi.fn();
