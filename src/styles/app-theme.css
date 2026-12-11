@@ -147,14 +147,14 @@ html:has(.kv-app),
 .kv-app [data-ctl="card"][data-tone="inverse"]:hover { background-color: var(--forest); border-color: var(--forest); }
 
 /* Rows of a list or table. */
-.kv-app [data-row]:hover { background-color: var(--mist); }
+.kv-app [data-row]:not(:disabled):not([aria-disabled="true"]):hover { background-color: var(--mist); color: var(--ds-text); }
 
 /* Tabs, segments and switches. */
-.kv-app [role="tab"]:not([aria-selected="true"]):hover { background-color: var(--mist); }
-.kv-app [role="tab"][aria-selected="true"]:hover { color: var(--harbour); }
-.kv-app [aria-pressed]:not([aria-pressed="true"]):not(.k-btn):hover { background-color: var(--ds-panel-hover); }
+.kv-app [role="tab"]:not([aria-selected="true"]):not(:disabled):not([aria-disabled="true"]):hover { background-color: var(--mist); color: var(--ds-text); }
+.kv-app [role="tab"][aria-selected="true"]:not(:disabled):not([aria-disabled="true"]):hover { color: var(--harbour); }
+.kv-app [aria-pressed]:not([aria-pressed="true"]):not(.k-btn):not(:disabled):not([aria-disabled="true"]):hover { background-color: var(--ds-panel-hover); color: var(--ds-text); }
 /* Selected pressed controls tint on hover; a saturated fill left dark text unreadable on /tools cards. */
-.kv-app [aria-pressed="true"]:not(.k-btn):hover { background-color: var(--ds-blue-soft); color: var(--ds-blue); }
+.kv-app [aria-pressed="true"]:not(.k-btn):not(:disabled):not([aria-disabled="true"]):hover { background-color: var(--ds-blue-soft); color: var(--ds-blue); }
 .kv-app [role="switch"][aria-checked="false"]:hover { background-color: var(--graphite); }
 .kv-app [role="switch"][aria-checked="true"]:hover { background-color: var(--forest); }
 
