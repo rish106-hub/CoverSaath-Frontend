@@ -1,6 +1,6 @@
 "use client";
 
-// Day | Dark segmented control: the one theme switch for the front door and the app shell.
+// Day | Dark segmented control for the front door and other public pages; the signed-in app uses ThemeControl.
 // Two explicit options replace the old one-button toggle so the current theme is always visible.
 import { Icon } from "@/components/ui/Icon";
 import { useTheme } from "./ThemeProvider";

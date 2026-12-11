@@ -38,7 +38,6 @@ html[data-motion="reduced"] .coach { animation: none; }
 .stripMic:focus-visible { outline: 2px solid var(--btn-accent); outline-offset: 2px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .chip { min-height: 34px; padding: 0 12px; border-radius: var(--r-btn-sm); border: 0; background: var(--ds-panel); color: var(--ink); font: var(--type-label); cursor: pointer; }
-.chip:hover { border-color: var(--btn-accent); }
 .doing { display: flex; flex-direction: column; gap: 2px; padding-left: 18px; border-left: 1px solid var(--line); color: var(--ink); text-decoration: none; min-height: 44px; justify-content: center; }
 .doing span:first-child { font: var(--type-label); color: var(--graphite); }
 .doing span:last-child { font: var(--type-label); }

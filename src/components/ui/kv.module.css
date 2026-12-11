@@ -70,7 +70,7 @@
   border: 0; background: var(--ds-panel); color: var(--ink);
   font-family: inherit; font-size: 16px; font-weight: 500; text-decoration: none;
 }
-.next { background: var(--gold-tint); border-color: var(--warn); }
+.next { background: var(--gold-tint); }
 .inverse { background: var(--tide); color: var(--on-harbour); border: 0; }
 .clickable { cursor: pointer; }
 

@@ -1,6 +1,5 @@
-/* Flat ask bar under the page (spec R2.5): plain border, text 18px at weight 500. */
+/* Flat ask bar under the page (spec R2.5): flat panel fill, text 18px at weight 500. */
 .bar { display: flex; align-items: center; gap: 12px; margin: 0 40px 20px 34px; padding: 8px 8px 8px 20px; border: 0; border-radius: 8px; background: var(--ds-panel); }
-.bar:focus-within { border-color: var(--harbour); }
 .input { flex: 1; min-width: 0; min-height: 46px; border: 0; background: transparent; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 500; }
 .input::placeholder { color: var(--muted); }
 .input:focus { outline: none; }

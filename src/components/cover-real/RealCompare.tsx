@@ -117,9 +117,9 @@ function SideBySide({ readable }: { readable: PolicyView[] }) {
         <Link className={t.textLink} data-ctl="text" href="/stress-test">Run a hospital bill through them</Link>
         {visible.length > perPage ? (
           <div className={t.pager}>
-            <button type="button" className={t.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+            <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
             <p className={t.pageText} role="status">Page {at + 1} of {pages}</p>
-            <button type="button" className={t.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+            <button type="button" data-btn="secondary" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
           </div>
         ) : null}
       </div>

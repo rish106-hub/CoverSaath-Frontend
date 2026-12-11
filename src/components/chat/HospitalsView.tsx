@@ -100,9 +100,9 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
           <CashlessPrompt holdingId={id!} hospitals={hospitals.slice(at * perPage, at * perPage + perPage).map((h) => ({ id: h.id, name: h.name }))} />
           {hospitals.length > perPage ? (
             <div className={`${t.pager} ${t.pagerEnd}`}>
-              <button type="button" className={t.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+              <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
               <p className={t.pageText} role="status">Page {at + 1} of {pages}</p>
-              <button type="button" className={t.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+              <button type="button" data-btn="secondary" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
             </div>
           ) : null}
         </>

@@ -80,9 +80,6 @@
 .field { display: flex; flex-direction: column; gap: 8px; }
 
 /* Family screen. */
-.formRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: stretch; gap: 12px; }
-/* The button sits level with the fields, below their labels, inside a cell as tall as the fields. */
-.formAction { display: flex; align-items: flex-end; }
 .people { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .person { display: flex; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 500; }
 .person b { font-weight: 600; }
