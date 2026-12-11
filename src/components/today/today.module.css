@@ -1,0 +1,42 @@
+/* Today focal card: one raised card, icon disc, text, one action. Tokens only (--sw-*), no off-grid spacing. */
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sw-s3);
+  padding: var(--sw-s3);
+  border-radius: var(--sw-r16);
+  font-family: var(--sw-font);
+  animation: focalEnter var(--sw-t-enter) var(--sw-ease-enter) both;
+}
+.loading { min-height: 160px; animation: none; }
+.disc { width: 48px; height: 48px; border-radius: var(--sw-pill); display: grid; place-items: center; }
+.disc[data-area="cover"] { background: var(--sw-cover-bg); color: var(--sw-cover-ink); }
+.disc[data-area="money"] { background: var(--sw-money-bg); color: var(--sw-money-ink); }
+.disc[data-area="family"] { background: var(--sw-family-bg); color: var(--sw-family-ink); }
+.disc[data-area="help"] { background: var(--sw-help-bg); color: var(--sw-help-ink); }
+.text { min-width: 0; }
+.title { margin: 0; font-size: 24px; font-weight: 600; }
+.line { margin: var(--sw-s-half) 0 0; font-size: 18px; color: var(--sw-ink2); }
+.chip {
+  display: inline-flex;
+  margin-top: var(--sw-s1);
+  padding: 0 var(--sw-s1);
+  border-radius: var(--sw-pill);
+  background: var(--sw-t2);
+  font-size: 16px;
+  font-weight: 500;
+}
+.action { justify-self: end; }
+@keyframes focalEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 1023px) {
+  .card { grid-template-columns: auto minmax(0, 1fr); }
+  .action { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
+:global(html[data-motion="reduced"]) .card { animation: none; }

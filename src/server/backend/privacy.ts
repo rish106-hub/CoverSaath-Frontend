@@ -2,7 +2,7 @@ import "server-only";
 import { del, list as listBlobs } from "@vercel/blob";
 import { cookies } from "next/headers";
 import { expiring, type CookieFlags } from "./cookie-policy";
-import type { Send } from "./data-http";
+import { DataError, type Send } from "./data-http";
 import { DOCS_COOKIE, blobPrefix, largeUploadEnabled, type DocumentsClient } from "./documents";
 import type { SessionPayload } from "./session";
 import { consentCookieName, requestIsSecure } from "@/server/analytics/consent";
@@ -24,6 +24,48 @@ export async function eraseHousehold(send: Send, session: SessionPayload): Promi
     | null;
   const pending = out?.documents?.pending;
   return { status: typeof out?.status === "string" ? out.status : "erased", pending: typeof pending === "number" ? pending : 0 };
+}
+
+const MEMBER_ID = /^[A-Za-z0-9_.:-]{1,100}$/; // backend data-lifecycle-routes.js reads the id from the path; person-record-service.js pins this shape
+const memberPath = (session: SessionPayload, memberId: unknown): string => {
+  if (typeof memberId !== "string" || !MEMBER_ID.test(memberId)) throw new DataError(400, "INVALID_INPUT");
+  return `/api/v1/households/${household(session)}/members/${encodeURIComponent(memberId)}`;
+};
+
+/** One person's data as the backend returns it (owner, or the person themselves). The route turns it into a download. */
+export async function exportMember(send: Send, session: SessionPayload, memberId: unknown): Promise<unknown> {
+  return send("GET", `${memberPath(session, memberId)}/export`, { token: session.t });
+}
+
+/**
+ * Erases one person from the household. The backend needs the member id as its confirmation, added here; the page's own
+ * confirmation is the literal DELETE. The signed-in member is refused: that is the household erase, which also ends the session.
+ * Reports only what the backend confirms: an answer that is neither "erased" nor "erasure_pending_storage" is a bad response.
+ */
+export async function eraseMember(send: Send, session: SessionPayload, memberId: unknown): Promise<{ status: "erased" | "erasure_pending_storage"; pending: number }> {
+  const path = memberPath(session, memberId);
+  if (memberId === session.m) throw new DataError(403, "MEMBER_PROTECTED");
+  const out = (await send("POST", `${path}/erasure`, { token: session.t, json: { confirm: memberId } })) as { status?: unknown; documents?: { pending?: unknown } } | null;
+  if (out?.status !== "erased" && out?.status !== "erasure_pending_storage") throw new DataError(502, "BACKEND_BAD_RESPONSE");
+  const pending = out.documents?.pending;
+  await sweepStaleUploads(session);
+  return { status: out.status, pending: typeof pending === "number" ? pending : 0 };
+}
+
+// Same rule as the sweep that runs on each upload-token request (documents.ts sweepStale, which is not exported): an upload
+// older than 30 minutes was never claimed. Blob paths are per household, not per person, so only unclaimed ones can be removed here.
+const STALE_UPLOAD_MS = 30 * 60_000;
+
+/** Best effort after a confirmed member erase: removes unclaimed uploads. Never throws and never changes the erase result. */
+async function sweepStaleUploads(session: SessionPayload): Promise<void> {
+  if (!largeUploadEnabled()) return;
+  try {
+    const { blobs } = await listBlobs({ prefix: blobPrefix(session), limit: 100 });
+    const old = blobs.filter((b) => Date.now() - new Date(b.uploadedAt).getTime() > STALE_UPLOAD_MS).map((b) => b.url);
+    if (old.length > 0) await del(old);
+  } catch {
+    // The backend erasure is the authority; an orphaned blob is swept on the next token request.
+  }
 }
 
 /**
