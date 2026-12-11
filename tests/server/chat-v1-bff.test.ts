@@ -12,6 +12,7 @@ import * as threads from "@/app/api/app/chat/threads/route";
 import { TURN_IDLE_MS } from "@/adapters/chat-timing";
 import * as turns from "@/app/api/app/chat/threads/[id]/turns/route";
 import * as consent from "@/app/api/app/chat/consent/route";
+import { CHAT_RECIPIENTS } from "@/server/backend/documents";
 import * as hospitals from "@/app/api/app/covers/holdings/[id]/hospitals/route";
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
@@ -29,6 +30,7 @@ const req = (path: string, method: string, o: { json?: unknown; marker?: boolean
   const raw = o.json === undefined ? undefined : JSON.stringify(o.json);
   return new Request(`http://app.test${path}`, { method, headers: { host: "app.test", ...(o.marker === false ? {} : { "x-knowvia-app": "1" }), ...(raw ? { "content-type": "application/json", "content-length": String(new TextEncoder().encode(raw).length) } : { "content-length": "0" }) }, body: raw });
 };
+const chatGrant = (id: string, recipients: string[]) => ({ id, purpose: "coverage_reconstruction", status: "active", scopes: recipients.map((recipient) => ({ resourceType: "household", resourceId: null, action: "derive", dataCategory: "insurance_question", recipient })) });
 const P = (id: string) => ({ params: Promise.resolve({ id }) });
 const streamOf = (chunks: string[]) => new ReadableStream<Uint8Array>({ start(c) { for (const k of chunks) c.enqueue(new TextEncoder().encode(k)); c.close(); } });
 
@@ -80,7 +82,7 @@ describe("chat threads", () => {
 });
 
 describe("chat go-ahead", () => {
-  it("grants one household grant naming gemini and voyage, with a replay-safe key, and remembers it", async () => {
+  it("grants one household grant naming every chat provider and the embedding service, with a replay-safe key, and remembers it", async () => {
     jsonReply = { status: 201, body: { id: "grant-chat-1" } };
     const res = await consent.POST(req("/x", "POST", { json: { accept: true, requestId: "req-12345678" } }));
     expect(res.status).toBe(200);
@@ -88,12 +90,39 @@ describe("chat go-ahead", () => {
     expect(calls[0]).toMatchObject({ method: "POST", url: "/api/v1/consents", body: { householdId: "h1", subjectAdultId: "adult1", purpose: "coverage_reconstruction" } });
     expect(calls[0]?.headers["idempotency-key"]).toBe("chat-req-12345678");
     const scopes = (calls[0]?.body as { scopes: { recipient: string; resourceType: string; action: string; dataCategory: string }[] }).scopes;
-    expect(scopes.map((s) => s.recipient).sort()).toEqual(["gemini", "voyage"]);
+    expect(scopes.map((s) => s.recipient)).toEqual(["gemini", "anthropic", "openai", "voyage"]);
+    expect(scopes.map((s) => s.recipient)).toEqual([...CHAT_RECIPIENTS]);
     for (const s of scopes) expect(s).toMatchObject({ resourceType: "household", action: "derive", dataCategory: "insurance_question" });
     const cookie = jar.get("kv_docs");
     expect(cookie).toBeTruthy();
+    jsonReply = { status: 200, body: { consents: [chatGrant("grant-chat-1", [...CHAT_RECIPIENTS])] } };
     const status = await consent.GET(req("/x", "GET"));
     expect((await status.json()).consent).toBe(true);
+  });
+  it("never names a provider the backend does not route chat to", async () => {
+    // Backend chat order, model-routing/index.js:19: ['gemini','anthropic','openai','deepseek','kimi']; embed recipient voyage, data-purpose-registry.js:33.
+    jsonReply = { status: 201, body: { id: "grant-chat-1" } };
+    await consent.POST(req("/x", "POST", { json: { accept: true, requestId: "req-12345678" } }));
+    const scopes = (calls[0]?.body as { scopes: { recipient: string }[] }).scopes;
+    for (const banned of ["deepseek", "kimi"]) expect(scopes.map((s) => s.recipient)).not.toContain(banned);
+  });
+  it("reads an older gemini + voyage grant as not consented, even when the cookie knows it", async () => {
+    jsonReply = { status: 201, body: { id: "grant-chat-1" } };
+    await consent.POST(req("/x", "POST", { json: { accept: true, requestId: "req-12345678" } }));
+    jsonReply = { status: 200, body: { consents: [chatGrant("grant-chat-1", ["gemini", "voyage"])] } };
+    expect((await (await consent.GET(req("/x", "GET"))).json()).consent).toBe(false);
+  });
+  it("reads a grant covering all four recipients as consented", async () => {
+    jsonReply = { status: 200, body: { consents: [chatGrant("grant-chat-2", [...CHAT_RECIPIENTS])] } };
+    expect((await (await consent.GET(req("/x", "GET"))).json()).consent).toBe(true);
+  });
+  it("reads a failed consents lookup as not consented, even when the cookie knows a grant", async () => {
+    jsonReply = { status: 201, body: { id: "grant-chat-1" } };
+    await consent.POST(req("/x", "POST", { json: { accept: true, requestId: "req-12345678" } }));
+    jsonReply = { status: 500, body: { error: { code: "INTERNAL", message: "backend words" } } };
+    const res = await consent.GET(req("/x", "GET"));
+    expect(res.status).toBe(200);
+    expect((await res.json()).consent).toBe(false);
   });
   it("withdraws it: revokes the grant and the next status is false", async () => {
     jsonReply = { status: 201, body: { id: "grant-chat-1" } };
@@ -103,6 +132,7 @@ describe("chat go-ahead", () => {
     const res = await consent.DELETE(req("/x", "DELETE"));
     expect((await res.json()).consent).toBe(false);
     expect(calls[0]).toMatchObject({ method: "POST", url: "/api/v1/consents/grant-chat-1/revoke" });
+    jsonReply = { status: 200, body: { consents: [] } };
     expect((await (await consent.GET(req("/x", "GET"))).json()).consent).toBe(false);
   });
   it("refuses a bad body, a missing marker and a missing session before any backend call", async () => {

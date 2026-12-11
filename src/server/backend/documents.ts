@@ -369,9 +369,18 @@ export const findCollectGrant = (list: BackendConsent[]) =>
 /** The newest active case read grant for this case (ensureReadGrant). */
 export const findReadGrant = (list: BackendConsent[], caseId: string) =>
   list.find((c) => isActive(c) && c.purpose === "document_processing" && hasScope(c, (s) => s.resourceType === "case" && s.resourceId === caseId && s.action === "read" && s.dataCategory === "source_pack_metadata"));
-/** The newest active chat go-ahead (grantChatConsent). */
+/**
+ * Every provider a chat turn may reach: the chat models in the backend's failover order (gemini, anthropic, openai; deepseek and kimi are never named)
+ * and the embedding service (voyage). The backend checks one grant scope per provider, so a grant missing any of them fails a turn that fails over.
+ */
+export const CHAT_RECIPIENTS = ["gemini", "anthropic", "openai", "voyage"] as const;
+/**
+ * The newest active chat go-ahead (grantChatConsent) that covers every recipient in CHAT_RECIPIENTS. An older, narrower grant (gemini + voyage)
+ * does not count: consent is never widened silently, so the person is asked again.
+ */
 export const findChatGrant = (list: BackendConsent[]) =>
-  list.find((c) => isActive(c) && c.purpose === "coverage_reconstruction" && hasScope(c, (s) => s.action === "derive" && s.dataCategory === "insurance_question" && s.recipient === "gemini"));
+  list.find((c) => isActive(c) && c.purpose === "coverage_reconstruction"
+    && CHAT_RECIPIENTS.every((r) => hasScope(c, (s) => s.action === "derive" && s.dataCategory === "insurance_question" && s.recipient === r)));
 
 const isBlank = (s: DocsState) => !s.c && !s.g && !s.v && !s.ch && !s.x?.length && !s.q?.length && Object.keys(s.d).length === 0;
 
@@ -454,8 +463,8 @@ export async function grantReadingConsent(ctx: Ctx, requestId: string): Promise<
 
 /** FOR LEGAL REVIEW: wording, purpose and recipients of the chat go-ahead are not final. */
 export async function chatConsentState(ctx: Ctx): Promise<{ consent: boolean }> {
-  if (ctx.state.ch) return { consent: true };
-  // The cookie may not know a grant the backend still holds (another device, an expired cookie): look before asking again.
+  // The cookie holds only a grant id, not its scopes, and an old grant may cover fewer providers: always check the backend's list.
+  // The same lookup finds a grant the cookie does not know (another device, an expired cookie).
   need(ctx.session);
   try {
     const found = findChatGrant(await ctx.client.listConsents(ctx.session.t, ctx.session.h));
@@ -465,22 +474,22 @@ export async function chatConsentState(ctx: Ctx): Promise<{ consent: boolean }> 
       return { consent: true };
     }
   } catch (e) {
-    // A dead session must surface; any other lookup failure falls back to "not granted" so the person can still consent.
+    // A dead session must surface; any other lookup failure falls back to "not granted" (fail closed) so the person can still consent.
     if (e instanceof AppError && e.code === "UNAUTHENTICATED") throw e;
   }
   return { consent: false };
 }
 
 /**
- * One grant for the household, purpose coverage_reconstruction, naming the two providers a chat turn calls: the language model (gemini, the first chat provider; MODEL_PROVIDERS on the backend decides who answers)
- * and the embedding service (voyage). The backend resolves it itself on each turn; the page never names a grant. Replay-safe by key.
+ * One grant for the household, purpose coverage_reconstruction, naming every provider a chat turn can reach (CHAT_RECIPIENTS): the chat models the backend may fail over
+ * between and the embedding service. The backend resolves it itself on each turn; the page never names a grant. Replay-safe by key.
  */
 export async function grantChatConsent(ctx: Ctx, requestId: string): Promise<{ consent: boolean }> {
   const adultId = need(ctx.session);
   const scope = (recipient: string): GrantScope => ({ resourceType: "household", resourceId: null, action: "derive", dataCategory: "insurance_question", recipient });
   ctx.state.ch = await ctx.client.grant(ctx.session.t, {
     householdId: ctx.session.h, adultId, key: `chat-${requestId}`, purpose: "coverage_reconstruction", noticeVersion: CHAT_NOTICE_VERSION,
-    scope: scope("gemini"), scopes: [scope("gemini"), scope("voyage")],
+    scope: scope(CHAT_RECIPIENTS[0]), scopes: CHAT_RECIPIENTS.map(scope),
   });
   await writeDocsState(ctx.state, ctx.secret);
   return { consent: true };

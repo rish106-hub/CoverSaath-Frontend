@@ -563,7 +563,7 @@ describe("rebuilding state from the backend when kv_docs is empty", () => {
   const sc = (resourceType: string, resourceId: string | null, action: string, dataCategory: string, recipient: string | null = null) => ({ resourceType, resourceId, action, dataCategory, recipient });
   const grants = [
     { id: "chat-old", purpose: "coverage_reconstruction", status: "revoked", scopes: [sc("household", null, "derive", "insurance_question", "gemini")] },
-    { id: "chat-1", purpose: "coverage_reconstruction", status: "active", scopes: [sc("household", null, "derive", "insurance_question", "gemini"), sc("household", null, "derive", "insurance_question", "voyage")] },
+    { id: "chat-1", purpose: "coverage_reconstruction", status: "active", scopes: [sc("household", null, "derive", "insurance_question", "gemini"), sc("household", null, "derive", "insurance_question", "anthropic"), sc("household", null, "derive", "insurance_question", "openai"), sc("household", null, "derive", "insurance_question", "voyage")] },
     { id: "view-1", purpose: "document_processing", status: "active", scopes: [sc("case", "case-1", "read", "source_pack_metadata", "adult1")] },
     { id: "collect-1", purpose: "document_processing", status: "active", scopes: [sc("document", null, "collect", "insurance_document")] },
   ];
