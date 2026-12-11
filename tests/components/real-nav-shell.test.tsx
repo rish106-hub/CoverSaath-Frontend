@@ -22,6 +22,10 @@ describe("shell nav by account kind", () => {
     const h = hrefs();
     for (const x of ["/assistant", "/cards", "/desk", "/shortcuts", "/review"]) expect(h).not.toContain(x);
     expect(h).toContain("/hospitals");
+    // Help sub-tab Emergency keeps /emergency for real accounts: the page shows the live call numbers.
+    cleanup();
+    render(<PageHeader pathname="/hospitals" />);
+    expect(screen.getByRole("link", { name: "Emergency" })).toHaveAttribute("href", "/emergency");
     expect(screen.queryByRole("button", { name: "Help" })).toBeNull();
   });
 
