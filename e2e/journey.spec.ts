@@ -37,7 +37,7 @@ test("profile, one schedule PDF, go-ahead, clause question with citation", async
   await finishSetup(page);
 
   // Chat: take the rail to Ask. Go-ahead first, then a clause question.
-  await page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link", { name: "Ask", exact: true }).click();
+  await page.getByRole("navigation", { name: "Covers" }).getByRole("link", { name: "Ask", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Ask about your cover", level: 1 })).toBeVisible();
   await expect(page.getByText("Before we answer")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeDisabled();

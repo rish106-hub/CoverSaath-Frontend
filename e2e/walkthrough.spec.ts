@@ -61,7 +61,9 @@ test("g then c goes to Compare and 3 picks a plan", async ({ page }) => {
 
 test("mouse only: sidebar to Emergency, Show QR", async ({ page }) => {
   await page.goto("/home");
-  await page.getByRole("link", { name: /emergency/i }).first().click();
+  // Emergency is a Help sub-tab: rail "Help" first, then the tab.
+  await page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link", { name: "Help" }).click();
+  await page.getByRole("navigation", { name: "Help" }).getByRole("link", { name: "Emergency" }).click();
   await expect(page).toHaveURL(/\/emergency$/);
   await page.getByRole("button", { name: "Show QR" }).click();
   await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
