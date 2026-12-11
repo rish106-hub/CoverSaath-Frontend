@@ -8,6 +8,7 @@
 @media (pointer: coarse) { .item, .on { height: 44px; } }
 /* Phones: the row scrolls sideways, each item stays whole (flex: none, no ellipsis), and the scrollbar is hidden so it adds no gap. */
 @media (max-width: 599px) {
-  .track { scrollbar-width: none; }
+  .track { scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
+  .item, .on { scroll-snap-align: start; }
   .track::-webkit-scrollbar { display: none; }
 }

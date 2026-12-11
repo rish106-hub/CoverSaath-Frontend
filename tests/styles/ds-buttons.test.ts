@@ -131,7 +131,7 @@ describe("ARCH-DS control layer", () => {
     expect(selectors).toContain(':is([data-btn-tone="danger"], .k-btn--danger)');
     const fill = (needle: string) => rules.find((r) => !r.media && r.selector.includes(needle) && !r.selector.includes(":hover") && /background/.test(r.body))?.body ?? "";
     expect(fill('[data-btn="primary"]')).toContain("var(--ds-blue)");
-    expect(fill('[data-btn="secondary"]')).toContain("var(--ds-panel)");
+    expect(fill('[data-btn="secondary"]')).toContain("var(--ds-ground)");
     expect(fill('[data-btn="ghost"]')).toMatch(/background:\s*transparent/);
     expect(fill('[data-btn-tone="danger"]')).toContain("var(--ds-error)");
   });

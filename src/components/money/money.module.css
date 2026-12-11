@@ -78,7 +78,7 @@
 .field { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field legend { font: var(--type-label); color: var(--graphite); padding: 0; margin-bottom: 8px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip { min-height: 44px; padding: 0 16px; border-radius: var(--ctl-r, 14px); border: 0; background: var(--ds-panel); font: var(--type-label); color: var(--ink); }
+.chip { min-height: 44px; padding: 0 16px; border-radius: var(--ctl-r, 14px); border: 1px solid var(--ds-field-border); background: var(--ds-ground); font: var(--type-label); color: var(--ink); white-space: nowrap; }
 .chip:hover:not(.chipOn) { background: var(--ds-panel-hover); }
 .chipOn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .chipsGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }

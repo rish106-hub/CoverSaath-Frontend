@@ -95,12 +95,14 @@
 .sheetQ { font: var(--type-h1); }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip { min-height: 36px; padding: 0 14px; border-radius: var(--r-btn); border: 0; background: var(--ds-panel); color: var(--ink); font: var(--type-label); cursor: pointer; }
+.chip { min-height: 36px; padding: 0 14px; border-radius: var(--r-btn); border: 1px solid var(--ds-field-border); background: var(--ds-ground); color: var(--ink); font: var(--type-label); white-space: nowrap; cursor: pointer; }
+.chip:hover:not([data-on="true"]) { background: var(--ds-panel-hover); }
 .chip[data-on="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .twoCol { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .field { display: flex; flex-direction: column; gap: 8px; font: var(--type-label); color: var(--graphite); }
+.fieldLabel { display: block; }
 .input, .phone { min-height: 46px; display: flex; align-items: center; padding: 0 14px; border: 1px solid var(--field-border); border-radius: var(--r-md); background: var(--sheet); color: var(--ink); font: var(--type-label); }
-.input:focus, .phone:focus-within { border: 2px solid var(--harbour); padding: 0 13px; outline: none; }
+.phone:focus-within { border: 2px solid var(--harbour); padding: 0 13px; outline: none; }
 .phone { gap: 8px; }
 .cc { color: var(--graphite); }
 .bare { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; outline: none; }

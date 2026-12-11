@@ -71,6 +71,10 @@
   cursor: pointer;
   transition: background-color var(--sw-t-hover) var(--sw-ease);
 }
+/* Unselected chips get a field-border outline on the app surface (WCAG 1.4.11); public pages keep the tinted pill. */
+:global([data-surface="app"]) .chip:not(.chipSelected) { background: var(--ds-ground); border-color: var(--ds-field-border); }
+:global([data-surface="app"]) .chip:not(.chipSelected):hover { background: var(--ds-panel-hover); }
+.chip { white-space: nowrap; }
 .chipSelected {
   background: var(--sw-sel);
   color: var(--sw-tide);
