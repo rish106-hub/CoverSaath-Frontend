@@ -100,7 +100,7 @@ describe("Home (R3d)", () => {
     stub([holding("h1")]);
     const { container } = render(<RealHome />);
     await screen.findAllByTestId("home-policy");
-    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/chat?q="]'));
+    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[data-ctl="outline"][href^="/chat?q="]'));
     expect(links.map((l) => l.textContent)).toEqual(["What are my waiting periods?", "What does my policy not cover?"]);
     expect(links.map((l) => decodeURIComponent(l.getAttribute("href")!.split("q=")[1]))).toEqual(links.map((l) => l.textContent));
     expect(links[0].getAttribute("href")).toContain("%20");
