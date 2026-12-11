@@ -138,6 +138,14 @@ describe("cashless chips", () => {
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Had to pay" })[1]).toHaveAttribute("aria-pressed", "true"));
   });
 
+  it("is collapsed by default so it takes one line from the hospital list's fitted height", () => {
+    const { container } = render(<CashlessPrompt holdingId="h1" hospitals={HOSPITALS} />);
+    const details = container.querySelector("details");
+    expect(details).not.toBeNull();
+    expect(details?.hasAttribute("open")).toBe(false);
+    expect(details?.querySelector("summary")?.textContent).toMatch(/Tell us how it went/);
+  });
+
   it("hides the chips for a hospital id the backend would refuse", () => {
     render(<CashlessPrompt holdingId="h1" hospitals={[{ id: "hosp-1", name: "Good Id Hospital" }, { id: "has space", name: "Bad Id Hospital" }, { id: "../x", name: "Path Hospital" }]} />);
     expect(screen.getByText("Good Id Hospital")).toBeInTheDocument();
