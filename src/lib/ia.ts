@@ -173,7 +173,6 @@ export const PAGES: readonly PageDef[] = [
   },
   {
     route: "/emergency", href: "/emergency", tab: "Emergency", group: "help",
-    realHref: "/hospitals",
     title: "Emergency", kicker: "Stay calm. Knowvia has the papers ready.",
     sections: [
       { heading: "Cashless e-card" },
@@ -280,5 +279,9 @@ export function railFor(pathname: string): RailPlace | undefined {
   if (direct) return direct;
   // /covers/declarations is a Covers tab (matched above); every other add-a-policy, setup or policy detail path belongs to Covers too.
   if (clean.startsWith("/policies/") || clean.startsWith("/covers/")) return RAIL.find((p) => p.id === "covers");
-  return undefined;
+  // Demo-era pages that real accounts can still reach by link or return path belong to a space too, so the rail always marks where the person is.
+  // Only the space is mapped: these routes get no sub-tab entries.
+  const SPACE_FOR_EXTRA_ROUTE: Record<string, RailId> = { "/review": "covers", "/cards": "family", "/desk": "help", "/shortcuts": "help" };
+  const extra = SPACE_FOR_EXTRA_ROUTE[clean];
+  return extra ? RAIL.find((p) => p.id === extra) : undefined;
 }
