@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Home rebuild (T3, reshaped by R3d): cover sentence, one next step and three right cards, no policy cards. Real-account Home rendered against stubbed backend reads.
+// Home rebuild (T3, reshaped by R3d): one focal card, then at most two cards. Real-account Home rendered against stubbed backend reads.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { backendCovers } from "@/adapters/covers";
@@ -32,59 +32,57 @@ const fixtureB = () => stub([OTHER]);
 const fixtureOne = () => stub([RENEWAL, OTHER], [holding("h1")]);
 
 describe("Home tiles (T3)", () => {
-  it("right card labels in order", async () => {
+  it("order on Home: focal card first, then the policy cards", async () => {
     fixtureA();
     render(<RealHome />);
-    // Order on Home: the renewal panel, then the policy cards, then the next-step card.
-    const a = await screen.findByText("Your next renewal.");
-    const b = screen.getAllByTestId("home-policy")[0];
-    const c = screen.getByText("Your next step");
-    expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(b.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const policies = await screen.findAllByTestId("home-policy");
+    const focal = screen.getByTestId("today-focal");
+    expect(focal.compareDocumentPosition(policies[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText("Your next renewal.")).toBeNull();
+    expect(screen.queryByText("Your next step")).toBeNull();
   });
 
-  it("right cards show values", async () => {
+  it("policy cards show values", async () => {
     fixtureA();
     render(<RealHome />);
-    await screen.findByTestId("home-renewal");
+    await screen.findAllByTestId("home-policy");
     expect(screen.getAllByTestId("home-policy")).toHaveLength(2);
     expect(screen.getAllByTestId("home-policy")[0]).toHaveTextContent("₹10,00,000");
-    expect(screen.getByTestId("home-renewal").textContent).toContain("2027");
+    expect(screen.queryByTestId("home-renewal")).toBeNull();
   });
 
-  it("next renewal shows Not in your policy", async () => {
+  it("a policy without a renewal date shows no invalid text", async () => {
     fixtureB();
     const { container } = render(<RealHome />);
-    await screen.findByTestId("home-renewal");
-    expect(screen.getByTestId("home-renewal")).toHaveTextContent("No renewal date yet");
+    await screen.findAllByTestId("home-policy");
     expect(container.textContent).not.toMatch(/Invalid Date|undefined|null/);
   });
 
   it("ask card has two prompts", async () => {
     fixtureOne();
     const { container } = render(<RealHome />);
-    await screen.findByTestId("home-renewal");
+    await screen.findAllByTestId("home-policy");
     const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/chat?q="]'));
     expect(links).toHaveLength(2);
     expect(links.map((l) => l.textContent)).toEqual(["What are my waiting periods?", "What does my policy not cover?"]);
     expect(links.map((l) => decodeURIComponent(l.getAttribute("href")!.split("q=")[1]))).toEqual(links.map((l) => l.textContent));
   });
 
-  it("no policy cards on Home", async () => {
+  it("no policy cards in article form on Home", async () => {
     fixtureA();
     const { container } = render(<RealHome />);
-    await screen.findByTestId("home-renewal");
+    await screen.findAllByTestId("home-policy");
     expect(container.querySelectorAll("article")).toHaveLength(0);
     expect(container.querySelectorAll('article[class*="policyCard"]')).toHaveLength(0);
     expect(screen.queryByText("Your policies")).toBeNull();
     expect(screen.queryByText("All policies")).toBeNull();
   });
 
-  it("single primary CTA", async () => {
+  it("no next-step button on Home", async () => {
     fixtureA();
     const { container } = render(<RealHome />);
-    await screen.findByTestId("home-renewal");
-    expect(container.querySelectorAll('[data-variant="primary"], .btn-primary, button[class*="primary"]').length).toBeLessThanOrEqual(1);
-    expect(screen.getByTestId("home-next").closest("a")).toHaveAttribute("href");
+    await screen.findAllByTestId("home-policy");
+    expect(screen.queryByTestId("home-next")).toBeNull();
+    expect(container.querySelectorAll('[data-ctl="primary"]').length).toBeLessThanOrEqual(1);
   });
 });

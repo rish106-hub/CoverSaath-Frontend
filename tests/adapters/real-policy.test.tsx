@@ -167,10 +167,10 @@ const SUMMARY: HoldingView["summary"] = {
 };
 
 describe("screens", () => {
-  it("home shows the sum insured in the cover sentence; detail shows insurer, product and honest headlines", async () => {
+  it("home shows the sum insured on the policy card; detail shows insurer, product and honest headlines", async () => {
     stub([{ ...holding("ready"), summary: SUMMARY }]);
     const home = render(<RealHome />);
-    expect(await screen.findByTestId("home-cover")).toHaveTextContent("₹5,00,000");
+    expect(await screen.findByTestId("home-policy")).toHaveTextContent("₹5,00,000");
     home.unmount();
     render(<RealPolicyDetail id="h1" />);
     expect(await screen.findByText("Example Health Plan 01")).toBeInTheDocument();
@@ -187,12 +187,6 @@ describe("screens", () => {
     render(<RealPolicies />);
     expect(await screen.findByTestId("policy-card")).toHaveTextContent(/Tell us which plan this is/);
     expect(screen.queryByTestId("headlines")).toBeNull();
-  });
-  it("home links the next step to the review screen when a detail is open", async () => {
-    stub([holding("conflicts")]);
-    render(<RealHome />);
-    expect(await screen.findByRole("link", { name: "Decide now" })).toHaveAttribute("href", "/covers/review?holding=h1");
-    expect(screen.getByText("Decide on open details")).toBeInTheDocument();
   });
   it("home shows a document that is still retrying as still being read, next to the ready policy", async () => {
     stub([holding("ready")], [{ documentId: "d2", state: "retrying", code: null }]);
@@ -305,24 +299,18 @@ describe("screens", () => {
 
 describe("real home and list visual structure (#105)", () => {
   const headingLevels = (root: HTMLElement) => Array.from(root.querySelectorAll("h1,h2,h3,h4")).map((h) => `${h.tagName.toLowerCase()}:${h.textContent}`);
-  it("home: one h2 holds the cover sentence, and only real headline values are shown", async () => {
+  it("home: no headline sentence, and only real headline values are shown", async () => {
     stub([{ ...holding("ready"), summary: SUMMARY }]);
     const { container } = render(<RealHome />);
-    expect(await screen.findByTestId("home-cover")).toHaveTextContent("₹5,00,000");
-    // The greeting line above it is its own h1 (R5b.2); the cover sentence is the only h2.
-    expect(headingLevels(container).filter((h) => h.startsWith("h2"))).toEqual(["h2:You have ₹5,00,000 of health cover."]);
-    // Conflicting period and unknown premium are not a number to headline: left out, not faked. The conflict goes to the next-step tile.
+    expect(await screen.findByTestId("home-policy")).toHaveTextContent("₹5,00,000");
+    // The greeting is the h1; the cover sentence and the next-step card are gone from Home.
+    expect(headingLevels(container).filter((h) => h.startsWith("h2") && /health cover|on Knowvia/.test(h))).toEqual([]);
+    expect(screen.queryByTestId("home-cover")).toBeNull();
+    expect(screen.queryByTestId("home-next")).toBeNull();
+    // Conflicting period and unknown premium are not a number to headline: left out, not faked.
     expect(container).not.toHaveTextContent("Policy period");
     expect(container).not.toHaveTextContent("Premium");
     expect(container).not.toHaveTextContent("Not found yet");
-    expect(screen.getByRole("link", { name: "Decide now" })).toHaveAttribute("href", "/covers/review?holding=h1");
-  });
-  it("home: next step asks to pick the plan while the insurer is pending", async () => {
-    stub([holding("insurer_pending")]);
-    render(<RealHome />);
-    await screen.findByTestId("home-next");
-    expect(screen.getByText("Pick your plan")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Choose your plan" })).toHaveAttribute("href", "/covers/add?resume=1");
   });
   it("policies: no repeated 'Your policies' h2; the page title is the h1 and the count stands in", async () => {
     stub([holding("ready")]);

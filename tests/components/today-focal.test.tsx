@@ -26,12 +26,13 @@ const renewalProfile = (page: number | null): CoverProfile => ({
 const stubMembers = () => vi.spyOn(adapters.members, "list").mockResolvedValue([]);
 
 describe("TodayFocal", () => {
-  it("C1 renders nothing when the profile read fails, and shows no error text", async () => {
+  it("C1 falls back to the Ask card when the profile read fails, and shows no error text", async () => {
     vi.spyOn(adapters.coverProfile, "get").mockRejectedValue(new AdapterError("BACKEND_UNREACHABLE", true));
     stubMembers();
     render(<TodayFocal />);
-    await waitFor(() => expect(screen.queryByTestId("today-focal")).toBeNull());
-    expect(document.body.textContent).toBe("");
+    await waitFor(() => expect(screen.getByTestId("today-focal").getAttribute("data-kind")).toBe("ask"));
+    expect(screen.getByRole("link", { name: "Ask now" }).getAttribute("href")).toContain("/chat?q=");
+    expect(document.body.textContent ?? "").not.toMatch(/error|unreachable|failed/i);
   });
 
   it("C2 shows the renewal heading, the page chip and the policy link", async () => {
