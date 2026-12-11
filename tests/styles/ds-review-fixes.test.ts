@@ -120,6 +120,29 @@ describe("review fixes round 4: visible secondary buttons and chips (WCAG 1.4.11
   it("the family cover matrix scrolls with a visible thin scrollbar and wrapping headers on phones", () => {
     const source = css("src/components/family/family.module.css");
     expect(source).toMatch(/max-width:\s*599px\)\s*\{[^}]*\.matrix\s*\{[^}]*overflow-x:\s*auto;[^}]*scrollbar-width:\s*thin;[^}]*padding-bottom:\s*8px/);
-    expect(source).toMatch(/max-width:\s*599px\)\s*\{[^@]*\.colHead\s*\{[^}]*white-space:\s*normal;[^}]*min-width:\s*96px/);
+    expect(source).toMatch(/max-width:\s*599px\)\s*\{[^@]*\.colHead\s*\{[^}]*white-space:\s*normal;[^}]*min-width:\s*0/);
+  });
+});
+
+describe("review fixes: calm controls", () => {
+  it("k-btn hover applies only to enabled buttons", () => {
+    const source = css("src/styles/buttons.css");
+    expect(source).toMatch(/\.k-btn:not\(:disabled\):not\(\[aria-disabled="true"\]\):hover\s*\{[^}]*background:\s*var\(--btn-tint\)/);
+    expect(source).not.toMatch(/\.k-btn:hover\s*\{/);
+  });
+
+  it("family matrix fits phone width with scroll kept only as a fallback", () => {
+    const source = css("src/components/family/family.module.css");
+    const phone = source.match(/max-width:\s*599px\)\s*\{\s*\.matrix\s*\{([^}]*)\}\s*\.colHead\s*\{([^}]*)\}/);
+    expect(phone).not.toBeNull();
+    expect(phone![1]).toMatch(/grid-template-columns:\s*88px repeat\(3,\s*minmax\(72px,\s*1fr\)\)/);
+    expect(phone![1]).toMatch(/gap:\s*8px/);
+    expect(phone![1]).toMatch(/overflow-x:\s*auto/);
+    expect(phone![1]).toMatch(/scrollbar-width:\s*thin/);
+    expect(phone![1]).toMatch(/padding-bottom:\s*8px/);
+    expect(phone![1]).not.toMatch(/gradient|mask-image/);
+    expect(phone![2]).toMatch(/min-width:\s*0/);
+    expect(phone![2]).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(phone![2]).not.toMatch(/min-width:\s*96px/);
   });
 });
