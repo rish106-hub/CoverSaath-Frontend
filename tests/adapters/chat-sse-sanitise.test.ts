@@ -141,6 +141,15 @@ describe("answer card schema", () => {
   });
 });
 
+describe("nps_due on the answer event", () => {
+  it("carries npsDue true through, and leaves it undefined when the backend sends none", async () => {
+    const withDue = await pipe([frame("answer", { ...ANSWER, nps_due: true }), frame("done", {})]);
+    expect(withDue.events[0]!.data.npsDue).toBe(true);
+    const without = await pipe([frame("answer", ANSWER), frame("done", {})]);
+    expect(without.events[0]!.data.npsDue).toBeUndefined();
+  });
+});
+
 describe("answer sources", () => {
   it("never forwards a document id on an insurer_wording source (chat-v1-service.js:694)", async () => {
     const { sourceView } = await import("@/adapters/chat-contract");

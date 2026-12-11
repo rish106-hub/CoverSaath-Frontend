@@ -30,6 +30,20 @@ export async function createThread(ctx: Ctx, holdingId: string | null): Promise<
   return out(p.data);
 }
 
+/** Rates one answer. The body is closed values only (value, reasons); the backend reply is dropped, so nothing from it reaches the page. */
+export async function sendFeedback(ctx: Ctx, turnId: string, body: { value: "up" | "down"; reasons?: string[] }): Promise<{ data: unknown }> {
+  need(ctx.session);
+  await ctx.client.send("PUT", `/api/v1/chat/turns/${enc(turnId)}/feedback`, ctx.session.t, { json: body });
+  return out(undefined);
+}
+
+/** Records the one-time NPS answer: a 0..10 score or a dismissal. The backend reply is dropped. */
+export async function answerNps(ctx: Ctx, body: { score: number } | { dismissed: true }): Promise<{ data: unknown }> {
+  need(ctx.session);
+  await ctx.client.send("POST", "/api/v1/chat/nps", ctx.session.t, { json: body });
+  return out(undefined);
+}
+
 /** Hospitals in the holding's network for one pincode. Backend route (S-C2, CoverSaath #105): off with the holdings flag (HOLDINGS_DISABLED, 503); a foreign or missing holding is a 404. */
 export async function listHospitals(ctx: Ctx, holdingId: string, pincode: string): Promise<{ data: unknown }> {
   need(ctx.session);

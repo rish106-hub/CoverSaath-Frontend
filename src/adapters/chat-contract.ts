@@ -184,6 +184,8 @@ export const answerEvent = z.object({
   /** "numbers_unverified" when the model wrote figures that were not checked against a fact. Unknown values are kept as text, never shown raw. */
   modelStatus: z.string().max(60).optional(),
   modelErrorClass: z.string().max(60).optional(),
+  /** True when the backend says the one-time NPS prompt is due after this answer. Absent from a backend that predates it. */
+  npsDue: z.boolean().optional(),
 });
 export const errorEvent = z.object({ code: z.string().max(60) });
 export type TurnStage = z.infer<typeof stageEvent>;
