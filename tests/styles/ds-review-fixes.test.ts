@@ -69,9 +69,6 @@ describe("review fixes round 3: phone widths and Saathi", () => {
     expect(source).toMatch(/\.c112\s*\{[^}]*background:\s*var\(--ds-error\)[^}]*color:\s*var\(--ds-on-blue\)/);
     expect(source).toMatch(/\.cTpa\s*\{[^}]*background:\s*var\(--ds-blue\)[^}]*color:\s*var\(--ds-on-blue\)/);
   });
-  it("the phone segmented nav scrolls sideways without a visible scrollbar", () => {
-    expect(css("src/components/ui/SegmentedNav.module.css")).toMatch(/max-width:\s*599px\)\s*\{[\s\S]*scrollbar-width:\s*none/);
-  });
 });
 
 describe("review fixes round 4: visible secondary buttons and chips (WCAG 1.4.11)", () => {
@@ -86,13 +83,29 @@ describe("review fixes round 4: visible secondary buttons and chips (WCAG 1.4.11
   it("the Still Water chip is outlined on the app surface only", () => {
     expect(css("src/components/sw/sw.module.css")).toMatch(/:global\(\[data-surface="app"\]\) \.chip:not\(\.chipSelected\)\s*\{[^}]*border-color:\s*var\(--ds-field-border\)/);
   });
-  it("the phone segmented nav snaps tabs to the start edge", () => {
+  it("the phone segmented nav wraps whole tabs and no longer scrolls or snaps", () => {
     const source = css("src/components/ui/SegmentedNav.module.css");
-    expect(source).toMatch(/max-width:\s*599px\)\s*\{[\s\S]*scroll-snap-type:\s*x mandatory/);
-    expect(source).toMatch(/scroll-padding-inline:\s*4px/);
-    expect(source).toMatch(/scroll-snap-align:\s*start/);
+    expect(source).toMatch(/max-width:\s*599px\)\s*\{[^}]*\.track\s*\{[^}]*flex-wrap:\s*wrap[^}]*width:\s*100%/);
+    expect(source).not.toMatch(/scroll-snap/);
+    expect(source).not.toMatch(/scroll-padding/);
+  });
+  it("compare priority cards rest outlined on ground and tint on hover, selected state unchanged", () => {
+    const source = css("src/components/cover/Compare.module.css");
+    expect(source).toMatch(/\n\.prio\s*\{[^}]*border:\s*1px solid var\(--ds-field-border\)[^}]*background:\s*var\(--ds-ground\)/);
+    expect(source).toMatch(/\.prio:hover:not\(\.prioOn\)\s*\{\s*background:\s*var\(--ds-panel-hover\)/);
+    expect(source).toMatch(/\.prioOn\s*\{\s*border:\s*2px solid var\(--harbour\);\s*background:\s*var\(--mist\)/);
   });
   it("the family Name input has no focus ring of its own", () => {
     expect(css("src/components/family/family.module.css")).not.toMatch(/\.input:focus/);
+  });
+  it("the label focus ring skips text-type fields, so only the input's own ring shows", () => {
+    const source = css("src/styles/app-theme.css");
+    expect(source).toMatch(/\.kv-app label:has\(input:focus-visible:not\(\[type="text"\], \[type="email"\], \[type="tel"\], \[type="number"\], \[type="search"\], \[type="date"\], :not\(\[type\]\)\)\)\s*\{\s*outline:\s*2px solid var\(--harbour\)/);
+    expect(source).not.toMatch(/label:has\(input:focus-visible\)\s*\{/);
+  });
+  it("pressed controls hover to calm tokens, never a saturated fill", () => {
+    const source = css("src/styles/app-theme.css");
+    expect(source).toMatch(/\[aria-pressed\]:not\(\[aria-pressed="true"\]\):not\(\.k-btn\):hover\s*\{\s*background-color:\s*var\(--ds-panel-hover\)/);
+    expect(source).toMatch(/\[aria-pressed="true"\]:not\(\.k-btn\):hover\s*\{\s*background-color:\s*var\(--ds-blue-soft\);\s*color:\s*var\(--ds-blue\)/);
   });
 });

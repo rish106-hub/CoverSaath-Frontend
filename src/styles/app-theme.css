@@ -152,8 +152,9 @@ html:has(.kv-app),
 /* Tabs, segments and switches. */
 .kv-app [role="tab"]:not([aria-selected="true"]):hover { background-color: var(--mist); }
 .kv-app [role="tab"][aria-selected="true"]:hover { color: var(--harbour); }
-.kv-app [aria-pressed]:not([aria-pressed="true"]):not(.k-btn):hover { background-color: var(--sea-glass); }
-.kv-app [aria-pressed="true"]:not(.k-btn):hover { background-color: var(--harbour); }
+.kv-app [aria-pressed]:not([aria-pressed="true"]):not(.k-btn):hover { background-color: var(--ds-panel-hover); }
+/* Selected pressed controls tint on hover; a saturated fill left dark text unreadable on /tools cards. */
+.kv-app [aria-pressed="true"]:not(.k-btn):hover { background-color: var(--ds-blue-soft); color: var(--ds-blue); }
 .kv-app [role="switch"][aria-checked="false"]:hover { background-color: var(--graphite); }
 .kv-app [role="switch"][aria-checked="true"]:hover { background-color: var(--forest); }
 
@@ -177,7 +178,8 @@ html:has(.kv-app),
   outline-offset: 2px;
 }
 .kv-app #app-sidebar :focus-visible { outline-color: var(--lime); }
-.kv-app label:has(input:focus-visible) { outline: 2px solid var(--harbour); outline-offset: 2px; }
+/* Text-type fields draw their own ring; a second ring on the wrapping label doubled it. Checkbox and radio labels keep theirs. */
+.kv-app label:has(input:focus-visible:not([type="text"], [type="email"], [type="tel"], [type="number"], [type="search"], [type="date"], :not([type]))) { outline: 2px solid var(--harbour); outline-offset: 2px; }
 
 /* Press: every link, button, tab and switch sinks 1px and shrinks a little; a text link only sinks. */
 .kv-app :is(a[href], button, [role="tab"], [role="switch"]):active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px) scale(0.98); }
