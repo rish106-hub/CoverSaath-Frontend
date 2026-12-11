@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// R3s: a real account never sees a "Coming soon" tile, a Soon button or an eyebrow caption above a page title.
+// Plan v1.1 section 14: not-built features show the one Soon tile; no other Soon UI.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
@@ -69,11 +69,14 @@ describe("R3s no Coming soon and no eyebrow captions", () => {
     }
   });
 
-  it("settings has no Voice language row and no Soon button", async () => {
+  it("settings has no Voice language row and no Soon button, and shows three Soon tiles with no Connected status", async () => {
     const { container } = render(<ThemeProvider><SettingsView logos={{ digilocker: null, abha: null }} /></ThemeProvider>);
     await screen.findByText("Reduce motion");
     expect(container.textContent).not.toContain("Voice language");
     expect(container.querySelector('[title="Coming soon"]')).toBeNull();
+    expect(container.textContent!.replace("Connected sources", "")).not.toContain("Connected");
+    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(3);
+    for (const title of ["Connect DigiLocker, Gmail and ABHA", "Reminders", "Share with family"]) expect(screen.getByText(title)).toBeInTheDocument();
   });
 
   it("the ia registry still carries its kicker fields", () => {

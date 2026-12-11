@@ -114,12 +114,13 @@ describe("profile adapter over the BFF", () => {
 
 describe("preferences adapter", () => {
   it("maps page switches to the backend document and back", () => {
-    const wire = prefsToWire({ ...DEFAULT_PREFS, voice: "hi", theme: "dark", reduced: true });
+    const chosen = { ...DEFAULT_PREFS, sources: { gmail: true, digilocker: true, abha: false }, notify: { whatsapp: true, email: true, calendar: false }, voice: "hi" as const, theme: "dark" as const, reduced: true };
+    const wire = prefsToWire(chosen);
     expect(wire).toEqual({
       sources: ["email", "digilocker"], notifications: { channels: ["whatsapp", "email"] },
-      sharing: { defaultScope: "household", allowFamilyView: true }, voiceLanguage: "hi-IN", reducedMotion: true, theme: "dark",
+      sharing: { defaultScope: "private", allowFamilyView: false }, voiceLanguage: "hi-IN", reducedMotion: true, theme: "dark",
     });
-    expect(prefsFromWire(wire)).toEqual({ ...DEFAULT_PREFS, voice: "hi", theme: "dark", reduced: true });
+    expect(prefsFromWire(wire)).toEqual(chosen);
     expect(prefsFromWire(prefsToWire(DEFAULT_PREFS))).toEqual(DEFAULT_PREFS); // "both" has no single voice language
   });
 

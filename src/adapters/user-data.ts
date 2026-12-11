@@ -171,9 +171,9 @@ export const backendProfile: ProfileAdapter = {
 // ---- Settings -------------------------------------------------------------------------------------------------------------
 
 export const DEFAULT_PREFS: UiPrefs = {
-  sources: { gmail: true, digilocker: true, abha: false },
-  notify: { whatsapp: true, email: true, calendar: false },
-  sharing: { rohan: true, mother: true, father: false },
+  sources: { gmail: false, digilocker: false, abha: false },
+  notify: { whatsapp: false, email: false, calendar: false },
+  sharing: {},
   voice: "both",
   reduced: false,
   theme: "light",

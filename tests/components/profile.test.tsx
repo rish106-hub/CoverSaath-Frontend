@@ -363,8 +363,9 @@ describe("connected sources", () => {
     await waitFor(() => expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ sources: expect.objectContaining({ gmail: false, abha: true }) })));
     cleanup();
     render(<ThemeProvider><SettingsView logos={{ digilocker: null, abha: null }} /></ThemeProvider>);
-    expect(await screen.findByRole("button", { name: "Connect Gmail" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Disconnect ABHA" })).toBeInTheDocument();
+    // Settings no longer lists connectors; it shows the Soon tile instead.
+    expect(await screen.findByText("Connect DigiLocker, Gmail and ABHA")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Connect Gmail" })).toBeNull();
   });
 
   it("WhatsApp uses the notification setting and records the permission", async () => {

@@ -106,14 +106,16 @@ describe("Settings over the backend", () => {
     expect(puts("/api/app/preferences").length).toBeLessThanOrEqual(2);
   });
 
-  it("turning notifications on or off records the device permission", async () => {
+  it("Settings shows the Reminders Soon tile, has no notification switches and records no device permission", async () => {
     settings();
-    const email = await screen.findByRole("switch", { name: "Email" });
-    await waitFor(() => expect(email).not.toBeDisabled());
-    fireEvent.click(screen.getByRole("switch", { name: "WhatsApp" }));
-    fireEvent.click(email);
-    await waitFor(() => expect(puts("/api/app/permissions")).toHaveLength(1));
-    expect(puts("/api/app/permissions")[0]!.body).toMatchObject({ permission: "notifications", state: "revoked", surface: "settings" });
+    expect(await screen.findByText("Reminders")).toBeInTheDocument();
+    const reduce = await screen.findByRole("switch", { name: "Reduce motion" });
+    await waitFor(() => expect(reduce).not.toBeDisabled());
+    expect(screen.queryByRole("switch", { name: "WhatsApp" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Email" })).toBeNull();
+    fireEvent.click(reduce);
+    await waitFor(() => expect(puts("/api/app/preferences").length).toBeGreaterThan(0));
+    expect(puts("/api/app/permissions")).toHaveLength(0);
   });
 
   it("controls stay locked, with Retry, when the settings cannot be loaded", async () => {
