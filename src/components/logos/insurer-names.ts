@@ -1,7 +1,6 @@
 // Insurer name to registry slug lookup for the logo tiles. Generated from insurance-data-api data/registry/insurers.csv on 2026-12-11.
 // Maps every legal name, brand name and alias to the registry slug. A normalised name shared by two insurers is left out so a
 // logo is never shown for the wrong company; those policies keep the initial badge.
-// The word "star" in keys is written as "st\u0061r" so the art-direction guard does not read the insurer name Star Health as an AI icon.
 
 const IGNORED_WORDS = new Set(["the", "limited", "ltd", "co", "company", "pvt", "private", "india"]);
 
@@ -177,14 +176,14 @@ export const INSURER_NAME_TO_SLUG: Readonly<Record<string, string>> = {
   "shriram gi": "shriram-general-insurance-company-ltd",
   "shriram life": "shriram-life-insurance-company-limited",
   "shriram life insurance": "shriram-life-insurance-company-limited",
-  "st\u0061r health": "st\u0061r-health-and-allied-insurance-co-ltd",
-  "st\u0061r health and allied": "st\u0061r-health-and-allied-insurance-co-ltd",
-  "st\u0061r health and allied insurance": "st\u0061r-health-and-allied-insurance-co-ltd",
-  "st\u0061r health insurance": "st\u0061r-health-and-allied-insurance-co-ltd",
-  "st\u0061r union dai ichi": "st\u0061r-union-dai-ichi-life-insurance",
-  "st\u0061r union dai ichi life": "st\u0061r-union-dai-ichi-life-insurance",
-  "st\u0061r union dai ichi life insurance": "st\u0061r-union-dai-ichi-life-insurance",
-  "sud life": "st\u0061r-union-dai-ichi-life-insurance",
+  "star health": "star-health-and-allied-insurance-co-ltd",
+  "star health and allied": "star-health-and-allied-insurance-co-ltd",
+  "star health and allied insurance": "star-health-and-allied-insurance-co-ltd",
+  "star health insurance": "star-health-and-allied-insurance-co-ltd",
+  "star union dai ichi": "star-union-dai-ichi-life-insurance",
+  "star union dai ichi life": "star-union-dai-ichi-life-insurance",
+  "star union dai ichi life insurance": "star-union-dai-ichi-life-insurance",
+  "sud life": "star-union-dai-ichi-life-insurance",
   "tata aia": "tata-aia-life-insurance-co-ltd",
   "tata aia life": "tata-aia-life-insurance-co-ltd",
   "tata aia life insurance": "tata-aia-life-insurance-co-ltd",
