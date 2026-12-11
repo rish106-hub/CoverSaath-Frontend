@@ -132,8 +132,9 @@
 }
 .footNav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--sw-s3);
+  gap: var(--sw-s1) var(--sw-s3);
 }
 .footNav a {
   min-height: 44px;

@@ -3,7 +3,7 @@
 .head, .foot { max-width: 720px; width: 100%; margin: 0 auto; padding: var(--sw-s3); display: flex; justify-content: space-between; align-items: center; gap: var(--sw-s2); }
 .actions { display: flex; align-items: center; gap: var(--sw-s1); }
 .foot { border-top: 1px solid var(--sw-t3); font-size: 16px; color: var(--sw-ink2); margin-top: auto; }
-.foot nav { display: flex; gap: var(--sw-s3); }
+.foot nav { display: flex; flex-wrap: wrap; gap: var(--sw-s1) var(--sw-s3); }
 .foot a { color: var(--sw-harbour); }
 .main { max-width: 720px; width: 100%; margin: 0 auto; padding: var(--sw-s4) var(--sw-s3) var(--sw-s8); display: flex; flex-direction: column; gap: var(--sw-s2); line-height: 1.6; }
 .main h1 { font-size: 32px; font-weight: 600; margin: 0; }
