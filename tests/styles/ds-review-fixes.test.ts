@@ -145,4 +145,11 @@ describe("review fixes: calm controls", () => {
     expect(phone![2]).toMatch(/overflow-wrap:\s*anywhere/);
     expect(phone![2]).not.toMatch(/min-width:\s*96px/);
   });
+
+  it("family table cells stack their text and action on phones", () => {
+    const source = css("src/components/family/family.module.css");
+    const phoneBlock = source.match(/max-width:\s*599px\)\s*\{([\s\S]*)$/);
+    expect(phoneBlock).not.toBeNull();
+    expect(phoneBlock![1]).toMatch(/\.cell,\s*\.cellOff\s*\{[^}]*flex-direction:\s*column;[^}]*align-items:\s*flex-start;[^}]*gap:\s*4px;[^}]*min-width:\s*0/);
+  });
 });
