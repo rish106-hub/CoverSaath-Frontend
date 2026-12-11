@@ -1,5 +1,5 @@
 import { AdapterError, type ChatAdapter } from "./types";
-import { answerEvent, deltaEvent, errorEvent, metaEvent, stageEvent, threadIn, type TurnEvent } from "./chat-contract";
+import { FEEDBACK_DISABLED_CODE, answerEvent, deltaEvent, errorEvent, metaEvent, stageEvent, threadIn, type FeedbackInput, type NpsInput, type TurnEvent } from "./chat-contract";
 import { coverOut } from "./covers-contract";
 import { consentOut } from "./documents-contract";
 import type { z } from "zod";
@@ -53,6 +53,33 @@ async function consentCall(method: "GET" | "POST" | "DELETE", body?: unknown): P
   if (!r.success) throw new AdapterError("BACKEND_BAD_RESPONSE");
   return r.data.consent;
 }
+
+// Answer feedback and NPS. Not on ChatAdapter: they exist only against the real backend, and the mock never sends the `npsDue` key that
+// shows them. Both rejects carry the BFF code; FEEDBACK_DISABLED_CODE means the backend flag is off and the page hides the controls.
+let feedbackOff = false;
+/** True once either route has answered CHAT_FEEDBACK_DISABLED in this browser session. */
+export const isFeedbackOff = (): boolean => feedbackOff;
+/** Test hook: forget the "off" answer. */
+export const resetFeedbackOff = (): void => { feedbackOff = false; };
+
+async function feedbackRequest(method: "PUT" | "POST", url: string, body: unknown): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(url, { method, cache: "no-store", headers: { ...HEADERS, "content-type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new AdapterError("BACKEND_UNREACHABLE", true);
+  }
+  if (!res.ok) {
+    const err = await failedWith(res);
+    if (err.code === FEEDBACK_DISABLED_CODE) feedbackOff = true;
+    throw err;
+  }
+}
+
+/** Thumbs up or down for one answered turn; reasons only after a thumbs down. */
+export const sendAnswerFeedback = (turnId: string, input: FeedbackInput): Promise<void> => feedbackRequest("PUT", `/api/app/chat/turns/${encodeURIComponent(turnId)}/feedback`, input);
+/** One NPS score (0..10) or a dismissal. */
+export const sendNps = (input: NpsInput): Promise<void> => feedbackRequest("POST", "/api/app/chat/nps", input);
 
 export const backendChat: ChatAdapter = {
   consent: () => consentCall("GET"),
