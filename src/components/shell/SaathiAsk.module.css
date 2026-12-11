@@ -10,3 +10,12 @@
   .fab:hover { transform: scale(0.6875); }
   .fab:active { transform: scale(0.65); }
 }
+/* Reduced motion: the app-level switch and the OS preference both drop the hover lift and press scale. The small-screen scale stays (it is a size, not movement). */
+@media (prefers-reduced-motion: reduce) {
+  .fab { transition: none; }
+  .fab:hover, .fab:active { transform: none; }
+}
+:global(html[data-motion="reduced"]) .fab { transition: none; }
+:global(html[data-motion="reduced"]) .fab:hover, :global(html[data-motion="reduced"]) .fab:active { transform: none; }
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) { .fab:hover, .fab:active { transform: scale(0.6875); } }
+@media (max-width: 1023px) { :global(html[data-motion="reduced"]) .fab:hover, :global(html[data-motion="reduced"]) .fab:active { transform: scale(0.6875); } }

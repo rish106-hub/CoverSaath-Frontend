@@ -6,6 +6,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { ThemeProvider } from "@/components/theme";
 import { AppShell } from "@/components/shell";
 import { AppSidebar } from "@/components/shell/AppSidebar";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
 import { RAIL, railFor } from "@/lib/ia";
 import { useSaathiVisible } from "@/components/saathi";
 
@@ -122,5 +124,51 @@ describe("H7 retired shell parts", () => {
     await shellAt("/home");
     expect(screen.queryByRole("search", { name: "Ask about your cover" })).toBeNull();
     expect(screen.queryByTestId("viewport-gate")).toBeNull();
+  });
+});
+
+describe("every app route belongs to a space", () => {
+  const root = path.resolve(__dirname, "../../src/app/(app)");
+  const pages: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (name === "page.tsx") pages.push(full);
+    }
+  };
+  walk(root);
+
+  it("finds the app pages", () => expect(pages.length).toBeGreaterThan(15));
+
+  it("maps every non-redirect page.tsx route to a rail space", () => {
+    for (const file of pages) {
+      if (/\bredirect\(/.test(readFileSync(file, "utf8"))) continue;
+      const route = "/" + path.relative(root, path.dirname(file)).split(path.sep).map((seg) => (/^\[.+\]$/.test(seg) ? "sample-id" : seg)).join("/");
+      expect(railFor(route), route).toBeDefined();
+    }
+  });
+
+  it("places the demo-era routes without giving them sub-tabs", () => {
+    expect(["/review", "/cards", "/desk", "/shortcuts"].map((r) => railFor(r)?.id)).toEqual(["covers", "family", "help", "help"]);
+    for (const p of RAIL) for (const t of p.tabs) expect(["/review", "/cards", "/desk", "/shortcuts"]).not.toContain(t.route);
+  });
+});
+
+describe("Saathi while Ask is open", () => {
+  it("is inert and hidden from the accessibility tree, then returns focus when Ask closes", async () => {
+    await shellAt("/home");
+    const saathi = screen.getByTestId("saathi-ask");
+    expect(saathi).not.toHaveAttribute("inert");
+    saathi.focus();
+    fireEvent.click(saathi);
+    await screen.findByRole("dialog", { name: "Ask Knowvia" });
+    expect(screen.getByTestId("saathi-ask")).toHaveAttribute("inert");
+    expect(screen.getByTestId("saathi-ask")).toHaveAttribute("aria-hidden", "true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Ask Knowvia" })).toBeNull());
+    await waitFor(() => expect(screen.getByTestId("saathi-ask")).not.toHaveAttribute("inert"));
+    await waitFor(() => expect(screen.getByTestId("saathi-ask")).toHaveFocus());
   });
 });
