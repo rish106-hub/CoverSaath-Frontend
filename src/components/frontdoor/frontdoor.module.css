@@ -3,6 +3,8 @@
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
   background: var(--sw-page);
   color: var(--sw-ink);
   font-family: var(--sw-font);
