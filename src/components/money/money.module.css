@@ -22,7 +22,7 @@
 .rcSub { font: var(--type-label); color: var(--graphite); }
 .mono { font: var(--type-label); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .logoTile { width: 36px; height: 36px; border-radius: 8px; background: var(--sunken); display: inline-flex; align-items: center; justify-content: center; font: var(--type-label); color: var(--ink); }
-.dash { padding: 16px; border-radius: var(--r-md); border: 1px dashed var(--sea-glass); background: var(--mist); display: flex; flex-direction: column; gap: 8px; font: var(--type-label); color: var(--graphite); }
+.dash { padding: 16px; border-radius: var(--r-md); border: 0; background: var(--ds-panel); display: flex; flex-direction: column; gap: 8px; font: var(--type-label); color: var(--graphite); }
 .dash b { font: var(--type-label); color: var(--ink); }
 .exp { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--r-md); border: 0; background: var(--ds-panel); }
 .expOk { background: var(--mist); border-color: var(--sea-glass); }
@@ -34,8 +34,6 @@
 /* Red text on the soft red tint; the old ink on solid red measured 3.70 (light) and 2.23 (dark). */
 .stateDup { background: var(--ds-error-soft); color: var(--ds-error-text); border: 1px solid var(--ds-error-text); }
 .remind { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: var(--type-label); }
-.rbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 6px; border: 0; border-radius: var(--r-btn); background: var(--ds-panel); font: var(--type-label); }
-.rbtn:hover { background: var(--ds-panel-hover); }
 .toast { font: var(--type-label); color: var(--harbour); }
 .due { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; }
 .days { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: var(--sunken); }
@@ -72,8 +70,6 @@
 .logRow:first-of-type { border-top: 0; }
 .logAt { color: var(--fog); }
 .say { border-radius: var(--r-lg); background: var(--ink-fixed); color: var(--paper-fixed); padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 0; }
-.sayQ { font: var(--type-label); padding: 10px 12px; border-radius: 8px; background: var(--tide-hover); }
-.sayA { font: var(--type-label); padding: 10px 12px; border-radius: 8px; background: var(--harbour-fixed); }
 
 /* Premium and cover, years ahead */
 .plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }

@@ -18,6 +18,8 @@ describe("touch targets and mobile layout (#84)", () => {
     expect(read("src/components/theme/ThemeButton.module.css")).toMatch(/pointer: coarse\) \{ \.btn \{ width: 44px; height: 44px; \}/);
     expect(read("src/components/shell/TrialNotice.module.css")).toMatch(/pointer: coarse\) \{ \.x \{[^}]*min-height: 44px/);
     expect(read("src/components/tools/tools.module.css")).toMatch(/pointer: coarse\) \{\s*\.segBtn, \.chip, \.bchip, \.share \{ min-height: 44px; \}/);
+    expect(read("src/components/ui/SegmentedNav.module.css")).toMatch(/pointer: coarse\) \{ \.item, \.on \{ height: 44px; \} \}/);
+    expect(read("src/components/theme/ThemeControl.module.css")).toMatch(/pointer: coarse\) \{ \.option \{ height: 44px; \} \}/);
   });
   it("lets page titles shrink and wrap", () => {
     expect(read("src/styles/tokens.css")).toMatch(/--fs-fluid-page-title: clamp\(30px, 7vw, 52px\)/);

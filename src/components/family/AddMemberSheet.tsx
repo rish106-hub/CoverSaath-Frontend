@@ -92,7 +92,7 @@ export function AddMemberSheet({ onClose, onSent, onAdded }: { onClose: () => vo
       <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Add family member">
         <div className={styles.sheetHead}>
           <h2 className={styles.sheetTitle}>{features.memberContact ? `Add family member · step ${step} of 2` : "Add family member"}</h2>
-          <button type="button" className={styles.btn} onClick={onClose}>Close</button>
+          <button type="button" data-btn="secondary" onClick={onClose}>Close</button>
         </div>
         {step === 1 ? (
           <div className={styles.stack}>
@@ -141,7 +141,7 @@ export function AddMemberSheet({ onClose, onSent, onAdded }: { onClose: () => vo
         )}
         {!features.memberContact && failed ? <span className={styles.err} role="alert">{"Couldn't add them. Try again."}</span> : null}
         <div>
-          <button type="button" className={styles.cta} onClick={() => void next()} disabled={busy}>
+          <button type="button" data-btn="primary" onClick={() => void next()} disabled={busy}>
             {!features.memberContact ? (busy ? "Adding…" : "Add to household") : step === 1 ? "Continue" : busy ? "Sending…" : "Send invite"}
           </button>
         </div>

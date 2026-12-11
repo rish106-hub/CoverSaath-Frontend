@@ -55,9 +55,9 @@ function GroupPanel({ id, hidden, facts }: { id: string; hidden: boolean; facts:
       <ul className={p.rows}>{facts.slice(at * perPage, at * perPage + perPage).map((f) => <FactRow key={f.key} f={f} />)}</ul>
       {facts.length > perPage ? (
         <div className={p.pager}>
-          <button type="button" className={p.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+          <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
           <p className={p.pageText} role="status">Page {at + 1} of {pages}</p>
-          <button type="button" className={p.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+          <button type="button" data-btn="secondary" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
         </div>
       ) : null}
     </div>
@@ -137,7 +137,7 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
         <LinkedDocuments holdingId={policy.id} onChanged={reload} />
         <ClaimPrep holdingId={policy.id} />
         <Link className={`${p.cta} ${p.wide}`} data-ctl="primary" href={`/chat?holding=${encodeURIComponent(policy.id)}`}>Ask about this policy</Link>
-        <Link className={`${p.outline} ${p.wide}`} data-ctl="outline" href="/policies">All policies</Link>
+        <Link className={p.wide} data-btn="secondary" href="/policies">All policies</Link>
       </div>
     </div>
   );

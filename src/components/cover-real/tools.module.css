@@ -4,13 +4,11 @@
 .line { margin: 0; font-size: 16px; font-weight: 500; }
 
 /* The same boxes as the Button primary and outline md, but real links so navigation works without script. Hover, press and focus come from the app theme layer (data-ctl). */
-.cta, .outline {
+.cta {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--ctl-h); padding: 0 24px; box-sizing: border-box;
   border-radius: var(--ctl-r); font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
 }
 .cta { background: var(--forest); color: var(--on-harbour); border: var(--bw) solid var(--forest); }
-.outline { background: var(--sheet); color: var(--ink); border: var(--bw) solid var(--ink); }
-.outline:disabled { opacity: 0.5; cursor: default; }
 
 /* Inputs and selects inside a Field: one notch above the primitive's own rule so these win regardless of stylesheet order. */
 .page label input, .page label select {

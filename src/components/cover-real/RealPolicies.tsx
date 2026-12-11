@@ -96,9 +96,9 @@ export function RealPolicies({ logoFiles = {} }: { logoFiles?: Record<string, st
             </div>
             {all.length > pageSize ? (
               <div className={p.pager}>
-                <button type="button" className={p.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+                <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
                 <p className={p.pageText} role="status">Page {at + 1} of {pages}</p>
-                <button type="button" className={p.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+                <button type="button" data-btn="secondary" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
               </div>
             ) : null}
           </>
