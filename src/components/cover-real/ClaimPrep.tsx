@@ -136,7 +136,9 @@ export function CashlessPrompt({ holdingId, hospitals }: { holdingId: string; ho
   }
   return (
     <SwCard aria-label="Your experience at these hospitals">
-      <h2 className={p.note}>Been to one of these? Tell us how it went.</h2>
+      {/* Collapsed by default: the hospital list sizes its page from the height left over (useFit), so an open card here would cut a row from every page. */}
+      <details>
+      <summary className={p.note}>Been to one of these? Tell us how it went.</summary>
       <ul className={p.rows}>
         {answerable.map((h) => (
           <li key={h.id}>
@@ -149,6 +151,7 @@ export function CashlessPrompt({ holdingId, hospitals }: { holdingId: string; ho
           </li>
         ))}
       </ul>
+      </details>
     </SwCard>
   );
 }
