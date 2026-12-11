@@ -15,10 +15,10 @@ export function SwButton(props: SwButtonProps) {
   const { variant = "primary", className, children, soon, ...rest } = props;
   if (soon) {
     // aria-disabled (not `disabled`) keeps the control focusable so keyboard and screen-reader users can find it.
-    const { href: _href, onClick: _onClick, type: _type, ...soonRest } = rest as ButtonHTMLAttributes<HTMLButtonElement> & { href?: string };
-    void _href;
-    void _onClick;
-    void _type;
+    // Drop href, type, disabled and every on* handler: a Soon button must stay focusable and do nothing.
+    const soonRest = Object.fromEntries(
+      Object.entries(rest).filter(([key]) => key !== "href" && key !== "type" && key !== "disabled" && !/^on[A-Z]/.test(key)),
+    );
     const soonClasses = [styles.button, styles[variant], styles.soonButton, className].filter(Boolean).join(" ");
     return (
       <button {...soonRest} type="button" aria-disabled="true" className={soonClasses} onClick={(event) => event.preventDefault()}>

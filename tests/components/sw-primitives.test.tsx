@@ -47,6 +47,29 @@ describe("SwButton soon", () => {
     expect(container.querySelector("a")).toBeNull();
   });
 
+  it("T4b soon keeps its class set and fires no click, keydown or mouse handler", () => {
+    const handlers = { onClick: vi.fn(), onKeyDown: vi.fn(), onMouseDown: vi.fn() };
+    render(<SwButton soon variant="secondary" {...handlers}>Microsoft</SwButton>);
+    const button = screen.getByRole("button", { name: "Microsoft Soon" });
+    expect(button.className).toContain("secondary");
+    expect(button.className).toContain("soonButton");
+    fireEvent.mouseDown(button);
+    fireEvent.click(button);
+    fireEvent.keyDown(button, { key: "Enter" });
+    expect(handlers.onClick).not.toHaveBeenCalled();
+    expect(handlers.onKeyDown).not.toHaveBeenCalled();
+    expect(handlers.onMouseDown).not.toHaveBeenCalled();
+  });
+
+  it("T4c soon with disabled stays focusable and aria-disabled", () => {
+    render(<SwButton soon disabled>Microsoft</SwButton>);
+    const button = screen.getByRole("button", { name: "Microsoft Soon" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+  });
+
   it("T5 without soon has no aria-disabled and still fires onClick", () => {
     const onClick = vi.fn();
     render(<SwButton onClick={onClick}>Go</SwButton>);
