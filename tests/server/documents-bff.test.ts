@@ -66,6 +66,8 @@ beforeEach(() => {
     "POST /api/v1/documents/doc-1/structuring-runs": { status: 200, body: { structuring: { status: "finished", evidenceOutcome: "complete" } } },
     "DELETE /api/v1/documents/doc-1": { status: 200, body: { document: { ...DOC, status: "deleted" } } },
     "POST /api/v1/consents/consent-1/revoke": { status: 200, body: {} },
+    // Withdrawal lists the household's grants to find chat grants the cookie does not know; none by default.
+    "GET /api/v1/households/h1/consents": { status: 200, body: { householdId: "h1", consents: [], truncated: false } },
   };
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     if (down) throw new TypeError("network");

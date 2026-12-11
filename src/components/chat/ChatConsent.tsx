@@ -74,6 +74,7 @@ export function ChatConsentCard({ c }: { c: State }) {
         <li>A language service writes the answer in plain words. If one is unavailable, the next one answers instead: Google Gemini, then Anthropic Claude, then OpenAI.</li>
         <li>A search service (Voyage) finds the passages that relate to your question.</li>
       </ul>
+      <p className={s.lead}>The same permission lets Knowvia send policy wording to these services to prepare background summaries, not only when you ask a question.</p>
       <p className={s.lead}>Your policy file itself is not sent. You can withdraw this at any time.</p>
       <label className={s.check}>
         <input type="checkbox" checked={c.agreed} onChange={(e) => c.setAgreed(e.target.checked)} />

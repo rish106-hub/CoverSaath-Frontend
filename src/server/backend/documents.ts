@@ -380,7 +380,13 @@ export const CHAT_RECIPIENTS = ["gemini", "anthropic", "openai", "voyage"] as co
  */
 export const findChatGrant = (list: BackendConsent[]) =>
   list.find((c) => isActive(c) && c.purpose === "coverage_reconstruction"
-    && CHAT_RECIPIENTS.every((r) => hasScope(c, (s) => s.action === "derive" && s.dataCategory === "insurance_question" && s.recipient === r)));
+    && CHAT_RECIPIENTS.every((r) => hasScope(c, (s) => s.resourceType === "household" && s.action === "derive" && s.dataCategory === "insurance_question" && s.recipient === r)));
+/**
+ * EVERY active chat go-ahead, including older narrower ones (gemini + voyage). Withdrawal and replacement use this, not findChatGrant:
+ * a grant the person can no longer see in the app must still be revoked, or the backend keeps honouring it.
+ */
+export const findChatGrants = (list: BackendConsent[]) =>
+  list.filter((c) => isActive(c) && c.purpose === "coverage_reconstruction" && hasScope(c, (s) => s.dataCategory === "insurance_question"));
 
 const isBlank = (s: DocsState) => !s.c && !s.g && !s.v && !s.ch && !s.x?.length && !s.q?.length && Object.keys(s.d).length === 0;
 
@@ -492,21 +498,43 @@ export async function grantChatConsent(ctx: Ctx, requestId: string): Promise<{ c
     scope: scope(CHAT_RECIPIENTS[0]), scopes: CHAT_RECIPIENTS.map(scope),
   });
   await writeDocsState(ctx.state, ctx.secret);
+  // The new grant replaces older, narrower ones: revoke them so the person has one live go-ahead. Failure surfaces; a retry
+  // replays the same grant key and tries the revokes again.
+  const superseded = findChatGrants(await ctx.client.listConsents(ctx.session.t, ctx.session.h)).map((c) => c.id).filter((id) => id !== ctx.state.ch);
+  if ((await revokeGrants(ctx, superseded)).length > 0) throw new AppError(502, "BACKEND_UNREACHABLE", true);
   return { consent: true };
 }
 
-export async function revokeChatConsent(ctx: Ctx): Promise<{ consent: boolean }> {
-  need(ctx.session);
-  const id = ctx.state.ch;
-  if (id) {
+/**
+ * Revokes the given grants. A grant the backend no longer knows is already gone; any other failure is collected so every
+ * other grant is still tried, and the ids that failed are returned for the caller to report.
+ */
+async function revokeGrants(ctx: Ctx, ids: string[]): Promise<string[]> {
+  const failed: string[] = [];
+  for (const id of new Set(ids)) {
     try {
       await ctx.client.revokeGrant(ctx.session.t, id);
     } catch (e) {
-      if (!(e instanceof AppError && e.code === "NOT_FOUND")) throw e;
+      if (e instanceof AppError && e.code === "UNAUTHENTICATED") throw e;
+      if (!(e instanceof AppError && e.code === "NOT_FOUND")) failed.push(id);
     }
   }
-  ctx.state.ch = undefined;
+  return failed;
+}
+
+/**
+ * Withdraws the chat go-ahead: revokes the grant the cookie knows plus every active chat grant the backend lists (older narrower ones,
+ * grants made on another device). A lookup or revoke that fails is an error, never "withdrawn": the person must not be told
+ * their questions stopped going to providers while a grant is still live.
+ */
+export async function revokeChatConsent(ctx: Ctx): Promise<{ consent: boolean }> {
+  need(ctx.session);
+  const ids = ctx.state.ch ? [ctx.state.ch] : [];
+  ids.push(...findChatGrants(await ctx.client.listConsents(ctx.session.t, ctx.session.h)).map((c) => c.id));
+  const failed = await revokeGrants(ctx, ids);
+  ctx.state.ch = failed[0]; // a grant that would not revoke stays remembered; a retry lists again anyway
   await writeDocsState(ctx.state, ctx.secret);
+  if (failed.length > 0) throw new AppError(502, "BACKEND_UNREACHABLE", true);
   return { consent: false };
 }
 
@@ -517,10 +545,18 @@ export async function revokeReadingConsent(ctx: Ctx): Promise<{ consent: boolean
   if (ctx.state.g) ids.push(ctx.state.g);
   if (ctx.state.v) ids.push(ctx.state.v);
   if (ctx.state.ch) ids.push(ctx.state.ch);
+  // Withdrawing everything also covers chat grants the cookie does not know (older narrower ones, another device).
+  let chatLookupFailed = false;
+  try {
+    ids.push(...findChatGrants(await ctx.client.listConsents(ctx.session.t, ctx.session.h)).map((c) => c.id));
+  } catch (e) {
+    if (e instanceof AppError && e.code === "UNAUTHENTICATED") throw e;
+    chatLookupFailed = true;
+  }
   ids.push(...(ctx.state.q ?? []));
   for (const e of Object.values(ctx.state.d)) ids.push(...[e.s, e.m, e.cg].filter((x): x is string => Boolean(x)));
   const left: string[] = [];
-  for (const id of ids) {
+  for (const id of new Set(ids)) {
     try {
       await ctx.client.revokeGrant(ctx.session.t, id);
     } catch (e) {
@@ -535,7 +571,7 @@ export async function revokeReadingConsent(ctx: Ctx): Promise<{ consent: boolean
   ctx.state.d = {};
   ctx.state.x = left.length > 0 ? left : undefined;
   await writeDocsState(ctx.state, ctx.secret);
-  if (left.length > 0) throw new AppError(502, "BACKEND_UNREACHABLE", true);
+  if (left.length > 0 || chatLookupFailed) throw new AppError(502, "BACKEND_UNREACHABLE", true);
   return { consent: false };
 }
 
