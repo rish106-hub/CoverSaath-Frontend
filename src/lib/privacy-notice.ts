@@ -72,6 +72,6 @@ export const FRONT_DOOR_TRUST = {
   chips: ["Encrypted", "You control sharing", "Delete any time"],
   // FOR LEGAL REVIEW: card title for the page-citation promise below.
   howItWorksTitle: "How Knowvia works",
-  // FOR LEGAL REVIEW: promises every answer cites a policy page; must hold for every answer the product gives.
-  howItWorks: "Every answer shows the page of your policy it came from.",
+  // FOR LEGAL REVIEW: promises answers cite a policy page; must hold for the answers the product gives.
+  howItWorks: "Answers show the page of your policy they came from.",
 } as const;
