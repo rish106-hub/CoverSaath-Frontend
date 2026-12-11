@@ -3,7 +3,7 @@ import { DEFAULT_PREFS, onboardingFromWire, onboardingToWire, prefsFromWire, pre
 import { wireOnboarding, wirePrefs } from "@/adapters/user-data-contract";
 import type { UiOnboarding, UiPrefs } from "@/adapters/types";
 
-const none: UiPrefs = { ...DEFAULT_PREFS, sources: { gmail: false, digilocker: false, abha: false }, notify: { whatsapp: false, email: false, calendar: false }, sharing: { rohan: false, mother: false, father: false } };
+const none: UiPrefs = { ...DEFAULT_PREFS, sources: { gmail: false, digilocker: false, abha: false }, notify: { whatsapp: false, email: false, calendar: false }, sharing: {} };
 const rt = (ui: UiPrefs) => prefsFromWire(wirePrefs.parse(prefsToWire(ui)));
 
 describe("enum round trip: every value a screen offers comes back as saved, and the wire form passes the backend allow-list", () => {
@@ -25,9 +25,10 @@ describe("enum round trip: every value a screen offers comes back as saved, and 
   it("voice language", () => {
     for (const v of ["en", "hi", "both"] as const) expect(rt({ ...none, voice: v }).voice).toBe(v);
   });
-  it("family sharing: one switch, on is the default people, off is nobody", () => {
-    expect(rt({ ...none, sharing: { ...DEFAULT_PREFS.sharing } }).sharing).toEqual(DEFAULT_PREFS.sharing);
-    expect(rt(none).sharing).toEqual(none.sharing);
+  it("family sharing: nobody is shared with by default and the empty list round-trips", () => {
+    expect(DEFAULT_PREFS.sharing).toEqual({});
+    expect(rt(none).sharing).toEqual({});
+    expect(prefsToWire(none).sharing).toEqual({ defaultScope: "private", allowFamilyView: false });
   });
   it("onboarding way, wallet and people", () => {
     for (const way of ["dl", "up", "hr", "no"] as const) {

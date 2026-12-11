@@ -33,9 +33,10 @@ describe("flag-off controls are not shown", () => {
     expect(screen.queryByRole("button", { name: /Fetch from DigiLocker/ })).toBeNull();
   });
 
-  it("Settings shows one family-view switch, not one per person", async () => {
+  it("Settings shows the Share with family Soon tile and no sharing switch", async () => {
     render(<ThemeProvider><SettingsView logos={{ digilocker: null, abha: null }} /></ThemeProvider>);
-    expect(await screen.findByRole("switch", { name: "Family view" })).toBeInTheDocument();
+    expect(await screen.findByText("Share with family")).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Family view" })).toBeNull();
     expect(screen.queryByRole("switch", { name: "Share with Father" })).toBeNull();
   });
 

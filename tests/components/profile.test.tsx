@@ -58,7 +58,7 @@ describe("profile page", () => {
     }
     expect(screen.getByRole("button", { name: "Fetch from DigiLocker" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add it yourself" })).toBeInTheDocument();
-    expect(screen.getByText("Gmail")).toBeInTheDocument();
+    expect(screen.getByText("Connect DigiLocker, Gmail and ABHA")).toBeInTheDocument();
     expect(screen.getByText("Not asked")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
@@ -342,41 +342,19 @@ describe("profile layout", () => {
 });
 
 describe("connected sources", () => {
-  it("shows six uniform cards", async () => {
-    view();
+  it("shows one Soon tile and no Connected status or Connect buttons", async () => {
+    const { container } = view();
     await ready();
-    for (const id of ["gmail", "digilocker", "abha", "whatsapp", "calendar", "wallets"]) expect(screen.getByTestId(`source-${id}`)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Manage Wallets" })).toHaveAttribute("href", "/cards");
+    expect(screen.getByText("Connect DigiLocker, Gmail and ABHA")).toBeInTheDocument();
+    expect(container.querySelectorAll('[aria-disabled="true"]')).toHaveLength(1);
+    expect(container.textContent!.replaceAll("Connected sources", "")).not.toContain("Connected");
+    expect(screen.queryByTestId("source-gmail")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(Connect|Disconnect) / })).toBeNull();
   });
 
-  it("connect and disconnect write the preferences Settings reads", async () => {
-    const save = vi.spyOn(adapters.preferences, "save");
-    view();
-    await ready();
-    const connect = screen.getByRole("button", { name: "Connect ABDM" });
-    await waitFor(() => expect(connect).not.toBeDisabled());
-    fireEvent.click(connect);
-    await screen.findByText("Saved");
-    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ sources: expect.objectContaining({ abha: true }) }));
-    expect(await screen.findByRole("button", { name: "Disconnect ABDM" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Disconnect Gmail" }));
-    await waitFor(() => expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ sources: expect.objectContaining({ gmail: false, abha: true }) })));
-    cleanup();
+  it("Settings shows the same Soon tile", async () => {
     render(<ThemeProvider><SettingsView logos={{ digilocker: null, abha: null }} /></ThemeProvider>);
-    expect(await screen.findByRole("button", { name: "Connect Gmail" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Disconnect ABHA" })).toBeInTheDocument();
-  });
-
-  it("WhatsApp uses the notification setting and records the permission", async () => {
-    const perm = vi.spyOn(adapters.profile, "setPermission");
-    const save = vi.spyOn(adapters.preferences, "save");
-    view();
-    await ready();
-    const b = screen.getByRole("button", { name: "Connect Calendar" });
-    await waitFor(() => expect(b).not.toBeDisabled());
-    fireEvent.click(b);
-    await screen.findByText("Saved");
-    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ notify: expect.objectContaining({ calendar: true }) }));
-    expect(perm).toHaveBeenCalledWith("calendar", "granted", "settings");
+    expect(await screen.findByText("Connect DigiLocker, Gmail and ABHA")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Connect Gmail" })).toBeNull();
   });
 });

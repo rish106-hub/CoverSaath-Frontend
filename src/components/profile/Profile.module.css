@@ -48,15 +48,6 @@
 .placeGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .placeCard { justify-content: space-between; }
 
-.sourceGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.sourceCard { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-.sourceCard > :last-child { margin-top: auto; }
-.sourceCard > .small { flex: 1 1 auto; margin-bottom: 8px; }
-.sourceTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin-bottom: 8px; }
-.tile { min-width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
-.nameTile { display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); font: var(--type-label); }
-.tag { font: var(--type-label); color: var(--graphite); border: 1px solid var(--line); border-radius: var(--r-btn-sm, 8px); padding: 2px 8px; white-space: nowrap; }
-.tagOn { color: var(--harbour); border-color: var(--harbour); }
 
 @media (max-width: 600px) { .grid, .placeGrid { grid-template-columns: 1fr; } }
 

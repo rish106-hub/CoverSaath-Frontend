@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { adapters, features, type UiPrefs } from "@/adapters";
+import { adapters, type UiPrefs } from "@/adapters";
 import { SaveState } from "@/components/ui/SaveState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAutosave } from "@/lib/use-autosave";
 import { SectionHeading } from "@/components/type";
 import { Segmented, Switch } from "@/components/ui";
-import { BrandLogo } from "@/components/logos";
+import { SwSoonTile } from "@/components/sw/SwSoonTile";
 import { useTheme } from "@/components/theme";
 import { useMe, invalidateMe } from "@/components/shell";
 import { isLowCapacity } from "@/lib/capability";
@@ -21,19 +21,16 @@ const cx = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ")
 
 type Prefs = UiPrefs;
 const DEFAULTS: Prefs = {
-  sources: { gmail: true, digilocker: true, abha: false },
-  notify: { whatsapp: true, email: true, calendar: false },
-  sharing: { rohan: true, mother: true, father: false },
+  sources: { gmail: false, digilocker: false, abha: false },
+  notify: { whatsapp: false, email: false, calendar: false },
+  sharing: {},
   voice: "both",
   reduced: false,
   theme: "light",
 };
 
-/** Notification and calendar switches also record a device permission (surface: settings). */
-const permissionsFor = (p: Prefs) => ({ notifications: p.notify.whatsapp || p.notify.email, calendar: !!p.notify.calendar });
-
-/** `logos` are rendered on the server (OfficialLogo reads public/logos) and passed in. */
-export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: ReactNode } }) {
+// `logos` stays in the props so the settings page keeps compiling; the connector rows that used them are Soon tiles now.
+export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: ReactNode } }) {
   const [p, setP] = useState<Prefs>(DEFAULTS);
   const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
   const { theme, setTheme } = useTheme();
@@ -51,16 +48,8 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
       if (out.alive()) router.push("/");
     });
 
-  // The last notification/calendar permission the server holds, so only a change by the person is recorded.
-  const synced = useRef(permissionsFor(DEFAULTS));
   const sv = useAutosave<Prefs>(async (next) => {
     await adapters.preferences.save(next);
-    const want = permissionsFor(next);
-    for (const name of ["notifications", "calendar"] as const) {
-      if (want[name] === synced.current[name]) continue;
-      await adapters.profile.setPermission(name, want[name] ? "granted" : "revoked", "settings");
-      synced.current = { ...synced.current, [name]: want[name] };
-    }
   });
 
   const loadPrefs = useCallback(() => {
@@ -69,7 +58,6 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
       (saved) => {
         const next = saved ? { ...DEFAULTS, ...saved } : DEFAULTS;
         setP(next);
-        synced.current = permissionsFor(next);
         if (saved && saved.theme !== document.documentElement.getAttribute("data-theme")) setTheme(saved.theme, { persist: false });
         setLoad("ready");
       },
@@ -92,25 +80,7 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
   // The theme can also change from the header toggle, so it is always read from the live theme, not from the loaded copy.
   const cur: Prefs = { ...p, theme };
   const set = <K extends keyof Prefs>(k: K, v: Prefs[K]) => change({ ...cur, [k]: v });
-  const flip = (k: "sources" | "notify" | "sharing", id: string, v: boolean) => change({ ...cur, [k]: { ...cur[k], [id]: v } });
   const locked = load !== "ready";
-  const familyOn = Object.values(p.sharing).some(Boolean);
-
-  const sources: { id: string; name: string; detail: string; logo: ReactNode }[] = [
-    { id: "gmail", name: "Gmail", detail: "Premium receipts and insurer emails", logo: <BrandLogo id="gmail" size={40} /> },
-    { id: "digilocker", name: "DigiLocker", detail: "Your policy documents", logo: logos.digilocker },
-    { id: "abha", name: "ABHA", detail: "Health ID on your e-card", logo: logos.abha },
-  ];
-  const notify = [
-    { id: "whatsapp", name: "WhatsApp", detail: "Case updates and renewals", logo: <BrandLogo id="whatsapp" size={40} /> },
-    { id: "email", name: "Email", detail: "Weekly note and urgent items", logo: <BrandLogo id="gmail" size={40} /> },
-    { id: "calendar", name: "Calendar", detail: "Renewal and tax dates", logo: <BrandLogo id="google-calendar" size={40} /> },
-  ];
-  const people = [
-    { id: "rohan", name: "Family member", detail: "Policies, claims and e-cards" },
-    { id: "mother", name: "Mother", detail: "Her policy and claims only" },
-    { id: "father", name: "Father", detail: "Not shared yet" },
-  ];
 
   return (
     <div className={s.col}>
@@ -124,69 +94,15 @@ export function SettingsView({ logos }: { logos: { digilocker: ReactNode; abha: 
         <SaveState status={sv.status} onRetry={sv.retry} />
       </div>
       <SectionHeading title="Connected sources">
-        <div className={s.rows}>
-          {sources.map((x) => {
-            const on = p.sources[x.id];
-            return (
-              <div key={x.id} className={s.row}>
-                <span className={s.tile}>{x.logo}</span>
-                <span>
-                  <span className={s.name}>{x.name}</span>
-                  <span className={ui.small}>{x.detail}</span>
-                </span>
-                <span className={ui.row}>
-                  <span className={cx(s.status, on && s.statusOn)}>{on ? "Connected" : "Not connected"}</span>
-                  <button type="button" className={cx("k-btn k-btn--sm", on ? "" : "k-btn--primary")} onClick={() => flip("sources", x.id, !on)} disabled={locked} aria-label={`${on ? "Disconnect" : "Connect"} ${x.name}`}>
-                    {on ? "Disconnect" : "Connect"}
-                  </button>
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <SwSoonTile title="Connect DigiLocker, Gmail and ABHA" line="Pull your policy documents and premium receipts in by yourself." />
       </SectionHeading>
 
       <SectionHeading title="Notifications">
-        <div className={s.rows}>
-          {notify.map((x) => (
-            <div key={x.id} className={s.row}>
-              <span className={s.tile}>{x.logo}</span>
-              <span>
-                <span className={s.name}>{x.name}</span>
-                <span className={ui.small}>{x.detail}</span>
-              </span>
-              <fieldset className={s.hit} disabled={locked}>
-                <Switch checked={!!p.notify[x.id]} label={x.name} onChange={(v) => { flip("notify", x.id, v); if (v) adapters.notify.send(x.id === "calendar" ? "google-calendar" : (x.id as "whatsapp" | "email"), "Notifications on"); }} />
-              </fieldset>
-            </div>
-          ))}
-        </div>
+        <SwSoonTile title="Reminders" line="Renewal and tax-date reminders by email or WhatsApp." />
       </SectionHeading>
 
       <SectionHeading title="Sharing">
-        <div className={s.rows}>
-          {features.perPersonSharing ? people.map((x) => (
-            <div key={x.id} className={cx(s.row, s.plain)}>
-              <span>
-                <span className={s.name}>{x.name}</span>
-                <span className={ui.small}>{x.detail}</span>
-              </span>
-              <fieldset className={s.hit} disabled={locked}>
-                <Switch checked={!!p.sharing[x.id]} label={`Share with ${x.name}`} onChange={(v) => flip("sharing", x.id, v)} />
-              </fieldset>
-            </div>
-          )) : (
-            <div className={cx(s.row, s.plain)}>
-              <span>
-                <span className={s.name}>Family view</span>
-                <span className={ui.small}>People you add can see what you share with them.</span>
-              </span>
-              <fieldset className={s.hit} disabled={locked}>
-                <Switch checked={familyOn} label="Family view" onChange={(v) => change({ ...cur, sharing: Object.fromEntries(Object.keys(cur.sharing).map((k) => [k, v ? (DEFAULTS.sharing[k] ?? true) : false])) })} />
-              </fieldset>
-            </div>
-          )}
-        </div>
+        <SwSoonTile title="Share with family" line="Let a family member see the policies you choose." />
       </SectionHeading>
 
       <SectionHeading title="Voice and display">
