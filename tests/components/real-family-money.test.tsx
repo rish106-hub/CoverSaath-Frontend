@@ -31,6 +31,14 @@ describe("real family, money, documents", () => {
     expect(screen.getAllByText("Rs 12,500").length).toBeGreaterThan(0);
     expect(screen.queryByText(/Gmail/)).toBeNull();
   });
+  it("money with no payments or dues still offers to add a due date", async () => {
+    vi.spyOn(backendCovers, "premiums").mockResolvedValue([]);
+    vi.spyOn(backendCovers, "premiumDues").mockResolvedValue([]);
+    vi.spyOn(backendCovers, "holdingsView").mockResolvedValue({ holdings: [{ id: "h1", summary: { productName: "Care Plus", insurerName: "Acme" } }], creationIssues: [] } as never);
+    render(<RealMoney />);
+    expect(await screen.findByText("No money activity yet")).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Add a due date" })).toBeInTheDocument();
+  });
   it("documents list maps stored documents", async () => {
     vi.spyOn(backendUploads, "list").mockResolvedValue({ consent: true, largeUpload: false, policyType: null, documents: [
       { id: "d1", kind: "policy_schedule", sizeBytes: 1, uploadedAt: "2026-11-01T00:00:00Z", steps: { uploaded: "done", scanned: "done", reading: "done", structured: "done" }, note: null, busy: false },

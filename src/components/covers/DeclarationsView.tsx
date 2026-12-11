@@ -7,6 +7,7 @@ import { errorText } from "@/adapters/documents-contract";
 import type { MemberRecord } from "@/adapters/scenarios";
 import { DECLARATION_KINDS, PAID_VIA, PAYMENT_CHANNELS, type DeclarationKind, type DeclarationView, type PaidVia, type PaymentChannel, type PremiumView } from "@/adapters/covers-contract";
 import { PageTitle, SectionHeading } from "@/components/type";
+import { SwButton } from "@/components/sw";
 import { codeOf, useHoldings } from "./use-holdings";
 import { formatValue, todayIso } from "./format";
 import s from "./covers.module.css";
@@ -16,6 +17,89 @@ const KIND_TEXT: Record<DeclarationKind, string> = {
 };
 const CHANNEL_TEXT: Record<PaymentChannel, string> = { upi: "UPI", card: "Card", netbanking: "Net banking", cheque: "Cheque", cash: "Cash", salary_deduction: "Salary deduction", unknown: "Not sure" };
 const VIA_TEXT: Record<PaidVia, string> = { self: "I paid directly", agent: "Through an agent", employer: "My employer", bank: "My bank" };
+// The backend has no readable text for a stale edit, so say what happened and that the list was refreshed.
+const CONFLICT_TEXT = "Someone changed this while you were editing. The list is up to date now, so look again and retry.";
+const rowErrorText = (code: string) => (code === "REVISION_CONFLICT" ? CONFLICT_TEXT : errorText(code));
+
+/** A delete button that asks once: the first press shows "Yes, delete" and "Keep it", and nothing is sent until the person confirms. */
+function ConfirmDelete({ what, busy, onConfirm }: { what: string; busy: boolean; onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) return <SwButton variant="quiet" aria-label={`Delete ${what}`} onClick={() => setAsking(true)} disabled={busy}>Delete</SwButton>;
+  return (
+    <span className={s.row} role="group" aria-label={`Confirm delete ${what}`}>
+      <SwButton variant="secondary" onClick={() => { setAsking(false); onConfirm(); }} disabled={busy}>Yes, delete</SwButton>
+      <SwButton variant="quiet" onClick={() => setAsking(false)}>Keep it</SwButton>
+    </span>
+  );
+}
+
+type DeclarationRowProps = {
+  declaration: DeclarationView;
+  personName: string;
+  /** Resolves true when the row was saved; the row closes its editor only then. */
+  onSave: (declaration: DeclarationView, edit: { label: string; declaredOn: string; toInsurer: "" | "yes" | "no" }) => Promise<boolean>;
+  onDelete: (declaration: DeclarationView) => Promise<void>;
+  busy: boolean;
+  error: string | null;
+};
+
+/** One saved declaration with inline edit and a confirmed delete. */
+function DeclarationRow({ declaration: d, personName, onSave, onDelete, busy, error }: DeclarationRowProps) {
+  const [editing, setEditing] = useState(false);
+  const [label, setLabel] = useState(d.label);
+  const [declaredOn, setDeclaredOn] = useState(d.declaredOn ?? "");
+  const [toInsurer, setToInsurer] = useState<"" | "yes" | "no">(d.declaredToInsurer == null ? "" : d.declaredToInsurer ? "yes" : "no");
+  const title = `${personName}: ${KIND_TEXT[d.kind]}`;
+
+  function startEdit() {
+    setLabel(d.label);
+    setDeclaredOn(d.declaredOn ?? "");
+    setToInsurer(d.declaredToInsurer == null ? "" : d.declaredToInsurer ? "yes" : "no");
+    setEditing(true);
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || !label.trim()) return;
+    if (await onSave(d, { label: label.trim(), declaredOn, toInsurer })) setEditing(false);
+  }
+
+  return (
+    <li className={s.entry}>
+      {error ? <p className={s.alert} role="alert">{rowErrorText(error)}</p> : null}
+      {editing ? (
+        <form className={s.stack} aria-label={`Edit ${title}`} onSubmit={(e) => void save(e)}>
+          <label className={s.field}>Details
+            <textarea value={label} onChange={(e) => setLabel(e.target.value)} maxLength={500} required />
+          </label>
+          <div className={s.grid2}>
+            <label className={s.field}>Declared on
+              <input type="date" value={declaredOn} onChange={(e) => setDeclaredOn(e.target.value)} />
+            </label>
+            <label className={s.field}>Told the insurer?
+              <select value={toInsurer} onChange={(e) => setToInsurer(e.target.value as "" | "yes" | "no")}>
+                <option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+              </select>
+            </label>
+          </div>
+          <div className={s.row}>
+            <SwButton type="submit" disabled={busy || !label.trim()}>Save changes</SwButton>
+            <SwButton variant="quiet" onClick={() => setEditing(false)}>Cancel</SwButton>
+          </div>
+        </form>
+      ) : (
+        <>
+          <b>{title}</b>
+          <span>{d.label}</span>
+          <div className={s.row}>
+            <SwButton variant="secondary" aria-label={`Edit ${title}`} onClick={startEdit} disabled={busy}>Edit</SwButton>
+            <ConfirmDelete what={title} busy={busy} onConfirm={() => void onDelete(d)} />
+          </div>
+        </>
+      )}
+    </li>
+  );
+}
 
 /** Rupees typed by a person to whole paise, or null when it is not a positive amount with at most two decimals. */
 export function paiseFrom(text: string): number | null {
@@ -36,6 +120,8 @@ export function DeclarationsView({ holding }: { holding?: string }) {
   const [declError, setDeclError] = useState<string | null>(null);
   const [premiumError, setPremiumError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  // Errors from edit and delete sit on the row that failed, keyed by declaration or payment id.
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   // Declaration form
   const [memberId, setMemberId] = useState("");
@@ -80,6 +166,64 @@ export function DeclarationsView({ holding }: { holding?: string }) {
       setSaved("Declaration saved.");
     } catch (err) {
       setDeclError(codeOf(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const setRowError = (id: string, code: string | null) =>
+    setRowErrors((cur) => { const next = { ...cur }; if (code) next[id] = code; else delete next[id]; return next; });
+
+  async function saveDeclaration(d: DeclarationView, edit: { label: string; declaredOn: string; toInsurer: "" | "yes" | "no" }): Promise<boolean> {
+    setBusy(true);
+    setSaved(null);
+    setRowError(d.id, null);
+    try {
+      // ifMatch is the revision this row was loaded with, so a change made elsewhere is refused instead of overwritten.
+      const row = await adapters.covers.updateDeclaration(d.id, {
+        label: edit.label, declaredOn: edit.declaredOn || null, declaredToInsurer: edit.toInsurer === "" ? null : edit.toInsurer === "yes", ifMatch: d.revision ?? undefined,
+      });
+      setDecls((all) => all.map((x) => (x.id === d.id ? row : x)));
+      setSaved("Declaration updated.");
+      return true;
+    } catch (err) {
+      const code = codeOf(err);
+      setRowError(d.id, code);
+      if (code === "REVISION_CONFLICT") {
+        try { setDecls(await adapters.covers.declarations()); } catch (reloadErr) { setError(codeOf(reloadErr)); }
+        return true; // close the editor: its text is stale, and the next Edit starts from the reloaded row
+      }
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteDeclaration(d: DeclarationView) {
+    setBusy(true);
+    setSaved(null);
+    setRowError(d.id, null);
+    try {
+      await adapters.covers.deleteDeclaration(d.id);
+      setDecls((all) => all.filter((x) => x.id !== d.id));
+      setSaved("Declaration deleted.");
+    } catch (err) {
+      setRowError(d.id, codeOf(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deletePremium(p: PremiumView) {
+    setBusy(true);
+    setSaved(null);
+    setRowError(p.id, null);
+    try {
+      await adapters.covers.deletePremium(p.id);
+      setPays((all) => all.filter((x) => x.id !== p.id));
+      setSaved("Premium deleted.");
+    } catch (err) {
+      setRowError(p.id, codeOf(err));
     } finally {
       setBusy(false);
     }
@@ -152,7 +296,7 @@ export function DeclarationsView({ holding }: { holding?: string }) {
         </form>
         {decls.length > 0 ? (
           <ul className={s.list} aria-label="Saved declarations">
-            {decls.map((d) => <li key={d.id} className={s.entry}><b>{nameOf(d.memberId)}: {KIND_TEXT[d.kind]}</b><span>{d.label}</span></li>)}
+            {decls.map((d) => <DeclarationRow key={d.id} declaration={d} personName={nameOf(d.memberId)} onSave={saveDeclaration} onDelete={deleteDeclaration} busy={busy} error={rowErrors[d.id] ?? null} />)}
           </ul>
         ) : null}
       </SectionHeading>
@@ -185,7 +329,14 @@ export function DeclarationsView({ holding }: { holding?: string }) {
         </form>
         {pays.length > 0 ? (
           <ul className={s.list} aria-label="Saved premiums">
-            {pays.map((p) => <li key={p.id} className={s.entry}><b>{formatValue(p.amountPaise, "paise")}</b><span>{p.paidOn} &middot; {CHANNEL_TEXT[p.channel as PaymentChannel] ?? "Not sure"}</span></li>)}
+            {pays.map((p) => (
+              <li key={p.id} className={s.entry}>
+                {rowErrors[p.id] ? <p className={s.alert} role="alert">{rowErrorText(rowErrors[p.id]!)}</p> : null}
+                <b>{formatValue(p.amountPaise, "paise")}</b>
+                <span>{p.paidOn} &middot; {CHANNEL_TEXT[p.channel as PaymentChannel] ?? "Not sure"}</span>
+                <div className={s.row}><ConfirmDelete what={`premium of ${formatValue(p.amountPaise, "paise")} paid on ${p.paidOn}`} busy={busy} onConfirm={() => void deletePremium(p)} /></div>
+              </li>
+            ))}
           </ul>
         ) : null}
       </SectionHeading>
