@@ -296,7 +296,7 @@ test("moving between pages animates the new page", async ({ page }) => {
       });
     }).observe(document.querySelector("main") as HTMLElement, { childList: true });
   });
-  await page.getByRole("link", { name: "My policies", exact: true }).first().click();
+  await page.getByRole("link", { name: "Covers", exact: true }).first().click();
   await expect(page.getByTestId("policy-card").first()).toBeVisible();
   const arrivals = await page.evaluate(() => (window as unknown as { __kvArrivals: { tag: string; names: string[] }[] }).__kvArrivals);
   expect(arrivals.length, "a new page joined main").toBeGreaterThan(0);

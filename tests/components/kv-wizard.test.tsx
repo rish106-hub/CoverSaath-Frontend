@@ -63,7 +63,7 @@ vi.mock("@/components/agent", () => ({
   AgentLayer: () => <div data-testid="agent-layer" />,
   HeaderMic: () => null,
   AskBar: () => <form role="search" aria-label="Ask about your cover" />,
-  useAgent: () => ({ setPaletteOpen: vi.fn() }),
+  useAgent: () => ({ setPaletteOpen: vi.fn(), open: vi.fn(), view: "closed" }),
 }));
 
 import { AddCoverView } from "@/components/covers/AddCoverView";
@@ -454,7 +454,7 @@ describe("add-a-policy wizard", () => {
     expect(within(alert).queryAllByRole("listitem")).toHaveLength(0);
   });
 
-  it("AppShell in bare mode has no rail, top bar or ask bar on /covers/add", async () => {
+  it("AppShell in bare mode has no rail, top bar, Ask button or Saathi on /covers/add", async () => {
     const { container } = render(<AppShell pathname="/covers/add"><p data-testid="page-body">body</p></AppShell>);
     await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
     expect(container.querySelector('[data-shell="bare"]')).not.toBeNull();
@@ -466,7 +466,9 @@ describe("add-a-policy wizard", () => {
     expect(screen.queryByRole("search")).toBeNull();
     expect(screen.queryByTestId("agent-layer")).toBeNull();
     expect(screen.queryByRole("link", { name: "Skip to content" })).toBeNull();
-    expect(screen.getByTestId("viewport-gate")).toBeInTheDocument();
+    expect(screen.queryByTestId("saathi-ask")).toBeNull();
+    expect(screen.queryByTestId("topbar-ask")).toBeNull();
+    expect(screen.queryByTestId("viewport-gate")).toBeNull();
   });
 
   it("AppShell keeps the rail on every other path", async () => {
@@ -475,7 +477,9 @@ describe("add-a-policy wizard", () => {
       await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
       expect(container.querySelector('[data-shell="bare"]'), path).toBeNull();
       expect(screen.getByRole("navigation", { name: "Knowvia sections" }), path).toBeInTheDocument();
-      expect(screen.getByRole("search", { name: "Ask about your cover" }), path).toBeInTheDocument();
+      expect(screen.queryByRole("search", { name: "Ask about your cover" }), path).toBeNull();
+      expect(screen.getByRole("button", { name: "Ask a question" }), path).toBeInTheDocument();
+      expect(screen.getByTestId("saathi-ask"), path).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /Search or jump to/ }), path).toBeInTheDocument();
       cleanup();
     }

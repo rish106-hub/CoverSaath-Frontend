@@ -25,8 +25,8 @@ describe("app shell sidebar", () => {
     const side = container.querySelector("aside") as HTMLElement;
     expect(within(side).getByRole("navigation", { name: "Knowvia sections" })).toBeInTheDocument();
     const current = side.querySelectorAll('[aria-current="page"]');
-    // One place is current: the rail place for the path, or Emergency or Settings; pages outside all of these mark nothing.
-    const expected = railFor(href)?.label ?? (p.route === "/emergency" ? "Emergency" : p.route === "/settings" ? "Settings" : null);
+    // One space is current: the rail space for the path; pages outside every space mark nothing.
+    const expected = railFor(href)?.label ?? null;
     if (expected) {
       expect(current).toHaveLength(1);
       expect(current[0].textContent).toBe(expected);
@@ -35,10 +35,10 @@ describe("app shell sidebar", () => {
     }
   });
 
-  it("highlights My policies on a nested policy route", () => {
+  it("highlights Covers on a nested policy route", () => {
     const { container } = shell("/policies/northstar-floater");
     const current = container.querySelector("aside [aria-current='page']");
-    expect(current?.textContent).toBe("My policies");
+    expect(current?.textContent).toBe("Covers");
   });
 
   it("skip link is the first focusable element and targets main", () => {
@@ -53,7 +53,7 @@ describe("app shell sidebar", () => {
     shell("/compare");
     expect(screen.queryByRole("navigation", { name: "Knowvia groups" })).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
-    expect(screen.getByRole("navigation", { name: "My policies" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Money & tax" })).toBeInTheDocument();
   });
 });
 

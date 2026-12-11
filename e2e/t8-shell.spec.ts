@@ -2,18 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ channel: "chrome" });
 
-// T8: the shell steps back. A five-place rail, one row of sub-tabs where a place has them, one ask bar fixed under the page (never a floating
-// button), and the laptop gate under 1024px. Runs against the mock adapter server started by playwright.config.ts.
+// App shell: a six-space rail, one row of sub-tabs where a space has them, a labelled Ask button in the top bar, Saathi bottom-right,
+// and the same six links as a bottom bar under 1024px. Runs against the mock adapter server started by playwright.config.ts.
 
-const ASK_BAR = "Ask about your cover";
+const SPACES = ["Today", "Covers", "Family", "Money & tax", "Help", "You"];
 
 async function railPlaces(page: Page): Promise<string[]> {
   return page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link").allInnerTexts();
 }
 
-// Geometry of the three shell regions in one in-page pass, so a re-render between calls cannot give mixed readings.
+// Geometry of the shell regions in one in-page pass, so a re-render between calls cannot give mixed readings.
 async function shellRegions(page: Page) {
-  return page.evaluate((barName) => {
+  return page.evaluate(() => {
     const rect = (el: Element | null) => {
       if (!el) throw new Error("shell region missing");
       const r = el.getBoundingClientRect();
@@ -22,10 +22,10 @@ async function shellRegions(page: Page) {
     return {
       rail: rect(document.querySelector("#app-sidebar")),
       page: rect(document.querySelector("#main-content")),
-      bar: rect(document.querySelector(`form[role="search"][aria-label="${barName}"]`)),
+      saathi: rect(document.querySelector('[data-testid="saathi-ask"]')),
       viewport: { width: window.innerWidth, height: window.innerHeight },
     };
-  }, ASK_BAR);
+  });
 }
 
 test("E1 subtabs shown at 1280 on a page that has them", async ({ page }) => {
@@ -34,65 +34,83 @@ test("E1 subtabs shown at 1280 on a page that has them", async ({ page }) => {
   const tabs = page.getByTestId("page-subtabs");
   await expect(tabs).toBeVisible();
   await expect(tabs.getByRole("link", { name: "All policies" })).toHaveAttribute("aria-current", "page");
-  await expect(tabs.getByRole("link", { name: "Compare" })).toBeVisible();
-  // Home has no sub-tabs, so the row is not drawn there.
+  await expect(tabs.getByRole("link", { name: "Health details" })).toBeVisible();
+  // Today has no sub-tabs, so the row is not drawn there.
   await page.goto("/home");
   await expect(page.getByRole("navigation", { name: "Knowvia sections" })).toBeVisible();
   await expect(page.getByTestId("page-subtabs")).toHaveCount(0);
 });
 
-test("under 1024px the app shows the open on a laptop screen", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+test("under 1024px the rail becomes a bottom bar with six large targets", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/home");
-  const gate = page.getByTestId("viewport-gate");
-  await expect(gate).toBeVisible();
-  await expect(gate.getByRole("heading", { name: "Open Knowvia on a laptop.", level: 1 })).toBeVisible();
-  await expect(gate.getByText("Sign in there with the same account. Your cover is waiting.")).toBeVisible();
-  // The shell is replaced, not squeezed in: no rail and no ask bar on screen.
-  await expect(page.getByRole("navigation", { name: "Knowvia sections" })).toBeHidden();
-  await expect(page.getByRole("search", { name: ASK_BAR })).toBeHidden();
-  // Back at laptop width the app returns and the gate goes.
+  const bar = page.getByRole("navigation", { name: "Knowvia sections" });
+  await expect(bar).toBeVisible();
+  await expect(page.getByTestId("viewport-gate")).toHaveCount(0);
+  const links = bar.getByRole("link");
+  await expect(links).toHaveCount(6);
+  const viewportHeight = 844;
+  const aside = await page.locator("#app-sidebar").boundingBox();
+  expect(aside, "bottom bar drawn").not.toBeNull();
+  expect(Math.round((aside as { y: number; height: number }).y + (aside as { y: number; height: number }).height)).toBe(viewportHeight);
+  for (let i = 0; i < 6; i++) {
+    const box = (await links.nth(i).boundingBox()) as { width: number; height: number };
+    expect(box.width, `link ${i} width`).toBeGreaterThanOrEqual(44);
+    expect(box.height, `link ${i} height`).toBeGreaterThanOrEqual(44);
+  }
+  // Back at laptop width the rail returns on the left.
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(gate).toBeHidden();
-  await expect(page.getByRole("navigation", { name: "Knowvia sections" })).toBeVisible();
+  const rail = await page.locator("#app-sidebar").boundingBox();
+  expect((rail as { x: number }).x).toBe(0);
 });
 
-test("E5 ask bar hidden on chat", async ({ page }) => {
-  // The ask bar is not drawn on /chat (the assistant itself) or on /emergency; everywhere else in the shell it is.
-  await page.goto("/chat");
-  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-  await expect(page.getByRole("search", { name: ASK_BAR })).toHaveCount(0);
-  await page.goto("/home");
-  await expect(page.getByRole("search", { name: ASK_BAR })).toBeVisible();
+test("H8 no sideways scroll at 390px on Today and Covers", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ["/home", "/policies"]) {
+    await page.goto(route);
+    await expect(page.getByRole("navigation", { name: "Knowvia sections" })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${route} horizontal overflow`).toBeLessThanOrEqual(0);
+  }
 });
 
-test("E6 ask bar geometry", async ({ page }) => {
+test("E5 top-bar Ask opens the panel, Esc closes it and focus returns to the button", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/home");
-  await expect(page.getByRole("search", { name: ASK_BAR })).toBeVisible();
-  const r = await shellRegions(page);
-  // Inside the page column: right of the rail, inside the viewport, and below the page content.
-  expect(r.bar.left).toBeGreaterThanOrEqual(r.rail.right);
-  expect(r.bar.right).toBeLessThanOrEqual(r.viewport.width);
-  expect(r.bar.bottom).toBeLessThanOrEqual(r.viewport.height);
-  expect(r.bar.top).toBeGreaterThanOrEqual(r.page.bottom);
-  // The rail and the bar share no horizontal space.
-  expect(r.rail.right).toBeLessThanOrEqual(r.bar.left);
+  for (const route of ["/home", "/chat"]) {
+    await page.goto(route);
+    const ask = page.getByTestId("topbar-ask");
+    await expect(ask).toBeVisible();
+    await expect(ask).toHaveAccessibleName("Ask a question");
+    await ask.click();
+    const dialog = page.getByRole("dialog", { name: "Ask Knowvia" });
+    await expect(dialog).toBeVisible();
+    // Esc folds the chat view back to the voice view first; a second Esc closes the panel.
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(ask, `${route} focus returns to the Ask button`).toBeFocused();
+  }
 });
 
-test("E7 no overlap 1280", async ({ page }) => {
+test("E7 six spaces, Saathi clear of content at 1280", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/home");
-  expect(await railPlaces(page)).toEqual(["Home", "My policies", "Ask", "Family", "Money"]);
+  expect(await railPlaces(page)).toEqual(SPACES);
   for (const route of ["/home", "/tools", "/policies"]) {
     await page.goto(route);
-    await expect(page.getByRole("search", { name: ASK_BAR })).toBeVisible();
-    // There is no floating Ask button any more; the bar is the one ask control.
+    await expect(page.getByTestId("saathi-ask")).toBeVisible();
+    // There is no floating Ask button of the old kind and no ask bar under the page.
     await expect(page.getByTestId("ask-fab")).toHaveCount(0);
+    await expect(page.getByRole("search", { name: "Ask about your cover" })).toHaveCount(0);
+    const main = page.locator("#main-content");
+    // Only the page scrolls. Content keeps arriving after first paint, so scroll to the end on every poll: the last block must end above Saathi.
+    const saathiTop = (await shellRegions(page)).saathi.top;
+    await expect
+      .poll(async () => main.evaluate((el) => { el.scrollTop = el.scrollHeight; return ((el.lastElementChild as HTMLElement | null) ?? el).getBoundingClientRect().bottom; }), { message: `${route} last block above Saathi` })
+      .toBeLessThanOrEqual(saathiTop);
     const r = await shellRegions(page);
-    expect(r.page.bottom, `${route} page ends above the ask bar`).toBeLessThanOrEqual(r.bar.top);
-    expect(r.rail.right, `${route} rail ends before the ask bar`).toBeLessThanOrEqual(r.bar.left);
-    // Sub-tabs sit in the top bar, above the page, on the places that have them.
+    expect(r.rail.right, `${route} rail left of the page`).toBeLessThanOrEqual(r.page.left);
+    // Sub-tabs sit in the top bar, above the page, on the spaces that have them.
     const tabs = page.getByTestId("page-subtabs");
     if (await tabs.count()) {
       const box = (await tabs.boundingBox()) as { y: number; height: number };
@@ -101,15 +119,30 @@ test("E7 no overlap 1280", async ({ page }) => {
   }
 });
 
-test("E9 bottom padding", async ({ page }) => {
+test("H9 keyboard: the skip link leads through six spaces to Ask a question; slash opens Ask and Esc closes it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/home");
-  const main = page.locator("#main-content");
-  await expect(main).toBeVisible();
-  const r = await shellRegions(page);
-  // Only the page scrolls. Content keeps arriving after first paint, so scroll to the end on every poll: once the page has settled, its last block must clear the ask bar.
-  await expect
-    .poll(async () => main.evaluate((el) => { el.scrollTop = el.scrollHeight; return ((el.lastElementChild as HTMLElement | null) ?? el).getBoundingClientRect().bottom; }))
-    .toBeLessThanOrEqual(r.bar.top);
-  expect(r.bar.bottom).toBeLessThanOrEqual(r.viewport.height);
+  await page.locator("body").press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Knowvia home" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("rail-add")).toBeFocused();
+  // Order: skip link, brand, add a policy, then the six spaces top to bottom.
+  for (const space of SPACES) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link", { name: space })).toBeFocused();
+  }
+  await page.getByTestId("topbar-ask").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("group", { name: "Colour theme" }).getByRole("button").first()).toBeFocused();
+  await page.locator("body").click({ position: { x: 700, y: 400 } });
+  await page.keyboard.press("/");
+  const dialog = page.getByRole("dialog", { name: "Ask Knowvia" });
+  await expect(dialog).toBeVisible();
+  // Two Esc presses: the first folds the chat view back to voice, the second closes the panel (existing Ask panel behaviour).
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId("topbar-ask")).toBeFocused();
 });

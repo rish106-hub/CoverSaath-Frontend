@@ -16,8 +16,8 @@ describe("nav for real (backend) accounts, issue #104", () => {
     expect(realTabs).toContain("/chat");
   });
 
-  it("sends Emergency to network hospitals and the Help crumb off /desk", () => {
-    expect(navHref(emergency, "real")).toBe("/hospitals");
+  it("keeps Emergency on /emergency for real accounts and moves the Help crumb off /desk", () => {
+    expect(navHref(emergency, "real")).toBe("/emergency");
     expect(groupHome(GROUPS.find((g) => g.id === "help")!, "real")).not.toBe("/desk");
   });
 

@@ -14,15 +14,18 @@ afterEach(cleanup);
 const hrefs = () => Array.from(document.querySelectorAll("a")).map((a) => a.getAttribute("href"));
 
 describe("shell nav by account kind", () => {
-  it("real account: no dead-end links, Emergency goes to /hospitals", async () => {
+  it("real account: no dead-end links in the rail or the Covers tabs", async () => {
     me.state = { status: "ready", me: { source: "backend" } };
     render(<AppSidebar pathname="/policies" />);
     render(<PageHeader pathname="/chat" />);
     await act(async () => {});
     const h = hrefs();
-    for (const x of ["/assistant", "/cards", "/desk", "/shortcuts", "/review", "/emergency"]) expect(h).not.toContain(x);
+    for (const x of ["/assistant", "/cards", "/desk", "/shortcuts", "/review"]) expect(h).not.toContain(x);
     expect(h).toContain("/hospitals");
-    expect(screen.getByText("Emergency").closest("a")).toHaveAttribute("href", "/hospitals");
+    // Help sub-tab Emergency keeps /emergency for real accounts: the page shows the live call numbers.
+    cleanup();
+    render(<PageHeader pathname="/hospitals" />);
+    expect(screen.getByRole("link", { name: "Emergency" })).toHaveAttribute("href", "/emergency");
     expect(screen.queryByRole("button", { name: "Help" })).toBeNull();
   });
 
@@ -31,7 +34,6 @@ describe("shell nav by account kind", () => {
     render(<AppSidebar pathname="/policies" />);
     await act(async () => {});
     expect(hrefs()).not.toContain("/assistant");
-    expect(screen.getByText("Emergency").closest("a")).toHaveAttribute("href", "/emergency");
   });
 
   it("demo account: nav unchanged", async () => {
@@ -39,8 +41,7 @@ describe("shell nav by account kind", () => {
     render(<AppSidebar pathname="/policies" />);
     await act(async () => {});
     const h = hrefs();
-    // The rail is the same five places for every audience; only the Emergency target differs by audience.
-    for (const x of ["/home", "/policies", "/chat", "/family", "/money", "/covers/add", "/settings", "/emergency"]) expect(h).toContain(x);
-    expect(screen.getByText("Emergency").closest("a")).toHaveAttribute("href", "/emergency");
+    // The rail is the same six spaces for every audience.
+    for (const x of ["/home", "/policies", "/family", "/money", "/hospitals", "/profile", "/covers/add"]) expect(h).toContain(x);
   });
 });
