@@ -3,8 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { backendCovers } from "@/adapters/covers";
-import type { DueView, PremiumView } from "@/adapters/covers-contract";
+import type { PremiumView, DueView } from "@/adapters/covers-contract";
+import { errorText } from "@/adapters/documents-contract";
 import { codeOf } from "@/adapters/real-policy";
+import { paiseFrom } from "@/components/covers/DeclarationsView";
+import { SwButton, SwChip } from "@/components/sw";
+import { DueRow } from "./DueRow";
 import { SectionHeading } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { ErrorBox, Loading } from "@/components/cover-real/parts";
@@ -12,9 +16,53 @@ import styles from "./money.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const rs = (paise: number) => `Rs ${Math.round(paise / 100).toLocaleString("en-IN")}`;
-const DUE_LABEL: Record<DueView["state"], string> = { expected: "Expected", paid: "Paid", overdue: "Overdue" };
 
 type Data = { premiums: PremiumView[]; dues: DueView[]; names: Record<string, string> };
+
+/** Picks a policy by chip, a date and an amount, then stores a premium due. A repeat for the same policy and day returns the existing due. */
+function AddDueForm({ names, onAdded }: { names: Record<string, string>; onAdded: () => void }) {
+  const holdingIds = Object.keys(names);
+  const [holdingId, setHoldingId] = useState<string | null>(holdingIds.length === 1 ? holdingIds[0]! : null);
+  const [dueOn, setDueOn] = useState("");
+  const [amount, setAmount] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+  if (holdingIds.length === 0) return null;
+  const paise = paiseFrom(amount);
+  const ready = holdingId !== null && dueOn !== "" && paise !== null;
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || !ready) return;
+    setBusy(true);
+    setCode(null);
+    try {
+      await backendCovers.addPremiumDue({ holdingId, dueOn, amountPaise: paise });
+      setDueOn("");
+      setAmount("");
+      onAdded();
+    } catch (err) {
+      setCode(codeOf(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className={styles.card} aria-label="Add a due date" onSubmit={(e) => void add(e)}>
+      <b>Add a due date</b>
+      {code ? <p className={styles.toast} role="alert">{errorText(code)}</p> : null}
+      <div className={styles.remind} role="group" aria-label="Policy">
+        {holdingIds.map((id) => <SwChip key={id} selected={holdingId === id} onSelect={() => setHoldingId(id)}>{names[id]}</SwChip>)}
+      </div>
+      <div className={styles.remind}>
+        <label>Due on <input type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} required /></label>
+        <label>Amount in rupees <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" required /></label>
+        <SwButton type="submit" disabled={busy || !ready}>Add due date</SwButton>
+      </div>
+    </form>
+  );
+}
 
 /** /money for a real account: the stored premium payments and dues in the demo's layout. The inbox scan has no backend, so it is not shown. */
 export function RealMoney() {
@@ -47,10 +95,16 @@ export function RealMoney() {
     return out;
   }, [data, year]);
 
-  if (code) return <ErrorBox code={code} onRetry={() => { setCode(null); setData(null); setTick((t) => t + 1); }} />;
+  const reload = () => setTick((t) => t + 1);
+  if (code) return <ErrorBox code={code} onRetry={() => { setCode(null); setData(null); reload(); }} />;
   if (!data) return <Loading what="your premiums" />;
   if (data.premiums.length === 0 && data.dues.length === 0) {
-    return <EmptyState title="No money activity yet" body="Premiums you record and dues that are expected show here once your policy is read." />;
+    return (
+      <>
+        <EmptyState title="No money activity yet" body="Premiums you record and dues that are expected show here once your policy is read." />
+        <AddDueForm names={data.names} onAdded={reload} />
+      </>
+    );
   }
 
   const total = byMonth.reduce((a, b) => a + b, 0);
@@ -72,12 +126,8 @@ export function RealMoney() {
         <SectionHeading title="Premiums due">
           <div className={styles.col}>
             {data.dues.length === 0 ? <div className={styles.dash}><b>No dues yet</b><span>Dues you add for a policy show here.</span></div> : null}
-            {data.dues.map((d) => (
-              <div key={d.id} className={`${styles.exp} ${d.state === "paid" ? styles.expOk : d.state === "overdue" ? styles.expDup : ""}`}>
-                <div className={styles.row2}><b>{nameOf(d.holdingId)}</b><span className={styles.mono}>{rs(d.amountPaise)}</span></div>
-                <div className={styles.row2}><span>{d.dueOn}</span><span className={`${styles.state} ${d.state === "paid" ? styles.stateOk : d.state === "overdue" ? styles.stateDup : ""}`}>{DUE_LABEL[d.state]}</span></div>
-              </div>
-            ))}
+            {data.dues.map((d) => <DueRow key={d.id} due={d} policyName={nameOf(d.holdingId)} onChanged={reload} />)}
+            <AddDueForm names={data.names} onAdded={reload} />
           </div>
         </SectionHeading>
 
