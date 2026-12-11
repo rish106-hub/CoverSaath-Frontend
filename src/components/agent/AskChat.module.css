@@ -2,7 +2,7 @@
 .empty { margin: auto 0; display: flex; flex-direction: column; gap: 12px; color: var(--graphite); font: var(--type-body); }
 .empty p { margin: 0; }
 .starters { display: flex; flex-wrap: wrap; gap: 8px; }
-.starter { min-height: 36px; padding: 6px 12px; border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: var(--type-label); text-align: left; cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
+.starter { min-height: 36px; padding: 6px 12px; border-radius: var(--r-btn); border: 0; background: var(--ds-panel); color: var(--ink); font: var(--type-label); text-align: left; cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
 .starter:hover { border-color: var(--btn-accent); background: var(--sunken); }
 .msg { max-width: 86%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: var(--r-md); font: var(--type-body); overflow-wrap: anywhere; animation: msg-in var(--t-base) var(--ease) both; }
 .msg p { margin: 0; }

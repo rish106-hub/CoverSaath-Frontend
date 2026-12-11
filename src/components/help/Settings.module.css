@@ -1,9 +1,13 @@
 /* Settings screen: 760px reading column shared with Profile; switch and segmented control come from the ui primitives. */
 .col { display: flex; flex-direction: column; gap: 24px; max-width: 760px; }
 .rows { display: flex; flex-direction: column; }
-.row { display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1.5px solid var(--line); }
+.row { display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--ds-border); }
 .row:last-child { border-bottom: 0; }
 .plain { grid-template-columns: 1fr auto; }
 .name { font: var(--type-body-strong); display: block; }
 /* A disabled fieldset disables the primitive inside it while settings are still loading (the primitives take no disabled prop). */
 .hit { display: inline-flex; align-items: center; min-height: 44px; border: 0; margin: 0; padding: 0; min-width: 0; }
+
+/* The three upcoming features sit side by side on wide screens and stack on narrow ones. */
+.soonGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 899px) { .soonGrid { grid-template-columns: minmax(0, 1fr); } }

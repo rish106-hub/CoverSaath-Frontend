@@ -1,7 +1,7 @@
 "use client";
 
 import { voiceOnHold } from "./voice-hold";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePageContext } from "@/agent/page-context";
@@ -28,6 +28,8 @@ function MicIcon() {
   );
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
 /** Ask Knowvia: one panel. Voice is the default; the arrow expands the same panel upward into chat. */
 export function AskPanel() {
   const { view, hold, speaking, transcript, reply, answer, done, note, consentAsk, grantVoiceConsent, thinking, close, setChat, toggleMic, submit } = useAgent();
@@ -51,6 +53,17 @@ export function AskPanel() {
 
   if (view === "closed") return null;
 
+  // The sheet is modal, so Tab wraps inside it. The folded chat pane is aria-hidden and not focusable, so it is skipped.
+  const trapTab = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest('[aria-hidden="true"]'));
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+
   const listening = hold.state === "listening";
   const working = hold.state === "working" || thinking;
   const label = speaking ? "Speaking" : listening ? "Listening" : working ? "Thinking" : hold.state === "done" ? "Ready for your next question" : "Tap the mic and talk";
@@ -59,7 +72,9 @@ export function AskPanel() {
   const state = speaking ? "speaking" : listening ? "listening" : working ? "thinking" : "idle";
 
   return (
-    <div role="dialog" aria-label="Ask Knowvia" data-view={view} data-state={state} className={styles.sheet}>
+    <>
+    <div className={styles.backdrop} data-testid="ask-backdrop" aria-hidden="true" onClick={close} />
+    <div role="dialog" aria-modal="true" aria-label="Ask Knowvia" data-view={view} data-state={state} className={styles.sheet} onKeyDown={trapTab}>
       <div className={styles.head}>
         <div className={styles.headText}>
           <b>Ask Knowvia</b>
@@ -148,5 +163,6 @@ export function AskPanel() {
         ) : null}
       </div>
     </div>
+    </>
   );
 }
