@@ -8,8 +8,7 @@
   {
     "file": "src/components/ui/kv.module.css",
     "rules": [
-      "tint",
-      "type-weight"
+      "tint"
     ]
   },
   {

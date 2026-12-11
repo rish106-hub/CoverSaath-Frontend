@@ -1,1 +1,50 @@
-/* App control layer (ARCH-DS T-DS2). */
+/*
+ * App control layer: the three button kinds (primary, secondary, ghost) plus the danger tone, at one height (ARCH-DS T-DS2).
+ * Why it exists: buttons were styled by buttons.css, app-theme.css and module classes at three heights, and the primary and
+ * danger hover turned pale (bug OB5): app-theme.css:138 `.kv-app .k-btn:not(:disabled):not([aria-disabled="true"]):hover`
+ * is (0,5,0) and paints --btn-tint under light text. Every selector here is keyed on data-surface="app", so public pages
+ * (landing, sign-in, privacy), which share buttons.css and sw.module.css, keep their look.
+ * Why the hover selectors carry the full :not(:disabled):not([aria-disabled="true"]):hover chain: that makes them (0,5,0) or
+ * more, so they beat app-theme.css:138 on specificity and every later-loaded rule on source order (globals.css imports this
+ * file after app-theme.css). The danger rules add :is([data-btn], .k-btn) so they outrank the secondary rules they refine.
+ * Colours come from the --ds-* palette only; no hex, rgba or color-mix.
+ */
+
+/* Base box shared by all kinds: Button, SwButton, .k-btn and plain links that carry data-btn. */
+[data-surface="app"] :is([data-btn], .k-btn) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--ctl-h); min-height: var(--ctl-h); padding: 0 16px;
+  border: 0; border-radius: var(--ctl-r);
+  font: var(--type-button); text-decoration: none; cursor: pointer;
+}
+
+/* Primary: the one main action. */
+[data-surface="app"] :is([data-btn="primary"], .k-btn--primary) { background: var(--ds-blue); color: var(--ds-on-blue); }
+[data-surface="app"] :is([data-btn="primary"], .k-btn--primary):not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--ds-blue-hover); color: var(--ds-on-blue); filter: none;
+}
+
+/* Secondary: panel fill, normal text. */
+[data-surface="app"] :is([data-btn="secondary"], .k-btn:not(.k-btn--primary)) { background: var(--ds-panel); color: var(--ds-text); }
+[data-surface="app"] :is([data-btn="secondary"], .k-btn:not(.k-btn--primary)):not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--ds-panel-hover); color: var(--ds-text); filter: none;
+}
+
+/* Ghost: no fill until hover. */
+[data-surface="app"] [data-btn="ghost"] { padding: 0 8px; background: transparent; color: var(--ds-blue); }
+[data-surface="app"] [data-btn="ghost"]:not(:disabled):not([aria-disabled="true"]):hover { background: var(--ds-panel); color: var(--ds-blue); filter: none; }
+
+/* Danger tone: panel fill with red text; hover is a solid soft red, never a tint or a brightness filter. */
+[data-surface="app"] :is([data-btn-tone="danger"], .k-btn--danger):is([data-btn], .k-btn) { background: var(--ds-panel); color: var(--ds-error); }
+[data-surface="app"] :is([data-btn-tone="danger"], .k-btn--danger):is([data-btn], .k-btn):not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--ds-error-soft); color: var(--ds-error-text); filter: none;
+}
+
+/* Disabled and focus. */
+[data-surface="app"] :is([data-btn], .k-btn):is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
+[data-surface="app"] :is([data-btn], .k-btn):focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
+
+/* Touch screens: 44px targets. */
+@media (pointer: coarse) {
+  [data-surface="app"] :is([data-btn], .k-btn) { height: 44px; min-height: 44px; }
+}

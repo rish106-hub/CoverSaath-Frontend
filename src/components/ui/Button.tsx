@@ -11,9 +11,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   busyLabel?: string;
   doneLabel?: string;
   arrow?: boolean;
+  /** danger keeps the kind (look) and swaps in red text, for destructive actions. */
+  tone?: "default" | "danger";
 }
 
-export function Button({ variant = "primary", size = "md", state = "idle", busyLabel, doneLabel, arrow, className, children, disabled, type = "button", ...rest }: ButtonProps) {
+export function Button({ variant = "primary", size = "md", state = "idle", busyLabel, doneLabel, arrow, tone = "default", className, children, disabled, type = "button", ...rest }: ButtonProps) {
   const [spinnerVisible, setSpinnerVisible] = useState(false);
   useEffect(() => {
     if (state !== "busy") return;
@@ -24,9 +26,11 @@ export function Button({ variant = "primary", size = "md", state = "idle", busyL
 
   const busy = state === "busy";
   const done = state === "done";
+  // Kind attribute read by the app control layer (app-controls.css); data-ctl stays for the older theme hover rules.
+  const kind = variant === "primary" ? "primary" : variant === "outline" ? "secondary" : "ghost";
   const classes = [s.button, s[variant], size === "lg" ? s.lg : "", className ?? ""].filter(Boolean).join(" ");
   return (
-    <button {...rest} type={type} className={classes} data-ctl={variant} disabled={disabled || busy || done} aria-busy={busy ? "true" : undefined}>
+    <button {...rest} type={type} className={classes} data-ctl={variant} data-btn={kind} data-btn-tone={tone === "danger" ? "danger" : undefined} disabled={disabled || busy || done} aria-busy={busy ? "true" : undefined}>
       {busy && spinnerVisible && <span className={s.spinner} data-spinner="" aria-hidden="true" />}
       {done && (
         <svg className={s.tick} data-tick="" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

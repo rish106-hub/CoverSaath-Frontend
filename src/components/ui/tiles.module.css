@@ -10,7 +10,7 @@
 .tile {
   display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
   box-sizing: border-box; min-height: 132px; padding: var(--tile-pad);
-  border: 1px solid transparent; border-radius: 14px;
+  border: 1px solid transparent; border-radius: 8px;
   font: inherit; text-align: left; text-decoration: none; min-width: 0;
 }
 .plain { background: var(--sheet); color: var(--ink); border-color: var(--line); }
@@ -57,7 +57,7 @@
 .fillSignal { background: var(--signal); }
 .barValue { font: 500 var(--fs-13) var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
 
-.ask { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; box-sizing: border-box; min-height: 132px; padding: var(--tile-pad); border-radius: 14px; background: var(--ink-fixed); color: var(--paper-fixed); }
+.ask { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; box-sizing: border-box; min-height: 132px; padding: var(--tile-pad); border-radius: 8px; background: var(--ink-fixed); color: var(--paper-fixed); }
 .orb { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--sea-on-ink), var(--harbour-fixed)); }
 .askTitle { margin: 0; font: 500 var(--fs-20) / 1.25 var(--font-serif); }
 .askPrompts { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 100%; margin-top: auto; }
