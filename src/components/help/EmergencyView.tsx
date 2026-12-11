@@ -170,8 +170,8 @@ export function EmergencyView() {
                 </div>
               ) : null}
               <div className={s.ecardBtns}>
-                <button type="button" className={cx(s.ebtn, s.ebtnDark)} onClick={() => setQr((v) => !v)}>{qr ? "Hide QR" : "Show QR"}</button>
-                <button type="button" className={s.ebtn} onClick={sendCard} disabled={flight.busy}>
+                <button type="button" data-btn="primary" onClick={() => setQr((v) => !v)}>{qr ? "Hide QR" : "Show QR"}</button>
+                <button type="button" data-btn="secondary" onClick={sendCard} disabled={flight.busy}>
                   <BrandLogo id="whatsapp" size={22} />{sent ? "Sent on WhatsApp" : "Send to WhatsApp"}
                 </button>
               </div>
@@ -199,7 +199,7 @@ export function EmergencyView() {
             <div className={s.panel}>
               <div className={ui.row + " " + ui.wrap}>
                 {Object.entries(emergencyIssues).map(([key, v]) => (
-                  <button key={key} type="button" className={cx(ui.chip, key === issue && ui.chipOn)} aria-pressed={key === issue} onClick={() => { setIssue(key); }}>
+                  <button key={key} type="button" data-btn="secondary" className={cx(ui.chip, key === issue && ui.chipOn)} aria-pressed={key === issue} onClick={() => { setIssue(key); }}>
                     {v.label}
                   </button>
                 ))}
@@ -227,8 +227,8 @@ export function EmergencyView() {
               {loc >= 5 ? (
                 <>
                   <div className={ui.row + " " + ui.wrap}>
-                                        <button type="button" className={cx(ui.chip, mode === "cashless" && ui.chipOn)} aria-pressed={mode === "cashless"} onClick={() => setMode("cashless")}>Cashless on {p.name}’s plan</button>
-                    <button type="button" className={cx(ui.chip, mode === "best" && ui.chipOn)} aria-pressed={mode === "best"} onClick={() => setMode("best")}>Best treatment</button>
+                                        <button type="button" data-btn="secondary" className={cx(ui.chip, mode === "cashless" && ui.chipOn)} aria-pressed={mode === "cashless"} onClick={() => setMode("cashless")}>Cashless on {p.name}’s plan</button>
+                    <button type="button" data-btn="secondary" className={cx(ui.chip, mode === "best" && ui.chipOn)} aria-pressed={mode === "best"} onClick={() => setMode("best")}>Best treatment</button>
                   </div>
                   <div className={s.map} role="img" aria-label="Map of the hospitals below, relative to you">
                     <span className={s.you} />

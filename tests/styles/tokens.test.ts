@@ -78,7 +78,7 @@ const prop = (body: string, name: string) => {
 };
 
 describe("emergency fixed colours", () => {
-  it.each([[".c112"], [".c108"], [".ecard"], [".ebtn"], [".ebtnDark"]])("%s text on its own background is at least 4.5:1", (sel) => {
+  it.each([[".c112"], [".c108"], [".ecard"]])("%s text on its own background is at least 4.5:1", (sel) => {
     const body = rule(sel);
     const fg = prop(body, "color")!;
     const bg = prop(body, "background")!;

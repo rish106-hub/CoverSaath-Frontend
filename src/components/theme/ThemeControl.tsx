@@ -1,6 +1,6 @@
 "use client";
 
-// Light | Dark | System control for the signed-in app. Public pages keep ThemeToggle (Day | Dusk).
+// Light | Dark | System control for the signed-in app. Public pages keep ThemeToggle (Day | Dark).
 // One component serves the top bar (compact) and Settings, so the app has a single theme control with one name.
 import { Icon } from "@/components/ui/Icon";
 import { useTheme, type ThemePref } from "./ThemeProvider";

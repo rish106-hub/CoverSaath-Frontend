@@ -124,7 +124,7 @@ html:has(.kv-app),
 }
 
 /* Hover, the fallback for every control no rule below knows: a soft ring. Controls with their own look change colour instead. */
-.kv-app :is(a[href], button, [role="tab"], [role="switch"], summary, input:is([type="radio"], [type="checkbox"]), label:has(input[type="radio"], input[type="checkbox"])):not([data-ctl], .k-btn, :disabled, [aria-disabled="true"]):hover {
+.kv-app :is(a[href], button, [role="tab"], [role="switch"], summary, input:is([type="radio"], [type="checkbox"]), label:has(input[type="radio"], input[type="checkbox"])):not([data-ctl], [data-btn], .k-btn, :disabled, [aria-disabled="true"]):hover {
   outline-color: var(--hover-ring);
   outline-offset: 2px;
 }

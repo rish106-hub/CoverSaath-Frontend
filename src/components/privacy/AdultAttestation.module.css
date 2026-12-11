@@ -1,6 +1,6 @@
 /* Adult attestation card: flat palette tokens, nothing under 16px, 44px+ hit areas. */
 .overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--paper); }
-.card { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 440px; padding: 28px; border: 0; border-radius: var(--r-btn); background: var(--ds-panel); color: var(--ink); font-family: var(--font-sans); }
+.card { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 440px; padding: 28px; border: 1px solid; border-color: var(--ds-border, var(--line)); border-radius: var(--r-btn); background: var(--ds-panel, var(--sheet)); color: var(--ink); font-family: var(--font-sans); }
 .h { margin: 0; font: var(--type-body-strong); }
 .row { display: flex; align-items: center; gap: 12px; min-height: 44px; font: var(--type-body); cursor: pointer; }
 .row input { width: 24px; height: 24px; accent-color: var(--harbour); cursor: pointer; }
