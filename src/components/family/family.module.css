@@ -126,10 +126,13 @@
   .waitV { grid-column: 1 / -1; text-align: left; }
 }
 
-/* Phones: the cover table is sized to fit a 375px screen so it needs no sideways scroll; overflow-x stays as a fallback for narrower screens, and column labels wrap so "Personal top-up" is not cut. */
+/* Phones: four grid columns cannot fit 375px without breaking words, so the grid is swapped for a per-person list. Text wraps at word boundaries only. */
+.phoneList { display: none; }
+.phonePerson { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.phonePerson:first-child { border-top: 0; }
+.phoneLine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 0 4px; }
+.phoneStatus { display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 599px) {
-  .matrix { grid-template-columns: 88px repeat(3, minmax(72px, 1fr)); gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 8px; }
-  .colHead { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
-  /* Stacked so the text and the "Open" button each fit a narrow column instead of overflowing it side by side. */
-  .cell, .cellOff { flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+  .matrix { display: none; }
+  .phoneList { display: block; }
 }
