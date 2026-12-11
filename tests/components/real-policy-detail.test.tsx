@@ -73,3 +73,26 @@ describe("policy detail facts", () => {
     expect(container.querySelectorAll('[class*="fact"]').length).toBeGreaterThanOrEqual(7);
   });
 });
+
+describe("policy header insurer logo", () => {
+  const HDFC_SLUG = "hdfc-ergo-general-insurance-company-ltd";
+  const hdfc = { ...holding, summary: { ...(holding as unknown as { summary: object }).summary, insurerName: "HDFC ERGO General Insurance Company Ltd." } } as unknown as HoldingView;
+  function setupWith(files: Record<string, string>) {
+    vi.spyOn(backendCovers, "holdingsView").mockResolvedValue({ holdings: [hdfc], creationIssues: [] });
+    vi.spyOn(backendCovers, "conflicts").mockResolvedValue({ holdingId: "h1", status: "ready", conflicts: [] });
+    vi.spyOn(backendCovers, "facts").mockResolvedValue(factsIn.parse({ holdingId: "h1", status: "ready", unknownKeys: [], facts: [] }));
+    return render(<RealPolicyDetail id="h1" logoFiles={files} />);
+  }
+  it("shows the logo before the insurer name when a file exists", async () => {
+    const { container } = setupWith({ [HDFC_SLUG]: `insurer-${HDFC_SLUG}.svg` });
+    await screen.findByRole("heading", { level: 1 });
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(`/logos/insurer-${HDFC_SLUG}.svg`);
+    expect(screen.getByText("HDFC ERGO General Insurance Company Ltd.", { selector: "span:not(img)" })).toBeTruthy();
+  });
+  it("shows no image when no file exists", async () => {
+    const { container } = setupWith({});
+    await screen.findByRole("heading", { level: 1 });
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByText("HDFC ERGO General Insurance Company Ltd.")).toBeTruthy();
+  });
+});

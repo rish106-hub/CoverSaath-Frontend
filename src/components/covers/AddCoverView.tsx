@@ -10,6 +10,8 @@ import { stageOf } from "@/adapters/covers";
 import type { CandidateView, Candidates } from "@/adapters/covers-contract";
 import { PageSkeleton } from "@/components/shell/ErrorPanel";
 import { ErrorBox } from "@/components/cover-real/parts";
+import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import { BrandMark } from "@/components/brand/BrandMark";
 import { Bar, Button, Card, Field, InlineStatus, Signal } from "@/components/ui";
 import { codeOf } from "./use-holdings";
@@ -29,7 +31,7 @@ type Pick = { candidateId: string; label: string } | null;
  * add the family, done. The view owns the state and calls the adapters through the add-cover and pay helpers; the copy and the screen
  * rules live in wizard-copy.ts. Insurer and plan names only; no registry number is ever shown.
  */
-export function AddCoverView() {
+export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, string> }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState<boolean | null>(null);
@@ -446,6 +448,12 @@ export function AddCoverView() {
                 <li key={c.candidateId}>
                   <label className={s.choice} data-on={pick?.candidateId === c.candidateId}>
                     <input type="radio" name="plan" checked={pick?.candidateId === c.candidateId} onChange={() => setPick({ candidateId: c.candidateId, label: label(c) })} />
+                    {(() => {
+                      const slug = insurerSlugForName(c.insurerName);
+                      return slug && Object.hasOwn(logoFiles, slug) ? (
+                        <span className={s.choiceLogo}><InsurerTile slug={slug} name={c.insurerName} files={logoFiles} size={28} /></span>
+                      ) : null;
+                    })()}
                     <span className={s.choiceText}><b>{c.productName}</b><span>{c.insurerName}</span></span>
                   </label>
                 </li>

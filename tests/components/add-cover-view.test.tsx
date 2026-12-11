@@ -75,3 +75,32 @@ describe("add a cover page", () => {
     expect(nav.replace.mock.calls[0]![0]).toMatch(/^\/covers\/setup\?holding=holding-mock-/);
   });
 });
+
+describe("plan picker insurer logo", () => {
+  const HDFC_SLUG = "hdfc-ergo-general-insurance-company-ltd";
+  async function toPlanStep(candidates: { candidateId: string; insurerName: string; productName: string; rank: number }[], files: Record<string, string>) {
+    const real = mockCovers.candidates.bind(mockCovers);
+    vi.spyOn(mockCovers, "candidates").mockImplementation(async (id) => ({ ...(await real(id)), candidates }));
+    const view = render(<AddCoverView logoFiles={files} />);
+    await screen.findByTestId("policy-type");
+    fireEvent.change(screen.getByTestId("policy-type"), { target: { value: "personal_health" } });
+    fireEvent.change(screen.getByTestId("schedule-input"), { target: { files: [pdf("schedule.pdf")] } });
+    await screen.findByRole("heading", { name: "Which plan is this?" });
+    return view;
+  }
+  it("shows the logo for a known insurer with a file and none for an unknown one", async () => {
+    const { container } = await toPlanStep([
+      { candidateId: "c1", insurerName: "HDFC ERGO General Insurance Company Ltd.", productName: "Plan One", rank: 1 },
+      { candidateId: "c2", insurerName: "Example Insurer", productName: "Plan Two", rank: 2 },
+    ], { [HDFC_SLUG]: `insurer-${HDFC_SLUG}.svg` });
+    const imgs = container.querySelectorAll('[role="radiogroup"] img');
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0].getAttribute("src")).toBe(`/logos/insurer-${HDFC_SLUG}.svg`);
+    expect(imgs[0].closest("label")?.textContent).toContain("Plan One");
+  });
+  it("shows no image when no file is approved", async () => {
+    const { container } = await toPlanStep([{ candidateId: "c1", insurerName: "HDFC ERGO General Insurance Company Ltd.", productName: "Plan One", rank: 1 }], {});
+    expect(container.querySelector('[role="radiogroup"] img')).toBeNull();
+  });
+});
+

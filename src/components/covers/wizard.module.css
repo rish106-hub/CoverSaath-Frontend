@@ -72,6 +72,7 @@
 .choice[data-on="true"] { border-color: var(--harbour); background: var(--mist); }
 .choice input { width: 22px; height: 22px; flex: none; accent-color: var(--harbour); }
 .choice:focus-within { outline: 2px solid var(--harbour); outline-offset: 3px; }
+.choiceLogo { flex: none; display: inline-flex; }
 .choiceText { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 18px; font-weight: 500; }
 .choiceText b { font-weight: 600; }
 .searchRow { display: flex; align-items: flex-end; gap: 12px; }
