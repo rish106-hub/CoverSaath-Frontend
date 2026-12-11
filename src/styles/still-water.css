@@ -51,5 +51,6 @@
   --sw-ease-soft:cubic-bezier(.22,1,.36,1);
   --sw-ease-sheet:cubic-bezier(.32,.72,0,1);
   --sw-t-hover:150ms; --sw-t-press:80ms; --sw-t-enter:250ms; --sw-t-expand:300ms; --sw-t-page:200ms;
+  --sw-font: var(--font-figtree), system-ui, sans-serif;
   --sw-s-half: 4px; --sw-s1: 8px; --sw-s2: 16px; --sw-s3: 24px; --sw-s4: 32px; --sw-s5: 40px; --sw-s6: 48px; --sw-s8: 64px; --sw-s10: 80px;
 }

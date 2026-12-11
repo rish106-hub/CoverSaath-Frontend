@@ -67,13 +67,14 @@ type State = ReturnType<typeof useChatConsent>;
 /** The card that asks for the go-ahead. The same words are used on the chat page and in the Ask panel. */
 export function ChatConsentCard({ c }: { c: State }) {
   return (
-    // FOR LEGAL REVIEW: this wording, the purpose and the two providers named are not final.
+    // FOR LEGAL REVIEW: this wording, the purpose and the providers named are not final. The list must match CHAT_RECIPIENTS in src/server/backend/documents.ts.
     <div className={s.card}>
-      <p className={s.lead}>To answer a question about your cover we send the question, and short passages from your own cover details that relate to it, to two services.</p>
+      <p className={s.lead}>To answer a question about your cover we send the question, and short passages from your own cover details that relate to it, to these services.</p>
       <ul className={s.list}>
-        <li>A language service (Google Gemini) writes the answer in plain words.</li>
+        <li>A language service writes the answer in plain words. If one is unavailable, the next one answers instead: Google Gemini, then Anthropic Claude, then OpenAI.</li>
         <li>A search service (Voyage) finds the passages that relate to your question.</li>
       </ul>
+      <p className={s.lead}>The same permission lets Knowvia send policy wording to these services to prepare background summaries, not only when you ask a question.</p>
       <p className={s.lead}>Your policy file itself is not sent. You can withdraw this at any time.</p>
       <label className={s.check}>
         <input type="checkbox" checked={c.agreed} onChange={(e) => c.setAgreed(e.target.checked)} />

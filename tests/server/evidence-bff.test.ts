@@ -60,6 +60,8 @@ beforeEach(() => {
     "POST /api/v1/consents/q-grant-1/revoke": { status: 200, body: {} },
     "POST /api/v1/consents/consent-1/revoke": { status: 200, body: {} },
     "POST /api/v1/consents/view-1/revoke": { status: 200, body: {} },
+    // Withdrawal lists the household's grants to find chat grants the cookie does not know; none by default.
+    "GET /api/v1/households/h1/consents": { status: 200, body: { householdId: "h1", consents: [], truncated: false } },
     "POST /api/v1/cases/case-1/questions": { status: 200, body: { answerId: "a-1", state: "extracted_unverified" } },
     "GET /api/v1/cases/case-1/questions/a-1": { status: 200, body: { answerId: "a-1" } },
     "GET /api/v1/cases/case-1/decision-catalogue": { status: 200, body: { facts: [] } },
