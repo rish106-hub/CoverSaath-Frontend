@@ -342,13 +342,15 @@ test("an unconfirmed payment offers Check again and no Pay button", async ({ pag
   expect(unhandled, "no call without a fixture or to the real checkout").toEqual([]);
 });
 
-test("home with one policy shows the focal card, the policy and the ask card", async ({ page }) => {
+test("home with one policy shows the focal card and the policy, with no ask card", async ({ page }) => {
   await asRealAccount(page, { policies: 1 });
   await page.goto("/home");
   await expect(page.getByTestId("today-focal")).toBeVisible();
   await expect(page.getByTestId("home-cover")).toHaveCount(0);
   await expect(page.getByTestId("home-policy")).toHaveCount(1);
-  await expect(page.getByText("Ask about your cover").first()).toBeVisible();
+  // The only "Ask about your cover" left on Today is the focal card's own heading; the cards row has no Ask card.
+  await expect(page.getByTestId("today-focal").getByText("Ask about your cover")).toHaveCount(1);
+  await expect(page.getByText("Ask about your cover")).toHaveCount(1);
   await expect(page.getByText("Your next step")).toHaveCount(0);
   await expect(page.getByTestId("home-next")).toHaveCount(0);
   await shot(page, "home-one-policy");

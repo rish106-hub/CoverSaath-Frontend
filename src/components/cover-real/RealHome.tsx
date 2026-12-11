@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { HomeGreeting } from "@/components/shell/HomeGreeting";
 import { Card } from "@/components/ui";
@@ -10,8 +9,6 @@ import { CreationIssues, ErrorBox, Loading } from "./parts";
 import { StateSignal } from "./RealPolicies";
 import { usePolicies } from "./use-policies";
 import rows from "./RealHome.module.css";
-
-const ASK_PROMPTS = ["What are my waiting periods?", "What does my policy not cover?"];
 
 /** One policy as a card: who issued it, the sum insured as found (or "Not found yet"), the one state signal and an arrow to its page. */
 function HomePolicyCard({ policy, more }: { policy: PolicyView; more?: number }) {
@@ -42,7 +39,7 @@ function HomePolicyCard({ policy, more }: { policy: PolicyView; more?: number })
   );
 }
 
-/** /home body for a real account: greeting, the one focal card from Today, then up to two cards: the policies, or the first policy and Ask. */
+/** /home body for a real account: greeting, the one focal card from Today, then up to two policy cards. */
 export function RealHome() {
   const { state, issues, reload } = usePolicies();
   if (state.kind === "loading") return <><HomeGreeting size="line" /><Loading what="your cover" /></>;
@@ -61,16 +58,7 @@ export function RealHome() {
       <TodayFocal />
       <div className={rows.cards}>
         <HomePolicyCard policy={first} />
-        {second ? (
-          <HomePolicyCard policy={second} more={policies.length - 2} />
-        ) : (
-          <Card className={`${rows.tile} ${rows.ask}`}>
-            <p className={rows.label}>Ask about your cover</p>
-            <div className={rows.asks}>
-              {ASK_PROMPTS.map((q) => <Link key={q} href={`/chat?q=${encodeURIComponent(q)}`} className={rows.prompt} data-ctl="outline">{q}</Link>)}
-            </div>
-          </Card>
-        )}
+        {second ? <HomePolicyCard policy={second} more={policies.length - 2} /> : null}
       </div>
     </div>
   );

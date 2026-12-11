@@ -53,9 +53,12 @@ describe("Home (R3d)", () => {
     // The greeting is a plain line (the space header owns the h1), so the focal card comes first, then the cards row.
     const order = Array.from(container.querySelectorAll('h1, [data-testid="today-focal"], [data-testid="home-policy"]')).map((n) => n.getAttribute("data-testid") ?? n.tagName);
     expect(order).toEqual(["today-focal", "home-policy"]);
-    // One policy: the row holds the policy card plus the Ask card, never more than two cards.
+    // One policy: the row holds the policy card only; Today has no Ask card (ARCH-DS T-DS5).
     expect(screen.getAllByTestId("home-policy")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "What are my waiting periods?" })).toBeInTheDocument();
+    expect(screen.queryByText("What are my waiting periods?")).toBeNull();
+    // The focal card may link to chat itself (pick-focal.ts Ask kind); the cards row must not.
+    const rowLinks = Array.from(container.querySelectorAll('a[href^="/chat?q="]')).filter((l) => !l.closest('[data-testid="today-focal"]'));
+    expect(rowLinks).toHaveLength(0);
   });
 
   it("the focal card renders for the Ask kind too", async () => {
@@ -96,14 +99,14 @@ describe("Home (R3d)", () => {
     expect(cards[0]).not.toHaveTextContent("and 1 more");
   });
 
-  it("ask has two prompts that link to chat with the question", async () => {
+  it("no prompt links to chat on Today", async () => {
     stub([holding("h1")]);
     const { container } = render(<RealHome />);
     await screen.findAllByTestId("home-policy");
-    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[data-ctl="outline"][href^="/chat?q="]'));
-    expect(links.map((l) => l.textContent)).toEqual(["What are my waiting periods?", "What does my policy not cover?"]);
-    expect(links.map((l) => decodeURIComponent(l.getAttribute("href")!.split("q=")[1]))).toEqual(links.map((l) => l.textContent));
-    expect(links[0].getAttribute("href")).toContain("%20");
+    // The focal card may link to chat itself (pick-focal.ts Ask kind); the cards row must not.
+    const rowLinks = Array.from(container.querySelectorAll('a[href^="/chat?q="]')).filter((l) => !l.closest('[data-testid="today-focal"]'));
+    expect(rowLinks).toHaveLength(0);
+    expect(screen.queryByText("Ask about your cover")).toBeNull();
   });
 
   it("home has no Soon tile and no Cover per person", async () => {

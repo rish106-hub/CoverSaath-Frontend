@@ -28,7 +28,7 @@ function stub(facts: FactView[], holdings: HoldingView[] = [holding("h1"), holdi
 }
 const fixtureA = () => stub([RENEWAL, OTHER]);
 const fixtureB = () => stub([OTHER]);
-// The ask card shows for one policy only (R5b.2), so its test uses a single holding.
+// One holding: Today shows a single policy card and no Ask card (ARCH-DS T-DS5).
 const fixtureOne = () => stub([RENEWAL, OTHER], [holding("h1")]);
 
 describe("Home tiles (T3)", () => {
@@ -58,14 +58,12 @@ describe("Home tiles (T3)", () => {
     expect(container.textContent).not.toMatch(/Invalid Date|undefined|null/);
   });
 
-  it("ask card has two prompts", async () => {
+  it("one policy shows no Ask card and no prompt links", async () => {
     fixtureOne();
     const { container } = render(<RealHome />);
     await screen.findAllByTestId("home-policy");
-    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/chat?q="]'));
-    expect(links).toHaveLength(2);
-    expect(links.map((l) => l.textContent)).toEqual(["What are my waiting periods?", "What does my policy not cover?"]);
-    expect(links.map((l) => decodeURIComponent(l.getAttribute("href")!.split("q=")[1]))).toEqual(links.map((l) => l.textContent));
+    expect(screen.queryByText("Ask about your cover")).toBeNull();
+    expect(container.querySelectorAll('a[href^="/chat?q="]')).toHaveLength(0);
   });
 
   it("no policy cards in article form on Home", async () => {

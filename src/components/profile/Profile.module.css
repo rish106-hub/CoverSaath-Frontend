@@ -7,7 +7,7 @@
 .navList { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
 .navList::-webkit-scrollbar { display: none; }
 .navItem { flex: none; scroll-snap-align: start; }
-.navLink { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); color: var(--ink); font: var(--type-label); text-decoration: none; white-space: nowrap; }
+.navLink { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ds-panel); color: var(--ink); font: var(--type-label); text-decoration: none; white-space: nowrap; }
 .navLink:hover { background: var(--mist); }
 .navLink:focus-visible { outline: 2px solid var(--harbour); outline-offset: 3px; }
 .navActive { background: var(--tide); border-color: var(--tide); color: var(--on-harbour); }
@@ -15,7 +15,7 @@
   .layout { display: grid; grid-template-columns: 200px minmax(0, 760px); gap: 48px; align-items: start; }
   .nav { top: 24px; margin: 0; padding: 0; border-bottom: 0; background: transparent; }
   .navList { flex-direction: column; gap: 8px; overflow: visible; }
-  .navLink { display: flex; width: 100%; border-color: transparent; background: transparent; border-radius: 12px; }
+  .navLink { display: flex; width: 100%; border-color: transparent; background: transparent; border-radius: 8px; }
   .navLink:hover { background: var(--mist); border-color: transparent; }
   .navActive, .navActive:hover { background: var(--mist); border-color: transparent; border-left: 3px solid var(--harbour); color: var(--ink); }
 }
@@ -30,7 +30,7 @@
 .fieldError { font: var(--type-label); color: var(--bad-ink); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .full { grid-column: 1 / -1; }
-.card { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--ds-panel); border: 0; border-radius: var(--r-lg); padding: 16px 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .addressText { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cardText { font: var(--type-body); color: var(--ink); }
 .small { font: var(--type-label); color: var(--graphite); }
@@ -43,7 +43,7 @@
 
 .identity { display: flex; align-items: center; gap: 16px; min-width: 0; padding-top: 4px; }
 .identityText { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sunken); border: 1px solid var(--line); color: var(--ink); font: var(--type-body-strong); }
+.avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sunken); border: 0; color: var(--ink); font: var(--type-body-strong); }
 
 .placeGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .placeCard { justify-content: space-between; }
@@ -53,7 +53,7 @@
 
 /* Your cover: one card per policy; every row wraps, so nothing scrolls sideways. */
 .coverList { list-style: none; margin: 0; padding: 4px 0 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.coverCard { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+.coverCard { background: var(--ds-panel); border: 0; border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
 .coverHead { display: flex; align-items: center; gap: 16px; min-width: 0; max-width: 100%; }
 .coverTitle { margin: 0; font: var(--type-body-strong); color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
 .factList { margin: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; min-width: 0; }

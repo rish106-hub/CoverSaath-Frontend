@@ -1,52 +1,33 @@
-/* Home body for a real account: greeting, the one focal card, then a row of at most two equal cards.
-   On a short laptop the boxes tighten, and under 640px tall the page takes its natural height and scrolls. */
-.page { display: flex; flex-direction: column; gap: 24px; flex: 1; min-height: 0; }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; flex: 1 1 0; min-height: 0; }
-
-
+/* Home body for a real account: greeting, the one focal card, then a row of at most two policy cards.
+   Cards are as tall as their content; the page scrolls when the screen is short. */
+.page { display: flex; flex-direction: column; gap: 24px; flex: none; min-height: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; gap: 24px; flex: none; min-height: 0; }
 
 /* A long name is one line with an ellipsis; the element also carries a title with the full text. */
 .clip { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Cards row: a column whose last item sits at the bottom. */
-/* A card is a column of two blocks pushed to its top and bottom by space-between; each block keeps its own even gaps. */
-.cards .tile { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 28px; min-width: 0; min-height: 0; overflow: hidden; color: inherit; text-decoration: none; }
+/* A card is a column of two blocks: what it is and what it shows, then the state and the arrow. */
+.cards .tile { display: flex; flex-direction: column; justify-content: flex-start; gap: 16px; padding: 24px; min-width: 0; min-height: 0; overflow: hidden; color: inherit; text-decoration: none; }
 .group { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .top { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.badge { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--tide); color: var(--on-harbour); font-size: 24px; font-weight: 700; }
+.badge { flex: none; width: 44px; height: 44px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--tide); color: var(--on-harbour); font: var(--type-h3); }
 .names { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-.name { font-size: 18px; font-weight: 600; margin: 0; }
-.insurer { font-size: 18px; font-weight: 500; margin: 0; }
-.amount { font-family: var(--font-sans); font-size: 30px; font-weight: 700; line-height: 1.15; margin: 0; }
+.name { font: var(--type-h3); margin: 0; }
+.insurer { font: var(--type-small); color: var(--ds-text-2); margin: 0; }
+.amount { font: var(--type-num); margin: 0; }
 .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; }
 .footText { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.more { font-size: 18px; font-weight: 600; margin: 0; }
-.arrow { flex: none; color: var(--harbour); font-size: 26px; font-weight: 700; line-height: 1; }
+.more { font: var(--type-label); margin: 0; }
+.arrow { flex: none; color: var(--ds-blue); font-size: 20px; font-weight: 600; line-height: 1; }
 
-.label { font-size: 18px; font-weight: 600; margin: 0; }
-.ask .asks { display: flex; flex-direction: column; gap: 12px; }
-
-/* Same box as the Button primary and outline, but real links so the prompts are reachable without script. Hover, press and focus come from the app theme layer (data-ctl). */
-.prompt {
-  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; box-sizing: border-box; text-align: center;
-  min-height: var(--ctl-h); border-radius: var(--ctl-r); font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1.2; text-decoration: none;
-}
-.prompt { padding: 8px 20px; background: var(--sheet); color: var(--ink); border: var(--bw) solid var(--ink); }
-
-/* Short laptop screens: smaller type steps and tighter boxes (spec R5b.2). No font goes under 16px. */
+/* Short laptop screens: tighter gaps and padding. */
 @media (max-height: 860px) {
   .page, .cards { gap: 16px; }
   .cards .tile { padding: 20px; gap: 8px; }
   .group { gap: 8px; }
 }
 
-/* Under 721px tall (a 13-inch laptop with browser toolbars) the fit is tighter again (spec R5b.7 rule 6). */
 @media (max-height: 720px) {
   .page, .cards { gap: 12px; }
   .cards .tile { padding: 16px; gap: 8px; }
-}
-
-/* Under 640px tall nothing fits without cutting, so the rows take their natural height and the page scrolls (spec R5b.7 rule 5). */
-@media (max-height: 639px) {
-  .page, .cards { flex: none; min-height: auto; }
 }
