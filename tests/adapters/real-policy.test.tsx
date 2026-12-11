@@ -235,12 +235,12 @@ describe("screens", () => {
     expect(await screen.findByText(/Still being read/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Health policy" })).toHaveAttribute("href", "/policies/h1");
   });
-  it("detail shows grouped facts, not-found count and unknown id as not found", async () => {
+  it("detail shows grouped facts, no not-found count and unknown id as not found", async () => {
     stub([holding("conflicts")]);
     render(<RealPolicyDetail id="h1" />);
     fireEvent.click(await screen.findByRole("tab", { name: "Waiting" }));
     expect(screen.getByText("Initial waiting period")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Not found (2)" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Not found/ })).toBeNull();
     cleanup();
     stub([holding("ready", "other")]);
     render(<RealPolicyDetail id="h1" />);

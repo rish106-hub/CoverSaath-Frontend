@@ -32,26 +32,12 @@ function setup(facts: unknown[], unknownKeys: string[]) {
 const keys = (n: number) => Array.from({ length: n }, (_, i) => `waiting_specific_${i}`);
 
 describe("policy detail facts", () => {
-  it("unknownKeys one row", async () => {
+  it("shows no Not found tab, panel or count, however many facts are missing", async () => {
     const { container } = setup([], keys(64));
-    const tab = await screen.findByRole("tab", { name: "Not found (64)" });
-    expect(screen.getAllByText("Not found (64)")).toHaveLength(1);
-    const panel = container.querySelector('[data-panel="not-found"]') as HTMLElement;
-    // The first tab starts selected (R5b.3), and Not found is the only group-like tab here, so it is the first.
-    expect(panel.hidden).toBe(false);
-    expect(panel.querySelectorAll("li")).toHaveLength(64);
-    fireEvent.click(screen.getByRole("tab", { name: "Insurer terms" }));
-    expect(panel.hidden).toBe(true);
-    fireEvent.click(tab);
-    expect(panel.hidden).toBe(false);
-    expect(container.textContent).not.toContain("Coming soon");
-    cleanup(); vi.restoreAllMocks();
-    setup([], keys(3));
-    expect(await screen.findByRole("tab", { name: "Not found (3)" })).toBeInTheDocument();
-    cleanup(); vi.restoreAllMocks();
-    setup([], []);
     await screen.findByText("Example Health Plan 01");
-    expect(screen.queryByText(/Not found \(/)).toBeNull();
+    expect(screen.queryByRole("tab", { name: /Not found/ })).toBeNull();
+    expect(container.querySelector('[data-panel="not-found"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/Not found \(/);
   });
   it("provenance once per fact", async () => {
     const { container } = setup(SEVEN, []);
