@@ -123,6 +123,9 @@ html:has(.kv-app),
   transition: background-color var(--t-in) var(--ease-out), border-color var(--t-in) var(--ease-out), color var(--t-in) var(--ease-out), text-decoration-color var(--t-in) var(--ease-out), text-underline-offset var(--t-in) var(--ease-out), transform var(--t-press) var(--ease-out), outline-color var(--t-in) var(--ease-out), outline-offset var(--t-in) var(--ease-out);
 }
 
+/* /emergency: the space header sits outside the route's own wrapper, so stop motion for everything in main there too. */
+.kv-app main:has([data-route="emergency"]) :is(a, button) { transition: none; animation: none; }
+
 /* Hover, the fallback for every control no rule below knows: a soft ring. Controls with their own look change colour instead. */
 .kv-app :is(a[href], button, [role="tab"], [role="switch"], summary, input:is([type="radio"], [type="checkbox"]), label:has(input[type="radio"], input[type="checkbox"])):not([data-ctl], [data-btn], .k-btn, :disabled, [aria-disabled="true"]):hover {
   outline-color: var(--hover-ring);

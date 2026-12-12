@@ -40,10 +40,13 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
   const [schedule, setSchedule] = useState<Slot>(emptySlot);
   const [holdingId, setHoldingId] = useState<string | null>(null);
   const [cands, setCands] = useState<Candidates | null>(null);
-  const [pick, setPick] = useState<Pick>(null);
+  const [chosen, setPick] = useState<Pick>(null);
   // The cover-details step ended in a failure, so the plan step tells the person the details were not all read (never blocking).
   const [detailsUnread, setDetailsUnread] = useState(false);
   const [else_, setElse] = useState(false);
+  // A lone candidate is the obvious choice: it counts as picked so the person does not tap twice. "Something else" opens search and drops it.
+  const lone = !else_ && cands?.candidates.length === 1 ? cands.candidates[0] : null;
+  const pick: Pick = chosen ?? (lone ? { candidateId: lone.candidateId, label: `${lone.insurerName} – ${lone.productName}` } : null);
   const [q, setQ] = useState("");
   const [found, setFound] = useState<{ productId: string; productName: string }[] | null>(null);
   const [done, setDone] = useState(false);
@@ -316,12 +319,6 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
   }, [screen, schedule.status, schedule.documentId, busy]);
 
   const label = (c: CandidateView) => `${c.insurerName} – ${c.productName}`;
-  // A lone candidate is the obvious choice: pick it so the person does not tap twice. "Something else" opens search and clears the pick.
-  useEffect(() => {
-    if (pick !== null || else_ || cands?.candidates.length !== 1) return;
-    const only = cands.candidates[0];
-    setPick({ candidateId: only.candidateId, label: `${only.insurerName} – ${only.productName}` });
-  }, [pick, else_, cands]);
   const chooseFile = () => scheduleInput.current?.click();
   const signInLink = <Link className={s.link} data-ctl="text" href="/signin">Sign in</Link>;
   const errorLine = error ? <InlineStatus kind="error">{errorText(error)} {error === "UNAUTHENTICATED" ? signInLink : null}</InlineStatus> : null;
@@ -458,7 +455,7 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
       content = (
         <>
           {heading("Which plan is this?")}
-          {detailsUnread ? <p role="status" className={s.note}>We couldn't read all your cover details this time. You can carry on; you'll be able to check them later.</p> : null}
+          {detailsUnread ? <p role="status" className={s.note}>We couldn&apos;t read all your cover details this time. You can carry on; you&apos;ll be able to check them later.</p> : null}
           {top && !else_ ? <p className={s.lead}>We think this is <b>{label(top)}</b>.</p> : <p className={s.lead}>Tell us which plan this is.</p>}
           {guesses.length > 0 && !else_ ? (
             <ul className={s.choices} role="radiogroup" aria-label="Plan choices">
