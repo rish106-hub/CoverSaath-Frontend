@@ -62,7 +62,7 @@ function Test({ covers }: { covers: RealCover[] }) {
         </Field>
         <div className={t.quick}>
           {[["₹1,00,000", "100000"], ["₹5,00,000", "500000"], ["₹15,00,000", "1500000"]].map(([label, amount]) => (
-            <button key={amount} type="button" className={t.outline} data-ctl="outline" onClick={() => setDigits(amount)}>{label}</button>
+            <button key={amount} type="button" data-btn="secondary" onClick={() => setDigits(amount)}>{label}</button>
           ))}
         </div>
       </div>

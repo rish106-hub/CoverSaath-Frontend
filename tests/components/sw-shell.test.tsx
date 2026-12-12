@@ -40,9 +40,9 @@ describe("H1 railFor places every route in exactly one space", () => {
     }
     for (const path of ["/policies/x", "/covers/add"]) expect(railFor(path)?.id, path).toBe("covers");
   });
-  it("lists /chat once and keeps /settings out of Help", () => {
-    const owners = RAIL.filter((p) => p.tabs.some((t) => t.route === "/chat"));
-    expect(owners.map((p) => p.id)).toEqual(["covers"]);
+  it("maps /chat to Policies without a tab and keeps /settings out of Help", () => {
+    expect(railFor("/chat")?.id).toBe("covers");
+    expect(RAIL.flatMap((p) => p.tabs.map((t) => t.route))).not.toContain("/chat");
     expect(railFor("/settings")?.id).toBe("you");
     expect(railFor("/settings")?.id).not.toBe("help");
     const everyRoute = RAIL.flatMap((p) => p.tabs.map((t) => t.route));

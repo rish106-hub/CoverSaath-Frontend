@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { adapters } from "@/adapters";
 import { errorText } from "@/adapters/documents-contract";
 import { PINCODE, type HospitalView } from "@/adapters/chat-contract";
-import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Button, Card, Field, Signal } from "@/components/ui";
 import { CashlessPrompt } from "@/components/cover-real/ClaimPrep";
@@ -51,8 +50,6 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
   const cashlessCount = hospitals.filter((h) => h.cashless).length;
   return (
     <div className={t.page}>
-      <PageTitle>Network hospitals</PageTitle>
-
       {noPolicy ? <EmptyState title="No policy yet" body="Add your policy and we can show the hospitals in its network." cta="Add a policy" href="/covers/add" /> : null}
 
       {!noPolicy && id ? (
@@ -103,9 +100,9 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
           <CashlessPrompt holdingId={id!} hospitals={hospitals.slice(at * perPage, at * perPage + perPage).map((h) => ({ id: h.id, name: h.name }))} />
           {hospitals.length > perPage ? (
             <div className={`${t.pager} ${t.pagerEnd}`}>
-              <button type="button" className={t.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+              <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
               <p className={t.pageText} role="status">Page {at + 1} of {pages}</p>
-              <button type="button" className={t.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+              <button type="button" data-btn="secondary" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
             </div>
           ) : null}
         </>

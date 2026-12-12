@@ -116,7 +116,7 @@ export type UiPrefs = {
   sharing: Record<string, boolean>;
   voice: "en" | "hi" | "both";
   reduced: boolean;
-  theme: "light" | "dark";
+  theme: "light" | "dark" | "system";
 };
 export interface PreferencesAdapter {
   /** Stored settings, or null when nothing was saved yet. */

@@ -206,7 +206,7 @@ export function prefsFromWire(w: WirePrefs, base: UiPrefs = DEFAULT_PREFS): UiPr
     sharing: w.sharing ? Object.fromEntries(Object.keys(base.sharing).map((k) => [k, w.sharing!.allowFamilyView ? (DEFAULT_PREFS.sharing[k] ?? true) : false])) : base.sharing,
     voice: w.voiceLanguage === undefined ? "both" : w.voiceLanguage === "hi-IN" ? "hi" : "en",
     reduced: w.reducedMotion ?? base.reduced,
-    theme: w.theme === "dark" ? "dark" : w.theme === "light" ? "light" : base.theme,
+    theme: w.theme ?? base.theme,
   };
 }
 

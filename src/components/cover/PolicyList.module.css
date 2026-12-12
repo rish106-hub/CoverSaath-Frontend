@@ -11,4 +11,4 @@
 .facts dd { margin: 0; font: var(--type-label); overflow-wrap: anywhere; }
 .who { margin-top: auto; padding-top: 16px; border-top: var(--bw, 1.5px) solid var(--line); }
 .open { align-self: flex-start; }
-.card:hover .open { background: var(--sunken); border-color: var(--graphite); }
+.card:hover .open { background: var(--ds-panel-hover); }

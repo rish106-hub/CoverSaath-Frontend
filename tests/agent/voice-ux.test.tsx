@@ -44,7 +44,9 @@ describe("header mic", () => {
     installVoice();
     shell(); await flush();
     const mic = dock();
-    expect(mic.parentElement).toBe(screen.getByRole("button", { name: /Search or jump to/ }).parentElement);
+    // The search button sits on the top bar itself and the mic in its tools group, so the bar (the search button's parent) holds both.
+    const topBar = screen.getByRole("button", { name: /Search or jump to/ }).parentElement as HTMLElement;
+    expect(topBar.contains(mic)).toBe(true);
     fireEvent.click(mic);
     const dialog = await screen.findByRole("dialog", { name: "Ask Knowvia" });
     expect(dialog.getAttribute("data-view")).toBe("voice");

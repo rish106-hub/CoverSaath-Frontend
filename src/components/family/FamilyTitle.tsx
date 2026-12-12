@@ -8,5 +8,7 @@ export function FamilyTitle({ demo }: { demo: string }) {
   const { state } = useMe();
   if (state.status === "loading") return null;
   const sample = state.status === "ready" && state.me.source !== "backend";
-  return <PageTitle>{sample ? demo : "Your household"}</PageTitle>;
+  // A real account gets no lead: the space header already says "Family".
+  if (!sample) return null;
+  return <PageTitle>{demo}</PageTitle>;
 }

@@ -11,7 +11,7 @@ function greeting(hour: number) {
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
-/** Home title block: greeting and name read back from the backend. The "line" size is the same text as a 22px line, for the real Home that puts the cover sentence below it. */
+/** Home title block: greeting and name read back from the backend. The "line" size is the same text as a plain line, for the real Home that puts the cover sentence below it. */
 export function HomeGreeting({ size = "page" }: { size?: "page" | "line" }) {
   const { state, retry } = useMe();
   const [hello, setHello] = useState("Good evening");
@@ -35,8 +35,8 @@ export function HomeGreeting({ size = "page" }: { size?: "page" | "line" }) {
   return (
     <div className="k-no-fade">
       {/* While loading, no greeting text at all: the name-less greeting would be swapped for the named one a moment later. */}
-      {size === "line" ? <h1 className={styles.line}>{greetingText}</h1> : <PageTitle>{greetingText}</PageTitle>}
-      {/* The h1 stays when the backend is down so the page keeps its heading; the notice sits below it as an h2. */}
+      {size === "line" ? <p className={styles.line}>{greetingText}</p> : <PageTitle>{greetingText}</PageTitle>}
+      {/* The space header keeps the page heading when the backend is down; the notice sits below the greeting as an h2. */}
       {state.status === "down" ? <BackendDown onRetry={retry} /> : null}
     </div>
   );

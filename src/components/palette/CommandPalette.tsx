@@ -4,7 +4,7 @@ import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { adapters, type DocumentItem, type Household } from "@/adapters";
-import { GROUPS, PAGES } from "@/lib/ia";
+import { PAGES, RAIL } from "@/lib/ia";
 import { useAgent } from "@/components/agent/AgentProvider";
 import { useNavAudience } from "@/components/shell/EmptyState";
 import styles from "./palette.module.css";
@@ -33,6 +33,9 @@ export function CommandPalette() {
   const go = (href: string) => { setPaletteOpen(false); setQuery(""); router.push(href); };
   const ask = (text: string) => { setPaletteOpen(false); setQuery(""); open(document.querySelector<HTMLElement>("[data-ask-trigger]"), { mode: "text" }); if (text) submit(text); };
   const nav = PAGES.filter((p) => !p.route.includes("[") && (audience === "demo" || !p.demoOnly));
+  // Pages that no rail space lists (Cards, Claims, Shortcuts, Ask Knowvia and similar) stay reachable here; demo-only ones only for demo audiences.
+  const railRoutes = new Set(RAIL.flatMap((place) => [place.href, ...place.tabs.map((tab) => tab.route)]));
+  const more = nav.filter((p) => !railRoutes.has(p.route));
 
   return (
     <div className={styles.scrim} onClick={() => setPaletteOpen(false)}>
@@ -41,15 +44,17 @@ export function CommandPalette() {
           <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="Go to a page, ask, or do something" className={styles.input} />
           <Command.List className={styles.list}>
             <Command.Empty className={styles.empty}>Nothing matches. Press Enter to ask Knowvia.</Command.Empty>
-            {GROUPS.map((g) => (
-              <Command.Group key={g.id} heading={`Go to · ${g.label}`}>
-                {nav.filter((p) => p.group === g.id).map((p) => (
-                  <Command.Item key={p.href} value={`go ${g.label} ${p.tab}`} onSelect={() => go(p.href)}>{p.tab}</Command.Item>
-                ))}
+            {RAIL.map((place) => (
+              <Command.Group key={place.id} heading={`Go to · ${place.label}`}>
+                {place.tabs.length > 0
+                  ? place.tabs.map((tab) => (
+                      <Command.Item key={tab.route} value={`go ${place.label} ${tab.label}`} onSelect={() => go(tab.route)}>{tab.label}</Command.Item>
+                    ))
+                  : <Command.Item value={`go ${place.label}`} onSelect={() => go(place.href)}>{place.label}</Command.Item>}
               </Command.Group>
             ))}
             <Command.Group heading="Go to · More">
-              {nav.filter((p) => p.group === null).map((p) => <Command.Item key={p.href} value={`go ${p.tab}`} onSelect={() => go(p.href)}>{p.tab}</Command.Item>)}
+              {more.map((p) => <Command.Item key={p.href} value={`go ${p.tab}`} onSelect={() => go(p.href)}>{p.tab}</Command.Item>)}
             </Command.Group>
             <Command.Group heading="Ask Knowvia">
               <Command.Item value="ask knowvia talk type" onSelect={() => ask("")}>Ask Knowvia</Command.Item>

@@ -1,16 +1,13 @@
 /* Shell grid: 224px rail, then one column. Only <main> scrolls. Under 1024px the rail becomes a fixed bottom bar and the grid is one column. */
-.shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 100dvh; overflow: hidden; font-family: var(--sw-font); color: var(--sw-ink); background: var(--sw-page); }
+.shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 100dvh; overflow: hidden; font-family: var(--sw-font); color: var(--sw-ink); background: var(--ds-ground); }
 .column { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-/* The sub-tabs scroll inside their own row and the tools wrap below them on narrow screens, so the page never scrolls sideways. */
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sw-s1) var(--sw-s2); min-width: 0; min-height: 64px; padding: var(--sw-s2) var(--sw-s4) 0; }
-.bar > nav { min-width: 0; max-width: 100%; overflow-x: auto; }
+.bar { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 32px; min-width: 0; }
 .tools { display: flex; align-items: center; gap: var(--sw-s1); margin-left: auto; }
-.search { display: inline-flex; align-items: center; gap: var(--sw-s1); min-height: 44px; padding: 0 var(--sw-s2); border: 1px solid var(--sw-t4); border-radius: var(--sw-r12); background: var(--sw-page); color: var(--sw-ink); font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer; }
-.search:hover { border-color: var(--sw-harbour); }
-.kbd { padding: var(--sw-s-half) var(--sw-s1); border-radius: var(--sw-r8); background: var(--sw-t2); color: var(--sw-harbour); font-family: inherit; font-size: 16px; font-weight: 600; }
+.search { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--sw-s1); flex: 0 1 360px; min-height: var(--ctl-h); padding: 0 12px; border: 0; border-radius: var(--ctl-r); background: var(--ds-panel); color: var(--ds-text-2); font: var(--type-label); cursor: pointer; }
+.kbd { font: var(--type-caption); background: var(--ds-ground); color: var(--ds-text-2); border-radius: 6px; padding: 4px 8px; }
 .askWord { white-space: nowrap; }
-/* Reading column: equal edges on desktop. The bottom padding keeps the last line clear of Saathi (64px button + 24px inset + 24px gap). */
-.content { flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; width: 100%; max-width: 960px; margin-inline: auto; padding: var(--sw-s1) var(--sw-s4) calc(var(--sw-s8) + var(--sw-s6)); display: flex; flex-direction: column; gap: var(--sw-s3); min-width: 0; }
+/* Reading column: equal edges on desktop. The scroll area ends above a reserved band for Saathi (64px button + 24px inset + 16px gap) so the fixed button never covers content at any scroll position; padding at the end of the page alone would only help once scrolled to the bottom. */
+.content { flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; width: 100%; max-width: 1200px; margin-inline: auto; margin-bottom: calc(var(--sw-s8) + var(--sw-s3) + var(--sw-s2)); padding: 8px 32px var(--sw-s3); display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .content > * { min-width: 0; }
 .skip { position: absolute; left: var(--sw-s1); top: -64px; z-index: 100; padding: var(--sw-s1) var(--sw-s2); border-radius: var(--sw-r8); background: var(--sw-ink); color: var(--sw-page); font-size: 16px; font-weight: 600; }
 .skip:focus { top: var(--sw-s1); }
@@ -18,8 +15,8 @@
 .bare { height: 100dvh; overflow: hidden; }
 @media (max-width: 1023px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
-  .bar { padding-inline: var(--sw-s2); }
+  .bar { padding-inline: 16px; }
   .search, .askWord { display: none; }
-  /* Room for the bottom bar (56px + 8px padding each side) and for Saathi above it; overflow-x: clip keeps untuned pages from scrolling sideways. */
-  .content { max-width: none; padding-inline: var(--sw-s2); padding-bottom: calc(var(--sw-s8) + var(--sw-s8) + var(--sw-s6)); overflow-x: clip; }
+  /* The scroll area ends above the bottom bar (72px) and the Saathi band above it (16px gap + 44px button + 16px gap); overflow-x: clip keeps untuned pages from scrolling sideways. */
+  .content { max-width: none; padding-inline: var(--sw-s2); margin-bottom: calc(var(--sw-s8) + var(--sw-s1) + var(--sw-s2) + var(--sw-s6) + var(--sw-s2)); padding-bottom: var(--sw-s2); overflow-x: clip; }
 }

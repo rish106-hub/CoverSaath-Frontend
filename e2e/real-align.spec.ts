@@ -103,7 +103,7 @@ test("the policy page is aligned and moves on every tab at both laptop sizes", a
   const found: Sink = [];
   await atEveryLaptopSize(page, async () => {
     await page.goto("/policies/h1");
-    await expect(page.getByRole("heading", { name: "Example Health Plan 01", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Example Health Plan 01" })).toBeVisible();
     for (const tab of POLICY_TABS) {
       await page.getByRole("tab", { name: tab }).click();
       const name = typeof tab === "string" ? tab : "Not found";
@@ -256,7 +256,7 @@ test("a tab, a pager and a switch each animate their new content", async ({ page
   test.setTimeout(120_000);
   await asRealAccount(page);
   await page.goto("/policies/h1");
-  await expect(page.getByRole("heading", { name: "Example Health Plan 01", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Example Health Plan 01" })).toBeVisible();
   await page.waitForTimeout(600);
 
   const tab = await animationsAfterClick(page, '[role="tab"]:nth-of-type(2)', '[data-panel="waiting"]');
@@ -296,7 +296,7 @@ test("moving between pages animates the new page", async ({ page }) => {
       });
     }).observe(document.querySelector("main") as HTMLElement, { childList: true });
   });
-  await page.getByRole("link", { name: "Covers", exact: true }).first().click();
+  await page.getByRole("link", { name: "Policies", exact: true }).first().click();
   await expect(page.getByTestId("policy-card").first()).toBeVisible();
   const arrivals = await page.evaluate(() => (window as unknown as { __kvArrivals: { tag: string; names: string[] }[] }).__kvArrivals);
   expect(arrivals.length, "a new page joined main").toBeGreaterThan(0);
@@ -308,7 +308,7 @@ test("reduced motion keeps fades and drops transforms", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await asRealAccount(page);
   await page.goto("/policies/h1");
-  await expect(page.getByRole("heading", { name: "Example Health Plan 01", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Example Health Plan 01" })).toBeVisible();
   await page.waitForTimeout(600);
   const tab = await animationsAfterClick(page, '[role="tab"]:nth-of-type(2)', '[data-panel="waiting"]');
   expect(tab.names, "a new panel fades in").toContain("kv-fade");

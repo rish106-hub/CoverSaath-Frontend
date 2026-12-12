@@ -51,7 +51,7 @@ export function RemindRow({ label, items, channels = DEFAULT_CHANNELS }: { label
       <span className={styles.label}>{label}</span>
       <div className={styles.buttons}>
         {channels.map((c) => (
-          <button key={c} type="button" className={styles.btn} onClick={() => run(c)} disabled={busy}>
+          <button key={c} type="button" data-btn="secondary" onClick={() => run(c)} disabled={busy}>
             <BrandLogo id={CHANNELS[c].logo} size={24} />
             {CHANNELS[c].label}
           </button>

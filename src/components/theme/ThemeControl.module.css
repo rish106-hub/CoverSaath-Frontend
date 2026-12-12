@@ -1,0 +1,29 @@
+/* Light | Dark | System control for the signed-in app. Same look as the space navigation: panel track, soft-blue selected option. */
+.track {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--ds-panel);
+}
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ds-text-2);
+  font: var(--type-button);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.option:hover { background: var(--ds-panel-hover); color: var(--ds-text); }
+/* Selected: weight and a 2px blue underline, so it never rests on hue alone (WCAG 1.4.1). */
+.option[aria-pressed="true"] { background: var(--ds-blue-soft); color: var(--ds-blue); position: relative; font-weight: 600; }
+.option[aria-pressed="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--ds-blue); }
+.option:disabled { opacity: 0.5; cursor: not-allowed; }
+.option:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
+@media (pointer: coarse) { .option { height: 44px; } }

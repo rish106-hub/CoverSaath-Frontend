@@ -38,18 +38,6 @@
     ]
   },
   {
-    "file": "src/components/shell/HomeGreeting.module.css",
-    "rules": [
-      "type-size"
-    ]
-  },
-  {
-    "file": "src/components/shell/PageHeader.module.css",
-    "rules": [
-      "type-size"
-    ]
-  },
-  {
     "file": "src/components/shell/TrialNotice.module.css",
     "rules": [
       "type-size"
@@ -62,16 +50,9 @@
     ]
   },
   {
-    "file": "src/components/shell/ViewportGate.module.css",
-    "rules": [
-      "type-weight"
-    ]
-  },
-  {
     "file": "src/components/type/type.module.css",
     "rules": [
-      "type-size",
-      "type-weight"
+      "type-size"
     ]
   },
   {

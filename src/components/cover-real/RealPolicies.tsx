@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Card, Signal } from "@/components/ui";
 import { InsurerTile } from "@/components/logos";
@@ -76,7 +75,6 @@ export function RealPolicies({ logoFiles = {} }: { logoFiles?: Record<string, st
     <div className={p.page}>
       <div className={p.titleRow}>
         <div className={p.titleGroup}>
-          <PageTitle>My policies</PageTitle>
           {state.kind === "ready" ? <p className={p.count} data-testid="policy-count">{state.policies.length === 1 ? "1 policy" : `${state.policies.length} policies`}</p> : null}
         </div>
         {state.kind === "ready" ? <Link className={p.cta} data-ctl="primary" href="/covers/add">Add a policy</Link> : null}
@@ -98,9 +96,9 @@ export function RealPolicies({ logoFiles = {} }: { logoFiles?: Record<string, st
             </div>
             {all.length > pageSize ? (
               <div className={p.pager}>
-                <button type="button" className={p.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+                <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
                 <p className={p.pageText} role="status">Page {at + 1} of {pages}</p>
-                <button type="button" className={p.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+                <button type="button" data-btn="secondary" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
               </div>
             ) : null}
           </>

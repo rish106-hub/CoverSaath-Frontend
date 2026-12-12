@@ -1,22 +1,17 @@
 .stack { display: flex; flex-direction: column; gap: 24px; }
-.card { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; }
+.card { background: var(--ds-panel); border: 0; border-radius: var(--r-lg); padding: 20px; }
 .row { display: flex; align-items: center; gap: 12px; }
 .wrap { flex-wrap: wrap; }
 .small { font: var(--type-body); color: var(--graphite); }
 .body { font: var(--type-body); color: var(--ink); }
 .strong { font-weight: 600; color: var(--ink); }
-.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--sheet); color: var(--ink); font: var(--type-label); }
-.pill:hover { border-color: var(--ink); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-btn); background: var(--ds-panel); color: var(--ink); font: var(--type-label); }
 .pillOn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--sheet); color: var(--ink); font: var(--type-label); }
-.chip:hover { border-color: var(--ink); }
-.chipOn { border-color: var(--harbour); background: var(--mist); color: var(--ink); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--sheet); color: var(--ink); font: var(--type-label); }
-.btn:hover { border-color: var(--ink); }
-.btnPrimary { background: var(--harbour); color: var(--on-harbour); border-color: var(--harbour); }
-.btnDark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.btnSm { min-height: 36px; padding: 0 14px; font: var(--type-label); border-radius: var(--r-btn); }
-.key { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 7px; background: var(--sunken); color: var(--ink); font: var(--type-label); }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--ds-panel); color: var(--ink); font: var(--type-label); }
+/* .chip.chipOn: two classes so the selected state also wins over the shared button layer when the chip carries data-btn. */
+.chip.chipOn { background: var(--ds-blue-soft); color: var(--ds-blue); position: relative; font-weight: 600; }
+.chip.chipOn::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; background: var(--ds-blue); }
+.key { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--sunken); color: var(--ink); font: var(--type-label); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }

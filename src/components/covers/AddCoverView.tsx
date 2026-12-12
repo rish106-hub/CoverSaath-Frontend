@@ -40,8 +40,13 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
   const [schedule, setSchedule] = useState<Slot>(emptySlot);
   const [holdingId, setHoldingId] = useState<string | null>(null);
   const [cands, setCands] = useState<Candidates | null>(null);
-  const [pick, setPick] = useState<Pick>(null);
+  const [chosen, setPick] = useState<Pick>(null);
+  // The cover-details step ended in a failure, so the plan step tells the person the details were not all read (never blocking).
+  const [detailsUnread, setDetailsUnread] = useState(false);
   const [else_, setElse] = useState(false);
+  // A lone candidate is the obvious choice: it counts as picked so the person does not tap twice. "Something else" opens search and drops it.
+  const lone = !else_ && cands?.candidates.length === 1 ? cands.candidates[0] : null;
+  const pick: Pick = chosen ?? (lone ? { candidateId: lone.candidateId, label: `${lone.insurerName} – ${lone.productName}` } : null);
   const [q, setQ] = useState("");
   const [found, setFound] = useState<{ productId: string; productName: string }[] | null>(null);
   const [done, setDone] = useState(false);
@@ -155,10 +160,19 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
   async function afterSchedule(r: { slot: Slot; holdingId: string | null }) {
     setSchedule(r.slot);
     if (r.slot.code === "CONSENT_REQUIRED") setConsent(false);
+    if (r.slot.code === "STRUCTURING_RESTART") setDetailsUnread(true);
     // The price is needed for the pay screen; if the first read of the slots failed, ask again now that the backend asked for payment.
     if (r.slot.code === "PAYMENT_REQUIRED" && slots === null) payments.slots().then(setSlots).catch(() => undefined);
     if (r.holdingId) {
       setHoldingId(r.holdingId);
+      // The adapter hides a failed cover-details step (the holding still comes from the reading), so the document's own note is read here.
+      const documentId = r.slot.documentId;
+      if (documentId) {
+        uploads.list().then((list) => {
+          const note = list.documents.find((d) => d.id === documentId)?.note;
+          if (note === "STRUCTURING_FAILED" || note === "STRUCTURING_PROVIDER_DOWN") setDetailsUnread(true);
+        }).catch(() => undefined);
+      }
       await loadCandidates(r.holdingId);
     }
   }
@@ -394,7 +408,7 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
               );
             })}
           </ol>
-          {schedule.status === "waiting" ? <p className={s.note}>Still working on it. A long policy can take a minute or two.</p> : null}
+          {schedule.status === "waiting" ? <p className={s.note}>Still reading your cover details. A long policy can take up to 5 minutes. You can leave this page; we keep reading.</p> : null}
           {pay.kind === "paid" ? <InlineStatus kind="ok">Paid. You can add your policy now.</InlineStatus> : null}
         </div>
       );
@@ -441,6 +455,7 @@ export function AddCoverView({ logoFiles = {} }: { logoFiles?: Record<string, st
       content = (
         <>
           {heading("Which plan is this?")}
+          {detailsUnread ? <p role="status" className={s.note}>We couldn&apos;t read all your cover details this time. You can carry on; you&apos;ll be able to check them later.</p> : null}
           {top && !else_ ? <p className={s.lead}>We think this is <b>{label(top)}</b>.</p> : <p className={s.lead}>Tell us which plan this is.</p>}
           {guesses.length > 0 && !else_ ? (
             <ul className={s.choices} role="radiogroup" aria-label="Plan choices">

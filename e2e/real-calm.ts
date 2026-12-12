@@ -368,7 +368,7 @@ const MOVE_LIMIT = 40;
 export async function expectMoves(page: Page, label: string, sink?: Sink): Promise<void> {
   await settle(page);
   const picked = await page.evaluate(({ selector, limit }) => {
-    const roots = [document.querySelector("main"), document.querySelector("#app-sidebar"), document.querySelector('[data-testid="page-subtabs"]'), document.querySelector('form[role="search"]')].filter((r): r is Element => r !== null);
+    const roots = [document.querySelector("main"), document.querySelector("#app-sidebar"), document.querySelector('[data-testid="space-nav"]'), document.querySelector('form[role="search"]')].filter((r): r is Element => r !== null);
     const seen = new Set<Element>();
     const byKind = new Map<string, HTMLElement[]>();
     for (const root of roots) {

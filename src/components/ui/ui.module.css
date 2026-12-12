@@ -3,16 +3,16 @@
   background: linear-gradient(90deg, var(--sunken) 0%, var(--line) 50%, var(--sunken) 100%);
   background-size: 200% 100%;
 }
-.block { border-radius: 14px; }
+.block { border-radius: 8px; }
 .root { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-.bar { height: 44px; width: 60%; border-radius: 14px; }
+.bar { height: 44px; width: 60%; border-radius: 8px; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .tile { height: 132px; }
 .wide { height: 220px; }
 .list { display: flex; flex-direction: column; gap: 8px; }
 .row { height: 56px; }
 .pills { display: flex; gap: 12px; }
-.pill { height: 40px; flex: 1; border-radius: 14px; }
+.pill { height: 40px; flex: 1; border-radius: 6px; }
 .panel { height: 120px; }
 @media (max-width: 560px) {
   .grid { grid-template-columns: 1fr; }

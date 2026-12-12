@@ -35,10 +35,10 @@ describe("app shell sidebar", () => {
     }
   });
 
-  it("highlights Covers on a nested policy route", () => {
+  it("highlights Policies on a nested policy route", () => {
     const { container } = shell("/policies/northstar-floater");
     const current = container.querySelector("aside [aria-current='page']");
-    expect(current?.textContent).toBe("Covers");
+    expect(current?.textContent).toBe("Policies");
   });
 
   it("skip link is the first focusable element and targets main", () => {
@@ -49,11 +49,13 @@ describe("app shell sidebar", () => {
     expect(container.querySelector("main#main-content")).not.toBeNull();
   });
 
-  it("page header shows sub-tabs of the place and no breadcrumb", () => {
+  it("page header shows the space h1 and its segmented nav, with no breadcrumb", () => {
     shell("/compare");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Money");
+    expect(screen.getByTestId("space-nav")).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Knowvia groups" })).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
-    expect(screen.getByRole("navigation", { name: "Money & tax" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Money" })).toBeInTheDocument();
   });
 });
 

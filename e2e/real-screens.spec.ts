@@ -111,7 +111,7 @@ test("my policies is calm at every laptop size", async ({ page }) => {
 test("policy page shows the header card and switches fact groups", async ({ page }) => {
   await asRealAccount(page);
   await page.goto("/policies/h1");
-  await expect(page.getByRole("heading", { name: "Example Health Plan 01", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Example Health Plan 01" })).toBeVisible();
   await expect(page.getByTestId("headlines").locator("li")).toHaveCount(3);
   await expect(page.getByRole("tab", { name: "Limits" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-panel="limits"]')).toBeVisible();
@@ -140,7 +140,7 @@ test("a group of nine facts pages at six", async ({ page }) => {
 /** Visits every tab of policy h1 (and page 2 of the nine-fact group) and measures each with `check`. */
 async function walkPolicyTabs(page: Page, prefix: string, screenName: string, check: (page: Page, label: string, sink?: Sink) => Promise<void>, found: Sink, expectedTitle: string): Promise<void> {
   await page.goto("/policies/h1");
-  await expect(page.getByRole("heading", { name: expectedTitle, level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: expectedTitle })).toBeVisible();
   for (const tab of POLICY_TABS) {
     await page.getByRole("tab", { name: tab }).click();
     const name = typeof tab === "string" ? tab : "Not found";
@@ -342,15 +342,15 @@ test("an unconfirmed payment offers Check again and no Pay button", async ({ pag
   expect(unhandled, "no call without a fixture or to the real checkout").toEqual([]);
 });
 
-test("home with one policy shows the focal card, the policy and the ask card", async ({ page }) => {
+test("home with one policy shows the focal card and the policy, with no ask card", async ({ page }) => {
   await asRealAccount(page, { policies: 1 });
   await page.goto("/home");
   await expect(page.getByTestId("today-focal")).toBeVisible();
   await expect(page.getByTestId("home-cover")).toHaveCount(0);
   await expect(page.getByTestId("home-policy")).toHaveCount(1);
-  await expect(page.getByText("Ask about your cover").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "What are my waiting periods?" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "What does my policy not cover?" })).toBeVisible();
+  // The only "Ask about your cover" left on Today is the focal card's own heading; the cards row has no Ask card.
+  await expect(page.getByTestId("today-focal").getByText("Ask about your cover")).toHaveCount(1);
+  await expect(page.getByText("Ask about your cover")).toHaveCount(1);
   await expect(page.getByText("Your next step")).toHaveCount(0);
   await expect(page.getByTestId("home-next")).toHaveCount(0);
   await shot(page, "home-one-policy");

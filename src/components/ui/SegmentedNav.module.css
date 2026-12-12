@@ -1,0 +1,12 @@
+.track { display: inline-flex; gap: 4px; padding: 4px; max-width: 100%; overflow-x: auto; border-radius: 8px; background: var(--ds-panel); }
+.item, .on { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 0 12px; border-radius: 6px; font: var(--type-button); white-space: nowrap; text-decoration: none; color: var(--ds-text-2); }
+.item:hover { background: var(--ds-panel-hover); color: var(--ds-text); }
+/* Selected: weight and a 2px blue underline carry the state, so it never rests on hue alone (WCAG 1.4.1). */
+.on { background: var(--ds-blue-soft); color: var(--ds-blue); position: relative; font-weight: 600; }
+.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--ds-blue); }
+.item:focus-visible, .on:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
+@media (pointer: coarse) { .item, .on { height: 44px; } }
+/* Phones: tabs wrap onto a second row instead of scrolling, so no tab ever rests cut off at the edge (WCAG 1.4.10 reflow). Scroll-snap was rejected: it left tabs part-visible. */
+@media (max-width: 599px) {
+  .track { display: flex; flex-wrap: wrap; width: 100%; overflow-x: visible; }
+}

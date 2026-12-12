@@ -50,7 +50,7 @@ test("declarations and money saves a premium", async ({ page }) => {
   await finishSetup(page);
   await page.getByRole("link", { name: "See what we found" }).click();
   await page.getByRole("link", { name: "Declarations and money" }).first().click();
-  await expect(page.getByRole("heading", { name: "Declarations and money" })).toBeVisible();
+  await expect(page).toHaveURL(/\/covers\/declarations/);
   await page.getByLabel("Amount in rupees").fill("18,500");
   await page.getByRole("button", { name: "Save premium" }).click();
   await expect(page.getByText("Premium saved.")).toBeVisible();

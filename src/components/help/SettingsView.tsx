@@ -8,9 +8,9 @@ import { SaveState } from "@/components/ui/SaveState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAutosave } from "@/lib/use-autosave";
 import { SectionHeading } from "@/components/type";
-import { Segmented, Switch } from "@/components/ui";
+import { Switch } from "@/components/ui";
 import { SwSoonTile } from "@/components/sw/SwSoonTile";
-import { useTheme } from "@/components/theme";
+import { ThemeControl, THEME_KEY, useTheme } from "@/components/theme";
 import { useMe, invalidateMe } from "@/components/shell";
 import { isLowCapacity } from "@/lib/capability";
 import { useSingleFlight } from "@/lib/use-single-flight";
@@ -33,7 +33,7 @@ const DEFAULTS: Prefs = {
 export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: ReactNode } }) {
   const [p, setP] = useState<Prefs>(DEFAULTS);
   const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
-  const { theme, setTheme } = useTheme();
+  const { pref, setTheme } = useTheme();
   const { state: me } = useMe();
   const router = useRouter();
   const out = useSingleFlight();
@@ -58,7 +58,7 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
       (saved) => {
         const next = saved ? { ...DEFAULTS, ...saved } : DEFAULTS;
         setP(next);
-        if (saved && saved.theme !== document.documentElement.getAttribute("data-theme")) setTheme(saved.theme, { persist: false });
+        if (saved && saved.theme !== (localStorage.getItem(THEME_KEY) ?? "system")) setTheme(saved.theme, { persist: false });
         setLoad("ready");
       },
       () => setLoad("failed"),
@@ -78,7 +78,7 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
     sv.push(next);
   };
   // The theme can also change from the header toggle, so it is always read from the live theme, not from the loaded copy.
-  const cur: Prefs = { ...p, theme };
+  const cur: Prefs = { ...p, theme: pref };
   const set = <K extends keyof Prefs>(k: K, v: Prefs[K]) => change({ ...cur, [k]: v });
   const locked = load !== "ready";
 
@@ -93,29 +93,17 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
         ) : null}
         <SaveState status={sv.status} onRetry={sv.retry} />
       </div>
-      <SectionHeading title="Connected sources">
-        <SwSoonTile title="Connect DigiLocker, Gmail and ABHA" line="Pull your policy documents and premium receipts in by yourself." />
-      </SectionHeading>
-
-      <SectionHeading title="Notifications">
-        <SwSoonTile title="Reminders" line="Renewal and tax-date reminders by email or WhatsApp." />
-      </SectionHeading>
-
-      <SectionHeading title="Sharing">
-        <SwSoonTile title="Share with family" line="Let a family member see the policies you choose." />
-      </SectionHeading>
-
-      <SectionHeading title="Voice and display">
+      <SectionHeading title="Display">
         <div className={s.rows}>
+          <div className={cx(s.row, s.plain)}>
+            <span><span className={s.name}>Theme</span><span className={ui.small}>Light, dark or your device setting</span></span>
+            <fieldset className={s.hit} disabled={locked}>
+              <ThemeControl persist={false} onChange={(t) => change({ ...cur, theme: t })} />
+            </fieldset>
+          </div>
           <div className={cx(s.row, s.plain)}>
             <span><span className={s.name}>Reduce motion</span><span className={ui.small}>Fades only, no movement</span></span>
             <fieldset className={s.hit} disabled={locked}><Switch checked={p.reduced} label="Reduce motion" onChange={(v) => set("reduced", v)} /></fieldset>
-          </div>
-          <div className={cx(s.row, s.plain)}>
-            <span><span className={s.name}>Theme</span><span className={ui.small}>Light or dark</span></span>
-            <fieldset className={s.hit} disabled={locked}>
-              <Segmented label="Theme" options={["Light", "Dark"]} value={theme === "dark" ? "Dark" : "Light"} onChange={(l) => { const id = l === "Dark" ? "dark" : "light"; setTheme(id, { persist: false }); change({ ...cur, theme: id }); }} />
-            </fieldset>
           </div>
         </div>
       </SectionHeading>
@@ -136,6 +124,14 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
             </span>
             <Link href="/settings/data" className="k-btn k-btn--sm">Open</Link>
           </div>
+        </div>
+      </SectionHeading>
+
+      <SectionHeading title="Connections">
+        <div className={s.soonGrid}>
+          <SwSoonTile title="Connect DigiLocker, Gmail and ABHA" line="Pull your policy documents and premium receipts in by yourself." />
+          <SwSoonTile title="Reminders" line="Renewal and tax-date reminders by email or WhatsApp." />
+          <SwSoonTile title="Share with family" line="Let a family member see the policies you choose." />
         </div>
       </SectionHeading>
     </div>

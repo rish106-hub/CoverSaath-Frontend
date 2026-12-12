@@ -10,8 +10,7 @@
   {
     "file": "src/components/covers/wizard.module.css",
     "rules": [
-      "type-size",
-      "type-weight"
+      "type-size"
     ]
   }
 ]

@@ -6,7 +6,7 @@ import { MotionRoot } from "@/components/ui/MotionRoot";
 import "@/styles/globals.css";
 
 const newsreader = Newsreader({ subsets: ["latin", "latin-ext"], variable: "--font-newsreader", weight: ["400", "500", "600"], display: "swap" });
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geist = Geist({ subsets: ["latin", "latin-ext"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 const sourceSans = Source_Sans_3({ subsets: ["latin", "latin-ext"], variable: "--font-source-sans", weight: ["500", "600", "700"], display: "swap" });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", weight: ["400", "500", "600"], display: "swap" });

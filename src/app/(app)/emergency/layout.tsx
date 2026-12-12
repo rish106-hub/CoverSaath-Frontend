@@ -3,5 +3,5 @@
 import styles from "./emergency.module.css";
 
 export default function EmergencyLayout({ children }: { children: React.ReactNode }) {
-  return <div className={styles.root}>{children}</div>;
+  return <div className={styles.root} data-route="emergency">{children}</div>;
 }

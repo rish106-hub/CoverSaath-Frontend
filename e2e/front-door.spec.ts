@@ -87,7 +87,7 @@ test("F10 keyboard order: theme, sample chips, Google, Microsoft, Apple, trial",
   await page.goto("/");
   const order = [
     page.getByRole("button", { name: "Day theme" }),
-    page.getByRole("button", { name: "Dusk theme" }),
+    page.getByRole("button", { name: "Dark theme" }),
     page.getByRole("button", { name: "Maa" }),
     page.getByRole("button", { name: "Papa" }),
     page.getByRole("button", { name: "You" }),

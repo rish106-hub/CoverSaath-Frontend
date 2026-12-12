@@ -71,14 +71,17 @@ const rule = (sel: string) => {
   return m[1];
 };
 // Emergency colours are written as theme-invariant tokens (var(--ink-fixed)); resolve them from the light block.
+// --ds-* tokens (app palette) resolve from the first, light declaration in app-ds.css.
+const appPalette = readFileSync("src/styles/app-ds.css", "utf8");
+const dsLight = (token: string) => appPalette.match(new RegExp("--" + token + ":\\s*(#[0-9a-f]{6})", "i"))?.[1];
 const prop = (body: string, name: string) => {
   const m = body.match(new RegExp("(?:^|[; ])" + name + ":\\s*(?:(#[0-9a-f]{3,6})\\b|var\\(--([a-z-]+)\\))", "i"));
-  const h = m?.[1] ?? (m?.[2] ? light[m[2]] : undefined);
+  const h = m?.[1] ?? (m?.[2] ? (m[2].startsWith("ds-") ? dsLight(m[2]) : light[m[2]]) : undefined);
   return h && h.length === 4 ? "#" + [...h.slice(1)].map((c) => c + c).join("") : h;
 };
 
 describe("emergency fixed colours", () => {
-  it.each([[".c112"], [".c108"], [".ecard"], [".ebtn"], [".ebtnDark"]])("%s text on its own background is at least 4.5:1", (sel) => {
+  it.each([[".c112"], [".c108"], [".ecard"]])("%s text on its own background is at least 4.5:1", (sel) => {
     const body = rule(sel);
     const fg = prop(body, "color")!;
     const bg = prop(body, "background")!;

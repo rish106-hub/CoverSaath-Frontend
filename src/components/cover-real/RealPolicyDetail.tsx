@@ -7,7 +7,6 @@ import { Card, Signal, Tabs } from "@/components/ui";
 import { InsurerTile } from "@/components/logos";
 import { insurerSlugForName } from "@/components/logos/insurer-names";
 import { GROUP_ORDER, groupOf } from "@/components/covers/format";
-import { labelOf } from "@/lib/fact-labels";
 import { ClaimPrep } from "./ClaimPrep";
 import { LinkedDocuments } from "./LinkedDocuments";
 import { MemoryDocument } from "./MemoryDocument";
@@ -56,9 +55,9 @@ function GroupPanel({ id, hidden, facts }: { id: string; hidden: boolean; facts:
       <ul className={p.rows}>{facts.slice(at * perPage, at * perPage + perPage).map((f) => <FactRow key={f.key} f={f} />)}</ul>
       {facts.length > perPage ? (
         <div className={p.pager}>
-          <button type="button" className={p.outline} data-ctl="outline" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
+          <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>
           <p className={p.pageText} role="status">Page {at + 1} of {pages}</p>
-          <button type="button" className={p.outline} data-ctl="outline" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
+          <button type="button" data-btn="secondary" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>Next</button>
         </div>
       ) : null}
     </div>
@@ -103,7 +102,6 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
   const hasTerms = policy.stage === "needs_review" || policy.stage === "ready";
   const tabs = [
     ...groups.map((g) => ({ id: tabIdOf(g.label), label: g.label })),
-    ...(policy.notFound > 0 ? [{ id: "not-found", label: `Not found (${policy.notFound})` }] : []),
     ...(hasTerms ? [{ id: "terms", label: "Insurer terms" }] : []),
   ];
   // The first tab starts selected. A refresh can drop the tab the person is on (for example a group that no longer has facts); fall back to the first tab.
@@ -116,18 +114,13 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
         <Card className={p.headerCard}>
           {headerSlug && policy.insurer ? <InsurerTile slug={headerSlug} name={policy.insurer} files={logoFiles} size={32} /> : null}
           {policy.insurer ? <Signal kind="ok">{policy.insurer}</Signal> : null}
-          <h1 className={p.name}>{policy.title}</h1>
+          <h2 className={p.name}>{policy.title}</h2>
           {policy.headlines.length > 0 ? <HeadlineRow policy={policy} /> : null}
         </Card>
         {tabs.length > 0 ? (
           <>
             <Tabs label="Policy sections" tabs={tabs} value={active} onChange={setSelected} />
             {groups.map((g) => <GroupPanel key={g.label} id={tabIdOf(g.label)} hidden={active !== tabIdOf(g.label)} facts={g.facts} />)}
-            {policy.notFound > 0 ? (
-              <div role="tabpanel" data-panel="not-found" className={p.panel} hidden={active !== "not-found"}>
-                <ul className={p.missing}>{policy.notFoundKeys.map((k) => <li key={k}>{labelOf(k)}</li>)}</ul>
-              </div>
-            ) : null}
             {hasTerms ? (
               <div role="tabpanel" data-panel="terms" className={`${p.panel} ${p.terms}`} hidden={active !== "terms"}>
                 <MemoryDocument holdingId={policy.id} />
@@ -144,7 +137,7 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
         <LinkedDocuments holdingId={policy.id} onChanged={reload} />
         <ClaimPrep holdingId={policy.id} />
         <Link className={`${p.cta} ${p.wide}`} data-ctl="primary" href={`/chat?holding=${encodeURIComponent(policy.id)}`}>Ask about this policy</Link>
-        <Link className={`${p.outline} ${p.wide}`} data-ctl="outline" href="/policies">All policies</Link>
+        <Link className={p.wide} data-btn="secondary" href="/policies">All policies</Link>
       </div>
     </div>
   );

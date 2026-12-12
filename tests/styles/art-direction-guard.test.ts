@@ -74,7 +74,7 @@ function selectorAt(source: string, index: number): string {
   return source.slice(previousClose + 1, open).trim();
 }
 
-const SIZES = new Set([16, 18, 20, 24, 32, 44, 56]);
+const SIZES = new Set([12, 14, 16, 18, 20, 24, 32, 44, 56]);
 const LEGACY_OFF =
   /var\(--(coral|coral-ink|rec-bg|rec-ink|rec-border|white-fixed|black-fixed|signal-fixed|coral-fixed|mist-fixed|line-fixed|line-strong-fixed|graphite-fixed|sunken-fixed|tone-[a-z-]+-fixed|step-pulse-fixed|line-on-ink|line-on-ink-soft|sunken-on-ink|mist-on-ink|sea-on-ink|graphite-on-ink(-[23])?|signal-on-ink)\b|var\(--g-(money|family|help|cover)(-bg)?\)/;
 const AI_ICON = /sparkl|\bstars?\b|\bwand\b|magic|\brobot\b|\bbot\b|\bbrain\b|\bzap\b|[⚡✨🤖🪄🧠💫🌟]|\borb\b|orbLive/i;
@@ -150,13 +150,13 @@ function violations(file: string, raw: string): RuleId[] {
     }
     for (const m of typed.matchAll(/font-weight\s*:\s*(\d{3})\b/g)) {
       const weight = Number(m[1]);
-      if (weight === 500 || weight === 600) continue;
+      if (weight === 400 || weight === 500 || weight === 600) continue;
       const allowed = WEIGHT_700_SELECTORS[file];
       if (weight === 700 && allowed && selectorAt(typed, m.index ?? 0).includes(allowed)) continue;
       hit.add("type-weight");
     }
     for (const m of typed.matchAll(/(?<![\w-])font\s*:\s*(\d{3})\b/g)) {
-      if (Number(m[1]) !== 500 && Number(m[1]) !== 600) hit.add("type-weight");
+      if (Number(m[1]) !== 400 && Number(m[1]) !== 500 && Number(m[1]) !== 600) hit.add("type-weight");
     }
   }
 

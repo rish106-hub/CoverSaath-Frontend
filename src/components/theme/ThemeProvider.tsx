@@ -4,11 +4,24 @@ import { adapters } from "@/adapters";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Theme = "light" | "dark";
+/** What the person chose. "system" follows the OS setting and is never the resolved `theme`. */
+export type ThemePref = Theme | "system";
 export const THEME_KEY = "knowvia-theme";
 
 /** `persist: false` is for a caller that saves the theme itself (the Settings page, which shows the save state). */
-type Ctx = { theme: Theme; setTheme: (t: Theme, opts?: { persist?: boolean }) => void; toggle: () => void };
-const ThemeContext = createContext<Ctx>({ theme: "light", setTheme: () => {}, toggle: () => {} });
+type Ctx = {
+  theme: Theme;
+  pref: ThemePref;
+  setTheme: (p: ThemePref, opts?: { persist?: boolean }) => void;
+  toggle: () => void;
+};
+const ThemeContext = createContext<Ctx>({ theme: "light", pref: "system", setTheme: () => {}, toggle: () => {} });
+
+// jsdom and old browsers have no matchMedia: "system" then resolves to light, the same fallback as themeInitScript.
+function osDarkQuery(): MediaQueryList | null {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+}
+const resolveTheme = (p: ThemePref): Theme => (p === "system" ? (osDarkQuery()?.matches ? "dark" : "light") : p);
 
 /**
  * Inline script run before paint so the stored theme applies with no flash. With nothing stored
@@ -18,28 +31,53 @@ export const themeInitScript = `try{var t=localStorage.getItem("${THEME_KEY}");i
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
+  const [pref, setPrefState] = useState<ThemePref>("system");
 
   useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    // Sync React state with what the init script applied before paint.
+    // Sync React state with what the init script applied before paint. This never calls setTheme, so mounting
+    // neither changes data-theme nor saves anything.
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(THEME_KEY);
+    } catch {
+      /* storage unavailable: treat as no stored choice */
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (current === "dark") setThemeState("dark");
+    setPrefState(stored === "light" || stored === "dark" || stored === "system" ? stored : "system");
+    if (document.documentElement.getAttribute("data-theme") === "dark") setThemeState("dark");
   }, []);
 
-  const setTheme = useCallback((t: Theme, opts?: { persist?: boolean }) => {
-    setThemeState(t);
-    document.documentElement.setAttribute("data-theme", t);
+  // While the choice is System, the page follows the OS setting live.
+  useEffect(() => {
+    if (pref !== "system") return;
+    const mql = osDarkQuery();
+    if (!mql) return;
+    const follow = () => {
+      const next: Theme = mql.matches ? "dark" : "light";
+      setThemeState(next);
+      document.documentElement.setAttribute("data-theme", next);
+    };
+    mql.addEventListener("change", follow);
+    return () => mql.removeEventListener("change", follow);
+  }, [pref]);
+
+  const setTheme = useCallback((p: ThemePref, opts?: { persist?: boolean }) => {
+    const resolved = resolveTheme(p);
+    setPrefState(p);
+    setThemeState(resolved);
+    document.documentElement.setAttribute("data-theme", resolved);
     try {
-      localStorage.setItem(THEME_KEY, t);
+      localStorage.setItem(THEME_KEY, p);
     } catch {
       /* storage unavailable: theme still applies for this visit */
     }
     // localStorage above is only a cache that avoids a flash; the stored preference is the backend's. Signed out: nothing to save.
-    if (opts?.persist !== false) adapters.preferences.update({ theme: t }).catch(() => undefined);
+    if (opts?.persist !== false) adapters.preferences.update({ theme: p }).catch(() => undefined);
   }, []);
 
+  // The "t" shortcut always lands on an explicit light or dark, the opposite of what is showing now.
   const toggle = useCallback(() => setTheme(theme === "dark" ? "light" : "dark"), [theme, setTheme]);
-  const value = useMemo(() => ({ theme, setTheme, toggle }), [theme, setTheme, toggle]);
+  const value = useMemo(() => ({ theme, pref, setTheme, toggle }), [theme, pref, setTheme, toggle]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

@@ -5,7 +5,7 @@ test.use({ channel: "chrome" });
 // App shell: a six-space rail, one row of sub-tabs where a space has them, a labelled Ask button in the top bar, Saathi bottom-right,
 // and the same six links as a bottom bar under 1024px. Runs against the mock adapter server started by playwright.config.ts.
 
-const SPACES = ["Today", "Covers", "Family", "Money & tax", "Help", "You"];
+const SPACES = ["Today", "Policies", "Family", "Money", "Help", "You"];
 
 async function railPlaces(page: Page): Promise<string[]> {
   return page.getByRole("navigation", { name: "Knowvia sections" }).getByRole("link").allInnerTexts();
@@ -28,17 +28,20 @@ async function shellRegions(page: Page) {
   });
 }
 
-test("E1 subtabs shown at 1280 on a page that has them", async ({ page }) => {
+test("E1 segmented nav shown at 1280 under the one h1 of a space that has pages", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/policies");
-  const tabs = page.getByTestId("page-subtabs");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Policies");
+  const tabs = page.getByTestId("space-nav");
   await expect(tabs).toBeVisible();
   await expect(tabs.getByRole("link", { name: "All policies" })).toHaveAttribute("aria-current", "page");
   await expect(tabs.getByRole("link", { name: "Health details" })).toBeVisible();
-  // Today has no sub-tabs, so the row is not drawn there.
+  // Today has no segments, so the row is not drawn there; its h1 is still the rail label.
   await page.goto("/home");
   await expect(page.getByRole("navigation", { name: "Knowvia sections" })).toBeVisible();
-  await expect(page.getByTestId("page-subtabs")).toHaveCount(0);
+  await expect(page.getByTestId("space-nav")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Today");
 });
 
 test("under 1024px the rail becomes a bottom bar with six large targets", async ({ page }) => {
@@ -110,11 +113,13 @@ test("E7 six spaces, Saathi clear of content at 1280", async ({ page }) => {
       .toBeLessThanOrEqual(saathiTop);
     const r = await shellRegions(page);
     expect(r.rail.right, `${route} rail left of the page`).toBeLessThanOrEqual(r.page.left);
-    // Sub-tabs sit in the top bar, above the page, on the spaces that have them.
-    const tabs = page.getByTestId("page-subtabs");
+    // The segmented nav sits directly under the h1, at the top of the page, on the spaces that have them.
+    await expect(page.getByRole("heading", { level: 1 }), `${route} one h1`).toHaveCount(1);
+    const tabs = page.getByTestId("space-nav");
     if (await tabs.count()) {
-      const box = (await tabs.boundingBox()) as { y: number; height: number };
-      expect(box.y + box.height, `${route} sub-tabs above the page`).toBeLessThanOrEqual(r.page.top + 1);
+      const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox()) as { y: number; height: number };
+      const box = (await tabs.boundingBox()) as { y: number };
+      expect(box.y, `${route} segmented nav under the h1`).toBeGreaterThanOrEqual(h1.y + h1.height - 1);
     }
   }
 });
@@ -135,7 +140,7 @@ test("H9 keyboard: the skip link leads through six spaces to Ask a question; sla
   }
   await page.getByTestId("topbar-ask").focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("group", { name: "Colour theme" }).getByRole("button").first()).toBeFocused();
+  await expect(page.getByRole("group", { name: "Theme" }).getByRole("button").first()).toBeFocused();
   await page.locator("body").click({ position: { x: 700, y: 400 } });
   await page.keyboard.press("/");
   const dialog = page.getByRole("dialog", { name: "Ask Knowvia" });

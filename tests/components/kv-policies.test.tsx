@@ -133,7 +133,7 @@ describe("My policies list (R3e.2)", () => {
   it("loading, error and empty list states are unchanged", async () => {
     vi.spyOn(backendCovers, "holdingsView").mockReturnValue(new Promise(() => {}));
     const loading = render(<RealPolicies />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("My policies");
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
     expect(screen.queryByTestId("policy-count")).toBeNull();
     expect(screen.queryByTestId("policy-card")).toBeNull();
     loading.unmount();
@@ -157,7 +157,7 @@ describe("Policy detail (R3e.3)", () => {
     render(<RealPolicyDetail id="h1" />);
     await screen.findByRole("tablist", { name: "Policy sections" });
     expect(screen.queryByRole("tab", { name: "At a glance" })).toBeNull();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Example Health Plan 01");
+    expect(screen.getByRole("heading", { level: 2, name: "Example Health Plan 01" })).toBeInTheDocument();
     expect(screen.getByTestId("pending-conflicts")).toHaveTextContent("One detail needs your decision");
     const headlines = screen.getByTestId("headlines");
     expect(within(headlines).getAllByRole("listitem")).toHaveLength(3);
@@ -174,7 +174,7 @@ describe("Policy detail (R3e.3)", () => {
     stub([holding("h1")], { facts: [fact("sum_insured", "money"), fact("room_rent_limit", "limits"), fact("waiting_initial", "waiting")], unknownKeys: ["waiting_specific_0"] });
     render(<RealPolicyDetail id="h1" />);
     await screen.findByRole("tablist", { name: "Policy sections" });
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Limits", "Waiting", "Money", "Not found (1)", "Insurer terms"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Limits", "Waiting", "Money", "Insurer terms"]);
   });
 
   it("choosing a group tab shows its facts and hides the others", async () => {
@@ -203,23 +203,13 @@ describe("Policy detail (R3e.3)", () => {
     expect(within(limits).getByRole("status")).toHaveTextContent("Page 2 of 2");
   });
 
-  it("Not found tab shows the count and the labels", async () => {
-    const unknownKeys = ["waiting_specific_0", "waiting_specific_1"];
-    stub([holding("h1")], { unknownKeys });
-    const { container } = render(<RealPolicyDetail id="h1" />);
-    fireEvent.click(await screen.findByRole("tab", { name: "Not found (2)" }));
-    const missing = panel(container, "not-found");
-    expect(missing.hidden).toBe(false);
-    expect(within(missing).getAllByRole("listitem").map((li) => li.textContent)).toEqual(unknownKeys.map((k) => labelOf(k)));
-  });
-
   it("Insurer terms tab appears only when the policy is ready or needs review", async () => {
     const cases: [HoldingView["status"], boolean][] = [["ready", true], ["conflicts", true], ["uploaded", false], ["insurer_pending", false]];
     for (const [status, shown] of cases) {
       stub([holding("h1", status)]);
       render(<RealPolicyDetail id="h1" />);
       // Without facts a policy that is still being read has no tab at all, so wait for the page itself.
-      await screen.findByRole("heading", { level: 1 });
+      await screen.findAllByRole("heading", { level: 2 });
       expect(screen.queryByRole("tab", { name: "Insurer terms" }) !== null, status).toBe(shown);
       cleanup();
       vi.restoreAllMocks();
@@ -246,7 +236,7 @@ describe("Policy detail (R3e.3)", () => {
   it("detail header links to all policies and to ask about this policy", async () => {
     stub([holding("h1")]);
     render(<RealPolicyDetail id="h1" />);
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Example Health Plan 01");
+    expect(await screen.findByRole("heading", { level: 2, name: "Example Health Plan 01" })).toBeInTheDocument();
     expect(screen.getByText("Example Insurer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "All policies" })).toHaveAttribute("href", "/policies");
     const ask = screen.getByRole("link", { name: "Ask about this policy" });
