@@ -4,6 +4,8 @@ import { useBackend } from "./mode";
 import { isDemoSession } from "./demo";
 import { realAdapters } from "./real";
 import { modeFromSource, resetSessionMode, resolveSessionMode, setSessionMode } from "./session-mode";
+import { resetUserDataCache } from "./user-data";
+import { clearSessionScreenState } from "@/lib/session-screen-state";
 
 // Adapter set per session. Under test or NEXT_PUBLIC_ADAPTERS=mock everything is mock (as before). Otherwise the one demo
 // session (demo@demo.com) gets the mock set and every other account gets the real set: real backend adapters, and honest
@@ -66,6 +68,8 @@ export function buildAdapters(demo: Adapters = mockAdapters, real: Adapters = re
         await access.signOut();
       } finally {
         resetSessionMode();
+        resetUserDataCache();
+        clearSessionScreenState();
       }
     },
   };
@@ -73,7 +77,11 @@ export function buildAdapters(demo: Adapters = mockAdapters, real: Adapters = re
     async me() {
       const me = await real.household.me();
       if (me) setSessionMode(modeFromSource(me.source));
-      else resetSessionMode();
+      else {
+        resetSessionMode();
+        resetUserDataCache();
+        clearSessionScreenState();
+      }
       return me;
     },
     household: () => household.household(),

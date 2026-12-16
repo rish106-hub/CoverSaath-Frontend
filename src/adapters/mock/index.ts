@@ -4,6 +4,8 @@ import { delay } from "./delay";
 import { mockCoverProfile, mockProfile } from "./profile";
 import { mockSetup } from "./setup";
 import { mockPreferences, mockOnboarding } from "./user-data";
+import { resetUserDataCache } from "../user-data";
+import { clearSessionScreenState } from "@/lib/session-screen-state";
 import { mockReference } from "./reference";
 import { mockEvidence } from "./evidence";
 import { mockCovers } from "./covers";
@@ -34,6 +36,8 @@ export const mockAdapters: Adapters = {
     },
     signOut: async () => {
       signedInName = null;
+      resetUserDataCache();
+      clearSessionScreenState();
     },
   },
   household: {
