@@ -29,7 +29,7 @@ export function HomeGreeting({ size = "page" }: { size?: "page" | "line" }) {
   const greetingText = state.status === "loading" || !settled ? (
     <>
       <span className="sr-only">{"Loading"}</span>
-      <ShimmerBlock style={{ height: size === "line" ? 28 : 48, maxWidth: 420 }} />
+      <ShimmerBlock as="span" style={{ height: size === "line" ? 28 : 48, maxWidth: 420 }} />
     </>
   ) : state.status === "ready" ? `${hello}, ${first}.` : `${hello}.`;
   return (

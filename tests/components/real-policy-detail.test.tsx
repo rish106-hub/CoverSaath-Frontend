@@ -82,3 +82,30 @@ describe("policy header insurer logo", () => {
     expect(screen.getByText("HDFC ERGO General Insurance Company Ltd.")).toBeTruthy();
   });
 });
+
+describe("pager isolation and search placeholder", () => {
+  it("keeps the pagination footer outside the rows scroll wrapper and uses concise search placeholder", async () => {
+    const manyLimits = [
+      fact("sum_insured", { amountMinor: 150000000, currency: "INR" }, "paise", "limits"),
+      fact("room_rent_limit", { text: "Single private room" }, null, "limits"),
+      fact("sub_limit", { text: "None" }, null, "limits"),
+      fact("deductible", { amountMinor: 0, currency: "INR" }, "paise", "limits"),
+      fact("copay_percent", 0, "percent", "limits"),
+      fact("pre_hospitalisation_days", { days: 60, original: "60 days" }, "days", "cover"),
+      fact("post_hospitalisation_days", { days: 90, original: "90 days" }, "days", "cover"),
+      fact("clause_ayush", { text: "Covered" }, null, "cover"),
+      fact("clause_restoration", { text: "Once a year" }, null, "cover"),
+    ];
+    const { container } = setup(manyLimits, []);
+    await screen.findByText("Example Health Plan 01");
+    const panel = container.querySelector('[role="tabpanel"][data-panel="limits"]');
+    expect(panel).not.toBeNull();
+    const list = panel!.querySelector("ul");
+    const rowsWrap = list?.parentElement;
+    expect(rowsWrap).not.toBe(panel);
+    const pager = screen.getByRole("button", { name: "Next" }).parentElement;
+    expect(pager?.parentElement).toBe(panel);
+    expect(rowsWrap?.contains(pager ?? null)).toBe(false);
+    expect(screen.getByPlaceholderText("e.g. waiting period")).toBeTruthy();
+  });
+});

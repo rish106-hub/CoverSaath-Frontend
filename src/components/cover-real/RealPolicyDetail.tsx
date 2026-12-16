@@ -51,8 +51,10 @@ function GroupPanel({ id, hidden, facts }: { id: string; hidden: boolean; facts:
   // A taller or shorter panel changes the page size under the current page; clamp instead of showing an empty page.
   const at = Math.min(page, pages - 1);
   return (
-    <div ref={panelRef} role="tabpanel" data-panel={id} className={`${p.panel} ${p.groupPanel}`} hidden={hidden}>
-      <ul className={p.rows}>{facts.slice(at * perPage, at * perPage + perPage).map((f) => <FactRow key={f.key} f={f} />)}</ul>
+    <div role="tabpanel" data-panel={id} className={`${p.panel} ${p.groupPanel}`} hidden={hidden}>
+      <div ref={panelRef} className={p.rowsWrap}>
+        <ul className={p.rows}>{facts.slice(at * perPage, at * perPage + perPage).map((f) => <FactRow key={f.key} f={f} />)}</ul>
+      </div>
       {facts.length > perPage ? (
         <div className={p.pager}>
           <button type="button" data-btn="secondary" disabled={at === 0} onClick={() => setPage(at - 1)}>Back</button>

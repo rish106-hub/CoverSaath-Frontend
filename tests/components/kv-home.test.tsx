@@ -142,4 +142,30 @@ describe("Home (R3d)", () => {
     expect(container.textContent).not.toMatch(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/);
     expect(container.querySelector(".k-no-fade")).not.toBeNull();
   });
+
+  it("HomeGreeting loading state with size=line renders a span shimmer inside <p> with zero div descendants", () => {
+    const prev = me.state;
+    me.state = { status: "loading" };
+    try {
+      const { container } = render(<HomeGreeting size="line" />);
+      const p = container.querySelector("p");
+      expect(p).not.toBeNull();
+      expect(p?.querySelectorAll("div")).toHaveLength(0);
+      expect(p?.querySelector('span[aria-hidden="true"]')).not.toBeNull();
+    } finally {
+      me.state = prev;
+    }
+  });
+
+  it("RealHome renders insurer logo when logoFiles matches and falls back otherwise", async () => {
+    const SLUG = "hdfc-ergo-general-insurance-company-ltd";
+    const hdfc = holding("h1", { ...WITH_SUM, insurerName: "HDFC ERGO General Insurance Company Ltd." });
+    const other = holding("h2", WITH_SUM);
+    stub([hdfc, other]);
+    render(<RealHome logoFiles={{ [SLUG]: `insurer-${SLUG}.svg` }} />);
+    const cards = await screen.findAllByTestId("home-policy");
+    expect(cards[0].querySelector("img")?.getAttribute("src")).toBe(`/logos/insurer-${SLUG}.svg`);
+    expect(cards[1].querySelector("img")).toBeNull();
+    expect(cards[1]).toHaveTextContent("E");
+  });
 });

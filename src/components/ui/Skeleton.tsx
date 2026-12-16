@@ -7,9 +7,11 @@ export type SkeletonShape = "bento" | "list" | "chat";
 
 const cx = (...names: Array<string | false>) => names.filter(Boolean).join(" ");
 
-/** One shimmering block. Decorative, so hidden from assistive tech. */
-export function ShimmerBlock({ className, style }: { className?: string; style?: CSSProperties }) {
-  return <div aria-hidden className={cx(ui.shimmer, ui.block, className ?? false)} style={style} />;
+/** One shimmering block. Decorative, so hidden from assistive tech. Supports inline span rendering inside text containers like <p> or <h1>. */
+export function ShimmerBlock({ className, style, as = "div" }: { className?: string; style?: CSSProperties; as?: "div" | "span" }) {
+  const Tag = as;
+  const mergedStyle = as === "span" ? { display: "inline-block", width: "100%", ...style } : style;
+  return <Tag aria-hidden className={cx(ui.shimmer, ui.block, className ?? false)} style={mergedStyle} />;
 }
 
 export function Skeleton({ shape }: { shape: SkeletonShape }) {
