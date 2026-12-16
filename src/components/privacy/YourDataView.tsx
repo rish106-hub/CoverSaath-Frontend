@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { adapters } from "@/adapters";
 import { ANALYTICS_CONSENT_EVENT, memberPrivacy } from "@/adapters/privacy";
 import type { MemberRecord } from "@/adapters/scenarios";
+import { resetSessionMode } from "@/adapters/session-mode";
+import { resetUserDataCache } from "@/adapters/user-data";
+import { clearSessionScreenState } from "@/lib/session-screen-state";
 import { SwButton, SwChip } from "@/components/sw";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { SectionHeading } from "@/components/type";
@@ -167,6 +170,9 @@ export function YourDataView() {
         setConfirming(false);
         return;
       }
+      resetUserDataCache();
+      resetSessionMode();
+      clearSessionScreenState();
       invalidateMe();
       router.push("/");
     });

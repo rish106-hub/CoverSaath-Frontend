@@ -12,13 +12,16 @@ import { resetMockPrivacy } from "@/adapters/mock/privacy";
 import { backendPrivacy, memberPrivacy } from "@/adapters/privacy";
 import { YourDataView } from "@/components/privacy/YourDataView";
 import { PRIVACY_CONTACT } from "@/lib/privacy-contact";
+import { MOCK_STATE_PREFIX, SESSION_STATE_PREFIX } from "@/lib/session-screen-state";
 
 beforeEach(() => {
+  sessionStorage.clear();
   resetMockPrivacy();
   push.mockClear();
 });
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -118,12 +121,30 @@ describe("Y5 YourDataView", () => {
     expect(erase).not.toHaveBeenCalled();
   });
 
-  it("a refused delete (demo household) stays on the page and shows why", async () => {
+  it("a refused delete (demo household) stays on the page, shows why, and keeps session state intact", async () => {
+    sessionStorage.setItem(`${SESSION_STATE_PREFIX}stress`, JSON.stringify({ bill: "1000" }));
+    sessionStorage.setItem(`${MOCK_STATE_PREFIX}profile`, JSON.stringify({ placeSeq: 1 }));
     await ready();
     fireEvent.click(screen.getByRole("button", { name: "Delete my household" }));
     fireEvent.click(await screen.findByRole("button", { name: "Yes, delete my household" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("demo household");
     expect(push).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(`${SESSION_STATE_PREFIX}stress`)).not.toBeNull();
+    expect(sessionStorage.getItem(`${MOCK_STATE_PREFIX}profile`)).not.toBeNull();
+  });
+
+  it("successful household deletion flushes kv:screen:v1:* and kv:mock:v1:* before routing home", async () => {
+    sessionStorage.setItem(`${SESSION_STATE_PREFIX}stress`, JSON.stringify({ bill: "500000" }));
+    sessionStorage.setItem(`${MOCK_STATE_PREFIX}profile`, JSON.stringify({ placeSeq: 1 }));
+    sessionStorage.setItem("other:key", "keep");
+    vi.spyOn(adapters.privacy, "eraseHousehold").mockResolvedValue({ pending: 0 });
+    await ready();
+    fireEvent.click(screen.getByRole("button", { name: "Delete my household" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Yes, delete my household" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+    expect(sessionStorage.getItem(`${SESSION_STATE_PREFIX}stress`)).toBeNull();
+    expect(sessionStorage.getItem(`${MOCK_STATE_PREFIX}profile`)).toBeNull();
+    expect(sessionStorage.getItem("other:key")).toBe("keep");
   });
 });
 
