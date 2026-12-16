@@ -7,6 +7,7 @@ import { adapters, AdapterError, type AssistantReply } from "@/adapters";
 import { resolveNavigation } from "@/agent/navigate";
 import { holdReducer, initialHold, type Hold } from "@/agent/hold";
 import { isEditable, PAGE_SHORTCUT_EVENT, SHORTCUTS, useShortcuts } from "@/lib/shortcuts";
+import { pageFor, realRouteFor } from "@/lib/ia";
 import { useTheme } from "@/components/theme";
 import { FALLBACK_NOTICE, VOICE_NOTICE } from "@/agent/voice-gnani";
 import { useBackend } from "@/adapters/mode";
@@ -210,15 +211,17 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "submit" });
     const nav = resolveNavigation(said);
     if (nav) {
-      const line = `Opening ${nav.label}`;
-      const r: AssistantReply = { reply: line, steps: ["Navigate", "Found the page", line], pageRef: nav.label };
+      const href = realRouteFor(nav.href, v1);
+      const label = href !== nav.href ? (pageFor(href)?.tab ?? nav.label) : nav.label;
+      const line = `Opening ${label}`;
+      const r: AssistantReply = { reply: line, steps: ["Navigate", "Found the page", line], pageRef: label };
       setThread((t) => [...t, { id: ++msgId.current, role: "assistant", text: line }]);
       setReply(r);
       setThinking(false);
       setDone(3);
       dispatch({ type: "finish" });
       if (fromVoice) speak(line);
-      router.push(nav.href);
+      router.push(href);
       return;
     }
     if (v1) {
@@ -391,7 +394,7 @@ export function AgentProvider({ children }: { children: ReactNode }) {
     if (paletteOpen) return;
     const s = SHORTCUTS.find((x) => x.id === id);
     if (!s) return;
-    if (s.href) { router.push(s.href); return; }
+    if (s.href) { router.push(realRouteFor(s.href, v1)); return; }
     if (id === "theme") toggle();
     else if (id === "help") setHelpOpen((v) => !v);
     else if (id === "type") open(document.querySelector<HTMLElement>("[data-ask-trigger]"), { mode: "text" });

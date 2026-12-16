@@ -7,6 +7,10 @@ import { PAGES, RAIL, railFor } from "@/lib/ia";
 const nav = vi.hoisted(() => ({ path: "/home", push: vi.fn() }));
 const me = vi.hoisted(() => ({ state: { status: "ready", me: { source: "mock" } } as unknown }));
 const agent = vi.hoisted(() => ({ setPaletteOpen: vi.fn(), open: vi.fn(), submit: vi.fn(), paletteOpen: true, view: "closed" }));
+const paletteData = vi.hoisted(() => ({
+  members: [] as { id: string; name: string; relation: string | null }[],
+  holdings: [] as { id: string; summary?: { insurerName?: string | null; productName?: string | null } | null }[],
+}));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => nav.path,
@@ -17,7 +21,12 @@ vi.mock("@/components/shell/useMe", () => ({ useMe: () => ({ state: me.state, re
 vi.mock("@/components/shell/UserChip", () => ({ UserChip: () => <div data-testid="user-chip" /> }));
 vi.mock("@/adapters/covers", () => ({ backendCovers: { holdingsView: () => Promise.resolve({ holdings: [{ id: "h1" }] }) } }));
 vi.mock("@/adapters", () => ({
-  adapters: { household: { household: () => Promise.resolve({ members: [] }) }, document: { list: () => Promise.resolve([]) } },
+  adapters: {
+    household: { household: () => Promise.resolve({ members: [] }) },
+    document: { list: () => Promise.resolve([]) },
+    members: { list: () => Promise.resolve(paletteData.members) },
+    covers: { holdings: () => Promise.resolve(paletteData.holdings) },
+  },
 }));
 // AppShell tests keep the real AskBar and stub the rest of the agent layer, so the search button can be checked against a spy.
 vi.mock("@/components/agent", async () => {
@@ -52,6 +61,8 @@ beforeEach(() => {
   nav.push.mockClear();
   agent.setPaletteOpen.mockClear();
   me.state = { status: "ready", me: { source: "mock" } };
+  paletteData.members = [];
+  paletteData.holdings = [];
 });
 afterEach(cleanup);
 
@@ -270,6 +281,37 @@ describe("CommandPalette", () => {
       render(<CommandPalette />);
       await flush();
       expect(screen.queryAllByRole("option", { name: /light and dark/i }), source).toHaveLength(0);
+    }
+  });
+
+  it("CommandPalette exposes dialog semantics, omits /covers/setup from More, hydrates real entities, and deep-links tools", async () => {
+    me.state = { status: "ready", me: { source: "backend" } };
+    paletteData.members = [{ id: "m1", name: "Asha Verma", relation: "Self" }];
+    paletteData.holdings = [{ id: "h-optima", summary: { insurerName: "HDFC ERGO", productName: "Optima Secure" } }];
+
+    render(<CommandPalette />);
+    await flush();
+
+    const dialog = screen.getByRole("dialog", { name: "Command palette" });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(screen.queryByRole("option", { name: "Finish policy setup" })).toBeNull();
+
+    const person = await screen.findByRole("option", { name: "Asha Verma" });
+    const policy = await screen.findByRole("option", { name: "HDFC ERGO · Optima Secure" });
+    expect(person).toBeInTheDocument();
+    expect(policy).toBeInTheDocument();
+
+    fireEvent.click(policy);
+    expect(nav.push).toHaveBeenLastCalledWith("/policies/h-optima");
+
+    for (const [label, expectedHref] of [
+      ["Section 80D calculator", "/tools?tab=tax"],
+      ["Room rent calculator", "/tools?tab=room"],
+      ["Top-up finder", "/tools#top-up-finder"],
+      ["Exit-papers checklist", "/tools?tab=job"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("option", { name: label }));
+      expect(nav.push).toHaveBeenLastCalledWith(expectedHref);
     }
   });
 });

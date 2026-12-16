@@ -115,6 +115,16 @@ export const PAGE_CONTEXT: Record<string, PageContext> = {
     ex("What does my policy not cover?", ["Your policy", "Reads the exclusions", "Answers with the page it came from"], "/chat", "Ask this"),
     ex("Find a cashless hospital near me", ["Network hospitals", "Search by pincode", "Shows hospitals in your network"], "/hospitals", "Find hospitals"),
   ] },
+  "/covers/setup": { route: "/covers/setup", page: "Finish policy setup", reads: "your policies and this page", examples: [
+    ex("What are my waiting periods?", ["Your policy", "Reads the waiting period section", "Answers with the page it came from"], "/chat", "Ask this"),
+    ex("What does my policy not cover?", ["Your policy", "Reads the exclusions", "Answers with the page it came from"], "/chat", "Ask this"),
+    ex("Find a cashless hospital near me", ["Network hospitals", "Search by pincode", "Shows hospitals in your network"], "/hospitals", "Find hospitals"),
+  ] },
+  "/family/memory": { route: "/family/memory", page: "Cover memory", reads: "your policies and this page", examples: [
+    ex("What are my waiting periods?", ["Your policy", "Reads the waiting period section", "Answers with the page it came from"], "/chat", "Ask this"),
+    ex("What does my policy not cover?", ["Your policy", "Reads the exclusions", "Answers with the page it came from"], "/chat", "Ask this"),
+    ex("Find a cashless hospital near me", ["Network hospitals", "Search by pincode", "Shows hospitals in your network"], "/hospitals", "Find hospitals"),
+  ] },
   // Chat and hospitals (S-C1).
   "/chat": { route: "/chat", page: "Ask about your cover", reads: "your policies and this page", examples: [
     ex("What are my waiting periods?", ["Your policy", "Reads the waiting period section", "Answers with the page it came from"], "/chat", "Ask this"),

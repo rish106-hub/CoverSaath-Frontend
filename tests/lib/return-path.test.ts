@@ -3,7 +3,7 @@ import { MAX_EMAIL_LENGTH, MAX_NAME_LENGTH, returnPathFromSearch, returnPathOr, 
 import { PAGES } from "@/lib/ia";
 
 describe("safeReturnPath", () => {
-  it.each(["/covers/add", "/covers/review", "/covers/declarations", "/chat", "/upload", "/home", "/policies", "/policies/holding-1", "/hospitals", "/settings"])("accepts %s", (p) => {
+  it.each(["/covers/add", "/covers/review", "/covers/declarations", "/covers", "/covers/setup", "/family/memory", "/help", "/welcome", "/welcome/add", "/chat", "/upload", "/home", "/policies", "/policies/holding-1", "/hospitals", "/settings"])("accepts %s", (p) => {
     expect(safeReturnPath(p)).toBe(p);
   });
   it("accepts every registered static page and a trailing slash is dropped", () => {

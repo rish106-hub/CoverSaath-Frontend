@@ -3,7 +3,8 @@ import { classify, INTENTS, type Intent } from "@/agent/classify";
 import { holdReducer, initialHold } from "@/agent/hold";
 import { respond } from "@/agent/responder";
 import { PAGE_CONTEXT, contextFor } from "@/agent/page-registry";
-import { PAGES } from "@/lib/ia";
+import { PAGES, realRouteFor } from "@/lib/ia";
+import { resolveNavigation } from "@/agent/navigate";
 import { SHORTCUTS, createMatcher } from "@/lib/shortcuts";
 import { buildIcs, googleCalendarUrl } from "@/components/remind/ics";
 
@@ -152,5 +153,26 @@ describe("ics", () => {
     expect(u.hostname).toBe("calendar.google.com");
     expect(u.searchParams.get("dates")).toBe("20270614/20270615");
     expect(u.searchParams.get("text")).toBe("Kaveri renewal");
+  });
+});
+
+describe("navigation aliases and real-mode fallbacks", () => {
+  it("resolves RAIL labels and extra aliases to expected routes", () => {
+    expect(resolveNavigation("open today")?.href).toBe("/home");
+    expect(resolveNavigation("open cover memory")?.href).toBe("/family/memory");
+    expect(resolveNavigation("open health details")?.href).toBe("/covers/declarations");
+    expect(resolveNavigation("open hospitals")?.href).toBe("/hospitals");
+    expect(resolveNavigation("open premiums")?.href).toBe("/money");
+    expect(resolveNavigation("open you")?.href).toBe("/profile");
+    expect(resolveNavigation("open all policies")?.href).toBe("/policies");
+  });
+
+  it("maps demo-only destinations to real equivalents only for real accounts", () => {
+    expect(realRouteFor("/desk", true)).toBe("/emergency");
+    expect(realRouteFor("/cards", true)).toBe("/policies");
+    expect(realRouteFor("/assistant", true)).toBe("/chat");
+    expect(realRouteFor("/shortcuts", true)).toBe("/settings");
+    expect(realRouteFor("/review", true)).toBe("/review");
+    expect(realRouteFor("/desk", false)).toBe("/desk");
   });
 });

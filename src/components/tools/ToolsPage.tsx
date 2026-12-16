@@ -219,8 +219,15 @@ function Wins() {
   );
 }
 
-export function ToolsPage() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("tax");
+export type ToolTab = (typeof TABS)[number]["key"];
+
+export function ToolsPage({ initialTab }: { initialTab?: ToolTab } = {}) {
+  const [tab, setTab] = useState<ToolTab>(initialTab ?? "tax");
+  const [prevInitial, setPrevInitial] = useState(initialTab);
+  if (initialTab !== prevInitial) {
+    setPrevInitial(initialTab);
+    if (initialTab) setTab(initialTab);
+  }
   const cur = TABS.find((t) => t.key === tab)!;
   return (
     <>
