@@ -63,13 +63,13 @@
 .trackFill { display: block; height: 5px; border-radius: 6px; background: var(--ochre); }
 .trackDone { background: var(--harbour); }
 .big { font: var(--type-num); font-variant-numeric: tabular-nums lining-nums; color: var(--harbour); }
-.dark { border-radius: var(--r-lg); background: var(--ink-fixed); color: var(--paper-fixed); padding: 22px; display: flex; flex-direction: column; gap: 12px; border: 0; }
-.darkHead { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--tide-line); font: var(--type-body-strong); color: var(--mint); }
+.dark { border-radius: var(--r-lg); background: var(--panel-inverse-bg); color: var(--ds-inverse-text); padding: 22px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--panel-inverse-edge); }
+.darkHead { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--panel-inverse-edge); font: var(--type-body-strong); color: var(--ds-inverse-text); }
 .live { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-.logRow { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--tide-line); font: var(--type-body); }
+.logRow { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--panel-inverse-edge); font: var(--type-body); }
 .logRow:first-of-type { border-top: 0; }
-.logAt { color: var(--fog); }
-.say { border-radius: var(--r-lg); background: var(--ink-fixed); color: var(--paper-fixed); padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 0; }
+.logAt { color: var(--ds-inverse-text); opacity: 0.78; }
+.say { border-radius: var(--r-lg); background: var(--panel-inverse-bg); color: var(--ds-inverse-text); padding: 18px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--panel-inverse-edge); }
 
 /* Premium and cover, years ahead */
 .plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
@@ -93,7 +93,7 @@
 .kpiBad { background: var(--signal-bg); }
 .kpiOk { background: var(--mist); }
 .kpiWarm { background: var(--gold-tint); color: var(--ink-fixed); }
-.kpiDark { background: var(--ink-fixed); color: var(--paper-fixed); }
+.kpiDark { background: var(--panel-inverse-bg); color: var(--ds-inverse-text); }
 .chartWrap { width: 100%; }
 .chart { width: 100%; height: auto; display: block; }
 .years { display: grid; margin-top: 8px; color: var(--graphite); font-size: 16px; font-weight: 500; line-height: 1.25; font-variant-numeric: tabular-nums; text-align: center; }

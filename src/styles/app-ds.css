@@ -34,6 +34,10 @@ html:has([data-surface="app"]) {
   --ds-error-text: #B91C1C;
   --ds-error-soft: #FEF2F2;
   --ds-scrim: #0F172A66;
+  --ds-logo-plate: #FFFFFF;
+  --ds-inverse-bg: #111827;
+  --ds-inverse-edge: #1F2937;
+  --ds-inverse-text: #FFFFFF;
 }
 
 /* Dark palette. Specificity (0,2,x) beats the force-light repeats in app-theme.css. */
@@ -61,6 +65,10 @@ html[data-theme="dark"]:has([data-surface="app"]) {
   --ds-error-text: #F87171;
   --ds-error-soft: #2A1214;
   --ds-scrim: #00000099;
+  --ds-logo-plate: #F8FAFC;
+  --ds-inverse-bg: #181D27;
+  --ds-inverse-edge: #2B3445;
+  --ds-inverse-text: #F3F4F6;
 }
 
 /* Remap: legacy, --sw-*, type, font, radius and control tokens all read the --ds-* palette. */
@@ -70,7 +78,7 @@ html:has([data-surface="app"]),
 html[data-theme]:has([data-surface="app"]) {
   --paper: var(--ds-ground);
   --paper-fixed: var(--ds-ground);
-  --white-fixed: var(--ds-ground);
+  --white-fixed: var(--ds-logo-plate);
   --sw-page: var(--ds-ground);
   --sheet: var(--ds-panel);
   --sw-t1: var(--ds-panel);
@@ -88,8 +96,8 @@ html[data-theme]:has([data-surface="app"]) {
   --ink: var(--ds-text);
   --tide: var(--ds-text);
   --ink-fixed: var(--ds-text);
-  --panel-inverse-bg: var(--ds-text);
-  --panel-inverse-edge: var(--ds-text);
+  --panel-inverse-bg: var(--ds-inverse-bg);
+  --panel-inverse-edge: var(--ds-inverse-edge);
   --black-fixed: var(--ds-text);
   --sw-ink: var(--ds-text);
   --sw-tide: var(--ds-text);

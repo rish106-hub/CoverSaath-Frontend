@@ -57,6 +57,8 @@ const TEXT_PAIRS: [string, string][] = [
   ["error", "ground"], ["error", "panel"],
   // Emergency Call 112 (error fill) and Call TPA (blue fill) tiles carry on-blue text.
   ["on-blue", "error"],
+  // Inverse dark cards keep light ink across both Light and Dark themes.
+  ["inverse-text", "inverse-bg"],
 ];
 
 describe("ARCH-DS tokens", () => {
@@ -168,5 +170,13 @@ describe("ARCH-DS tokens", () => {
     const imports = [...read("src/styles/globals.css").matchAll(/@import\s+"\.\/([a-z-]+\.css)"/g)].map((m) => m[1]);
     expect(imports.indexOf("app-ds.css")).toBe(imports.indexOf("app-tokens.css") + 1);
     expect(imports[imports.length - 1]).toBe("app-controls.css");
+  });
+
+  it("logo plates stay light and inverse panels stay dark in dark mode", () => {
+    expect(remap.get("--white-fixed")).toBe("var(--ds-logo-plate)");
+    expect(remap.get("--panel-inverse-bg")).toBe("var(--ds-inverse-bg)");
+    expect(remap.get("--panel-inverse-edge")).toBe("var(--ds-inverse-edge)");
+    expect(luminance(tok("dark", "logo-plate"))).toBeGreaterThan(0.8);
+    expect(luminance(tok("dark", "inverse-bg"))).toBeLessThan(0.05);
   });
 });
