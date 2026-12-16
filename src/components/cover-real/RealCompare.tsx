@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Signal, Switch } from "@/components/ui";
 import type { PolicyView } from "@/adapters/real-policy";
+import { readSessionJson, writeSessionJson } from "@/lib/session-screen-state";
 import t from "./tools.module.css";
 import { CreationIssues, ErrorBox, Loading } from "./parts";
 import { usePolicies } from "./use-policies";
@@ -70,7 +71,7 @@ function Ready({ policies }: { policies: PolicyView[] }) {
 
 /** Two or three policies as columns. Only the first three are shown: a fourth column would be too narrow to read on a laptop. */
 function SideBySide({ readable }: { readable: PolicyView[] }) {
-  const [onlyDiff, setOnlyDiff] = useState(false);
+  const [onlyDiff, setOnlyDiff] = useState(() => readSessionJson<{ onlyDiff?: boolean }>("compare")?.onlyDiff === true);
   const [page, setPage] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
   // Rows are 50px; as many as the body is tall enough for, between three and ten, so no row is ever cut by the box.
@@ -85,7 +86,10 @@ function SideBySide({ readable }: { readable: PolicyView[] }) {
     <>
       <div className={t.head}>
         <PageTitle>Your policies side by side</PageTitle>
-        <Switch label="Only what differs" checked={onlyDiff} onChange={(v) => { setOnlyDiff(v); setPage(0); }} />
+        <div className={t.toggleWrap}>
+          <span className={t.toggleLabel}>Only what differs</span>
+          <Switch label="Only what differs" checked={onlyDiff} onChange={(v) => { setOnlyDiff(v); setPage(0); writeSessionJson("compare", { onlyDiff: v }); }} />
+        </div>
       </div>
       {readable.length > 3 ? <p className={t.line}>Showing your first three policies.</p> : null}
       <div className={t.table} role="table" aria-label="Policies side by side" data-testid="compare-table" style={{ ["--cols" as string]: shown.length }}>

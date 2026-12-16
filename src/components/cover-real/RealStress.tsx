@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Field, Segmented } from "@/components/ui";
 import { copayPct, estimate, sumInsuredRs } from "@/lib/real-cover";
+import { readSessionJson, writeSessionJson } from "@/lib/session-screen-state";
 import { inr } from "@/lib/stress";
 import t from "./tools.module.css";
 import { ErrorBox, Loading } from "./parts";
@@ -32,9 +33,15 @@ export function RealStress() {
 }
 
 function Test({ covers }: { covers: RealCover[] }) {
-  const [pick, setPick] = useState(covers[0].holding.id);
+  const [pick, setPick] = useState(() => {
+    const savedPick = readSessionJson<{ pick?: string }>("stress")?.pick;
+    return savedPick && covers.some((c) => c.holding.id === savedPick) ? savedPick : covers[0].holding.id;
+  });
   // Digits only, at most nine: the shown text is formatted from them, so typing "3,00" or "3 00" keeps working.
-  const [digits, setDigits] = useState("");
+  const [digits, setDigits] = useState(() => {
+    const savedDigits = readSessionJson<{ digits?: string }>("stress")?.digits;
+    return typeof savedDigits === "string" ? savedDigits.replace(/\D/g, "").slice(0, 9) : "";
+  });
   const labels = coverLabels(covers);
   const index = Math.max(0, covers.findIndex((c) => c.holding.id === pick));
   const cur = covers[index];
@@ -44,7 +51,19 @@ function Test({ covers }: { covers: RealCover[] }) {
   const est = si !== null && billRs !== null ? estimate(billRs, si, copay) : null;
   const shownLines = si !== null ? (est ?? estimate(0, si, copay)).lines : [];
   const pct = est && est.bill > 0 ? (est.insurerPays / est.bill) * 100 : 0;
-  const choose = (label: string) => { const i = labels.indexOf(label); if (i >= 0) setPick(covers[i].holding.id); };
+  const choose = (label: string) => {
+    const i = labels.indexOf(label);
+    if (i >= 0) {
+      const nextId = covers[i].holding.id;
+      setPick(nextId);
+      writeSessionJson("stress", { pick: nextId, digits });
+    }
+  };
+  const updateDigits = (raw: string) => {
+    const next = raw.replace(/\D/g, "").slice(0, 9);
+    setDigits(next);
+    writeSessionJson("stress", { pick: cur.holding.id, digits: next });
+  };
   return (
     <div className={t.two}>
       <div className={t.left}>
@@ -58,11 +77,11 @@ function Test({ covers }: { covers: RealCover[] }) {
           </Field>
         ) : null}
         <Field label="Hospital bill, in rupees">
-          <input inputMode="numeric" className={t.bigin} placeholder="3,00,000" value={digits ? inr(Number(digits)) : ""} onChange={(e) => setDigits(e.target.value.replace(/\D/g, "").slice(0, 9))} />
+          <input inputMode="numeric" className={t.bigin} placeholder="3,00,000" value={digits ? inr(Number(digits)) : ""} onChange={(e) => updateDigits(e.target.value)} />
         </Field>
         <div className={t.quick}>
           {[["₹1,00,000", "100000"], ["₹5,00,000", "500000"], ["₹15,00,000", "1500000"]].map(([label, amount]) => (
-            <button key={amount} type="button" data-btn="secondary" onClick={() => setDigits(amount)}>{label}</button>
+            <button key={amount} type="button" data-btn="secondary" onClick={() => updateDigits(amount)}>{label}</button>
           ))}
         </div>
       </div>
