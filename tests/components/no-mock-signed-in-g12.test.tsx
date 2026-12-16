@@ -142,7 +142,7 @@ const ROWS: Row[] = [
   { component: "ReviewView", route: "/review", page: () => <ReviewRoute /> },
   { component: "ShortcutsView", route: "/shortcuts", page: () => <ShortcutsRoute /> },
   { component: "StressTest", route: "/stress-test", page: () => <StressRoute /> },
-  { component: "ToolsPage", route: "/tools", page: () => <ToolsRoute /> },
+  { component: "ToolsPage", route: "/tools", page: () => ToolsRoute({}) },
   ...WELCOME_STEPS.map((s) => ({ component: `OnboardingFlow (${s.slug})`, route: `/welcome/${s.slug}`, page: () => WelcomeRoute({ params: Promise.resolve({ step: s.slug }) }) })),
 ];
 

@@ -7,10 +7,12 @@ import { AgentProvider } from "@/components/agent";
 import { ThemeProvider } from "@/components/theme";
 import { PAGE_CONTEXT, contextFor } from "@/agent/page-registry";
 
+const search = vi.hoisted(() => ({ q: "" }));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => "/home",
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(search.q),
   notFound: () => { throw new Error("notFound"); },
   redirect: (to: string) => { throw Object.assign(new Error("redirect"), { digest: `NEXT_REDIRECT;${to}` }); },
 }));
@@ -26,12 +28,14 @@ const PAGE_MODULES: Record<string, () => Promise<{ default: (p: never) => unknow
   "/covers/add": () => import("@/app/(app)/covers/add/page"),
   "/covers/declarations": () => import("@/app/(app)/covers/declarations/page"),
   "/covers/review": () => import("@/app/(app)/covers/review/page"),
+  "/covers/setup": () => import("@/app/(app)/covers/setup/page"),
   "/chat": () => import("@/app/(app)/chat/page"),
   "/hospitals": () => import("@/app/(app)/hospitals/page"),
   "/stress-test": () => import("@/app/(app)/stress-test/page"),
   "/compare": () => import("@/app/(app)/compare/page"),
   "/review": () => import("@/app/(app)/review/page"),
   "/family": () => import("@/app/(app)/family/page"),
+  "/family/memory": () => import("@/app/(app)/family/memory/page"),
   "/cards": () => import("@/app/(app)/cards/page"),
   "/money": () => import("@/app/(app)/money/page"),
   "/tools": () => import("@/app/(app)/tools/page"),
@@ -70,6 +74,7 @@ const COVER_JARGON = /\b(disagree\w*|annex|pkpass|gonna|wanna|stuff|tick(ed)?)\b
 const INTENTS = /\b(explain_term|ask_policy|claim_help|add_document)\b/;
 
 beforeEach(() => {
+  search.q = "";
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED" } }), { status: 401, headers: { "content-type": "application/json" } })));
   Element.prototype.scrollIntoView = vi.fn();
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as never;
@@ -93,6 +98,7 @@ describe("every route renders", () => {
       await expect(element(t)).rejects.toMatchObject({ digest: expect.stringContaining("NEXT_REDIRECT;/") });
       return;
     }
+    search.q = t.route === "/covers/setup" ? "holding=holding-1" : "";
     const tree = await element(t);
     const { container } = render(<ThemeProvider><AgentProvider>{tree}</AgentProvider></ThemeProvider>);
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });

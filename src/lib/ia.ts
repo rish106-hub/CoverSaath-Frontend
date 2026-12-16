@@ -80,6 +80,11 @@ export const PAGES: readonly PageDef[] = [
     sections: [{ heading: "Needs your decision" }, { heading: "Limits" }, { heading: "Waiting" }, { heading: "Exclusions" }, { heading: "Cashless" }, { heading: "Money" }],
   },
   {
+    route: "/covers/setup", href: "/covers/setup", tab: "Finish policy setup", group: "cover",
+    title: "Finish setting up your policy",
+    sections: [{ heading: "Confirm your plan" }, { heading: "Add policy wording" }],
+  },
+  {
     route: "/chat", href: "/chat", tab: "Ask about your cover", group: "cover",
     title: "Ask about your cover",
     sections: [{ heading: "Conversation" }],
@@ -136,6 +141,11 @@ export const PAGES: readonly PageDef[] = [
     demoOnly: true,
     title: "E-card, in your wallet", kicker: "Show this at any hospital desk.",
     sections: [{ heading: "Add to your wallet" }, { heading: "On the back of the pass" }],
+  },
+  {
+    route: "/family/memory", href: "/family/memory", tab: "Cover memory", group: "family",
+    title: "Cover memory", kicker: "Family",
+    sections: [{ heading: "Facts your household confirmed" }],
   },
   {
     route: "/money", href: "/money", tab: "Money desk", group: "money",
@@ -232,6 +242,18 @@ export function navHref(page: PageDef, audience: NavAudience = "demo"): string {
 
 export function groupHome(group: Group, audience: NavAudience = "demo"): string {
   return audience === "real" && group.realHome ? group.realHome : group.home;
+}
+
+/** Fallback routes when a real account triggers a demo-only page via keyboard shortcut or voice/text navigation. */
+export const REAL_ROUTE_FALLBACK: Record<string, string> = {
+  "/desk": "/emergency",
+  "/cards": "/policies",
+  "/assistant": "/chat",
+  "/shortcuts": "/settings",
+};
+
+export function realRouteFor(href: string, realAccount: boolean): string {
+  return realAccount ? (REAL_ROUTE_FALLBACK[href] ?? href) : href;
 }
 
 /** Resolve a pathname to its page definition (dynamic routes included). */

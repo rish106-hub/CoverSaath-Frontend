@@ -14,8 +14,8 @@ export const MAX_RETURN_LENGTH = 120;
 export const MAX_EMAIL_LENGTH = 320;
 export const MAX_NAME_LENGTH = 80;
 
-/** Guarded sections that are not in the page registry (the /upload route redirects to /covers/add). */
-const EXTRA_SECTIONS = ["/upload"];
+/** Guarded sections that are not in the page registry (the /upload route redirects to /covers/add, /help redirects to /emergency). */
+const EXTRA_SECTIONS = ["/upload", "/covers", "/help", "/welcome", "/welcome/[step]"];
 
 const SEGMENT = /^[A-Za-z0-9_-]{1,80}$/;
 const SAFE_CHARS = /^\/[A-Za-z0-9_\-/]*$/;

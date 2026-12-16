@@ -3,7 +3,6 @@
     "file": "src/components/palette/palette.module.css",
     "rules": [
       "shadow",
-      "tint",
       "type-size"
     ]
   },

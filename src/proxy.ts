@@ -32,6 +32,7 @@ export const config = {
     "/money/:path*",
     "/tools/:path*",
     "/desk/:path*",
+    "/help/:path*",
     "/emergency/:path*",
     "/assistant/:path*",
     "/shortcuts/:path*",
