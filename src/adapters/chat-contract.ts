@@ -114,6 +114,23 @@ export const cardActionView = z.object({
   emailDraft: emailDraftView.optional().catch(undefined),
 });
 export type CardActionView = z.infer<typeof cardActionView>;
+export const clarifyOptionView = z.object({
+  label: z.string().min(1).max(48),
+  description: z.string().max(90).default(""),
+});
+export const clarifyQuestionView = z.object({
+  id: z.string().min(1).max(16),
+  header: z.string().min(1).max(24),
+  prompt: z.string().min(1).max(140),
+  multiSelect: z.boolean().default(false),
+  options: z.array(clarifyOptionView).min(2).max(4),
+});
+export const clarificationsView = z.object({
+  intro: z.string().min(1).max(140),
+  questions: z.array(clarifyQuestionView).min(1).max(3),
+});
+export type ClarifyQuestionView = z.infer<typeof clarifyQuestionView>;
+export type ClarificationsView = z.infer<typeof clarificationsView>;
 /** Only what the page shows. Anything the backend adds is dropped; a card that does not fit is left out, not an error. */
 export const cardView = z.object({
   status: z.string().max(40).nullish(),
@@ -139,6 +156,8 @@ export const cardView = z.object({
   followups: z.array(z.string().max(200)).max(3).default([]),
   /** Only with an open conflict: the readings the owner can tap. Exactly what the resolve route takes. */
   choices: z.array(z.object({ conflictId: z.string().max(128), factId: z.string().max(128), label: z.string().max(120), page: z.number().int().min(1).max(10_000).nullable() })).max(4).optional(),
+  /** Dynamic context clarification prompt rendered as interactive chips when the answer depends on missing user context. */
+  clarifications: clarificationsView.optional().catch(undefined),
 });
 export type CardView = z.infer<typeof cardView>;
 

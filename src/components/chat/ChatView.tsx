@@ -19,6 +19,7 @@ import { CoverOptions } from "@/components/covers/holding-label";
 import { Skeleton } from "@/components/ui/Skeleton";
 import s from "./chat.module.css";
 import { Citations, ContactActions } from "./AnswerParts";
+import { ClarifyCard } from "./ClarifyCard";
 import { AnswerFeedback } from "./AnswerFeedback";
 import { NpsPrompt } from "./NpsPrompt";
 import { isFeedbackOff } from "@/adapters/threads";
@@ -298,6 +299,14 @@ export function ChatView() {
                 {m.answer ? <Citations a={m.answer} /> : null}
                 {m.answer ? <ContactActions a={m.answer} /> : null}
                 {m.answer ? <Checks a={m.answer} /> : null}
+                {m.answer?.card?.clarifications ? (
+                  <ClarifyCard
+                    clarifications={m.answer.card.clarifications}
+                    originalQuestion={msgs[i - 1]?.role === "user" ? msgs[i - 1].text : ""}
+                    onSubmit={(msg) => void ask(msg)}
+                    disabled={busy}
+                  />
+                ) : null}
                 {m.answer && !feedbackOff && m.answer.npsDue !== undefined ? <AnswerFeedback turnId={m.answer.turnId} onDisabled={() => setFeedbackOff(true)} /> : null}
                 {m.answer && !feedbackOff && m.answer.npsDue === true ? <NpsPrompt onDisabled={() => setFeedbackOff(true)} /> : null}
                 {m.answer && m.answer.openConflicts.length > 0 ? <p className={s.quiet}>Some details in your cover are not settled. <Link href="/covers/review">Review them</Link>.</p> : null}
