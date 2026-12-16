@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
-import { AdapterError } from "@/adapters";
+import { AdapterError, buildAdapters } from "@/adapters";
+import { mockAdapters } from "@/adapters/mock";
+import { realAdapters } from "@/adapters/real";
+import { resetSessionMode } from "@/adapters/session-mode";
 import {
   backendOnboarding, backendPreferences, backendProfile, DEFAULT_PREFS, onboardingFromWire, onboardingToWire, prefsFromWire, prefsToWire, resetUserDataCache,
 } from "@/adapters/user-data";
+import { MOCK_STATE_PREFIX, SESSION_STATE_PREFIX } from "@/lib/session-screen-state";
 import { useAutosave } from "@/lib/use-autosave";
 import { SaveState } from "@/components/ui/SaveState";
 
@@ -246,5 +250,51 @@ describe("useAutosave", () => {
     const push = result.current.push;
     rerender();
     expect(result.current.push).toBe(push);
+  });
+});
+
+describe("session teardown cache flushing", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    resetSessionMode();
+  });
+
+  it("buildAdapters().access.signOut() flushes prefs cache and sessionStorage even if signOut rejects", async () => {
+    handler = () => ({ body: { ok: true, prefs: { theme: "dark" }, revision: 3 } });
+    await backendPreferences.get();
+    sessionStorage.setItem(`${SESSION_STATE_PREFIX}stress`, JSON.stringify({ bill: "1000" }));
+    sessionStorage.setItem(`${MOCK_STATE_PREFIX}profile`, JSON.stringify({ placeSeq: 2 }));
+    sessionStorage.setItem("keep:unrelated", "1");
+
+    const failingSignOut = vi.fn().mockRejectedValue(new AdapterError("BACKEND_UNREACHABLE", true));
+    const a = buildAdapters(mockAdapters, { ...realAdapters, access: { ...realAdapters.access, signOut: failingSignOut } });
+    await expect(a.access.signOut()).rejects.toMatchObject({ code: "BACKEND_UNREACHABLE" });
+
+    expect(sessionStorage.getItem(`${SESSION_STATE_PREFIX}stress`)).toBeNull();
+    expect(sessionStorage.getItem(`${MOCK_STATE_PREFIX}profile`)).toBeNull();
+    expect(sessionStorage.getItem("keep:unrelated")).toBe("1");
+
+    reqs = [];
+    handler = (r) => (r.method === "PUT" ? { body: { ok: true, prefs: {}, revision: 6 } } : { body: { ok: true, prefs: { theme: "light" }, revision: 5 } });
+    await backendPreferences.update({ reduced: true });
+    expect(reqs.some((r) => r.method === "GET" && r.path === "/api/app/preferences")).toBe(true);
+    expect(reqs.at(-1)!.body).toMatchObject({ revision: 5 });
+  });
+
+  it("buildAdapters().household.me() flush resets cached prefs and sessionStorage when unauthenticated", async () => {
+    handler = () => ({ body: { ok: true, prefs: { theme: "dark" }, revision: 2 } });
+    await backendPreferences.get();
+    sessionStorage.setItem(`${SESSION_STATE_PREFIX}compare`, JSON.stringify({ onlyDiff: true }));
+
+    const a = buildAdapters(mockAdapters, { ...realAdapters, household: { ...realAdapters.household, me: vi.fn().mockResolvedValue(null) } });
+    expect(await a.household.me()).toBeNull();
+
+    expect(sessionStorage.getItem(`${SESSION_STATE_PREFIX}compare`)).toBeNull();
+
+    reqs = [];
+    handler = (r) => (r.method === "PUT" ? { body: { ok: true, prefs: {}, revision: 9 } } : { body: { ok: true, prefs: null, revision: 8 } });
+    await backendPreferences.update({ theme: "dark" });
+    expect(reqs.some((r) => r.method === "GET" && r.path === "/api/app/preferences")).toBe(true);
+    expect(reqs.at(-1)!.body).toMatchObject({ revision: 8 });
   });
 });

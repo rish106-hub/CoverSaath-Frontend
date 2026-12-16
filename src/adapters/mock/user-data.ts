@@ -1,7 +1,8 @@
 import type { OnboardingAdapter, PreferencesAdapter, UiOnboarding, UiPrefs } from "../types";
+import { canPersistMockState, MOCK_STATE_PREFIX, readSessionJson, writeSessionJson } from "@/lib/session-screen-state";
 import { delay } from "./delay";
 
-// backend gap: in memory for the visit. The real implementations are in ../user-data.ts.
+// backend gap: persisted in sessionStorage in browser sessions (in memory during tests). The real implementations are in ../user-data.ts.
 const DEFAULTS: UiPrefs = {
   sources: { gmail: true, digilocker: true, abha: false },
   notify: { whatsapp: true, email: true, calendar: false },
@@ -13,22 +14,57 @@ const DEFAULTS: UiPrefs = {
 let prefs: UiPrefs | null = null;
 let onboarding: UiOnboarding | null = null;
 
+function readPrefs(): UiPrefs | null {
+  if (canPersistMockState()) {
+    const stored = readSessionJson<UiPrefs>("prefs", MOCK_STATE_PREFIX);
+    return stored && typeof stored === "object" ? stored : null;
+  }
+  return prefs ? structuredClone(prefs) : null;
+}
+
+function writePrefs(next: UiPrefs): void {
+  if (canPersistMockState()) {
+    writeSessionJson("prefs", next, MOCK_STATE_PREFIX);
+    return;
+  }
+  prefs = structuredClone(next);
+}
+
+function readOnboarding(): UiOnboarding | null {
+  if (canPersistMockState()) {
+    const stored = readSessionJson<UiOnboarding>("onboarding", MOCK_STATE_PREFIX);
+    return stored && typeof stored === "object" ? stored : null;
+  }
+  return onboarding ? structuredClone(onboarding) : null;
+}
+
+function writeOnboarding(next: UiOnboarding): void {
+  if (canPersistMockState()) {
+    writeSessionJson("onboarding", next, MOCK_STATE_PREFIX);
+    return;
+  }
+  onboarding = structuredClone(next);
+}
+
 export const mockPreferences: PreferencesAdapter = {
-  get: () => delay(prefs ? structuredClone(prefs) : null),
+  get: () => delay(readPrefs()),
   save: async (p) => {
-    prefs = structuredClone(p);
-    return delay(structuredClone(p));
+    const next = structuredClone(p);
+    writePrefs(next);
+    return delay(structuredClone(next));
   },
   update: async (patch) => {
-    prefs = { ...(prefs ?? DEFAULTS), ...patch };
-    return delay(structuredClone(prefs));
+    const next = { ...(readPrefs() ?? DEFAULTS), ...patch };
+    writePrefs(next);
+    return delay(structuredClone(next));
   },
 };
 
 export const mockOnboarding: OnboardingAdapter = {
-  get: () => delay(onboarding ? structuredClone(onboarding) : null),
+  get: () => delay(readOnboarding()),
   save: async (next) => {
-    onboarding = structuredClone(next);
-    return delay(structuredClone(next));
+    const copy = structuredClone(next);
+    writeOnboarding(copy);
+    return delay(structuredClone(copy));
   },
 };

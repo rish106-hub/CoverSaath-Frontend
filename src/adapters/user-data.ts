@@ -285,7 +285,7 @@ export const backendOnboarding: OnboardingAdapter = {
     }),
 };
 
-/** Test helper: forget cached revisions. */
+/** Forget cached revisions and preferences (on sign-out, household erasure, and in tests). */
 export function resetUserDataCache() {
   rev.clear();
   prefsRevision = undefined;
