@@ -44,12 +44,13 @@ h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; fo
 .headValue { font-family: var(--font-sans); font-size: 24px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
 .inlineLink { font-size: 16px; font-weight: 600; color: var(--harbour); text-decoration: underline; }
 
-/* Panels scroll inside themselves when their rows need more room than the panel has; the page itself does not scroll (spec R5b.7 rule 4). */
+/* Panels keep the paginated list in its own scroll viewport above a docked footer bar, so the pager never overlaps clause rows. */
 .panel { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
 .panel[hidden] { display: none; }
+.groupPanel { overflow: hidden; gap: 0; }
+.rowsWrap { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
 .groupPanel .rows { flex: none; gap: 0; }
-/* When the rows are taller than the panel (a long source wraps to two lines) the pager stays in view at the bottom of the panel instead of below the fold. */
-.groupPanel .pager { position: sticky; bottom: 0; background: var(--paper); }
+.groupPanel .pager { flex: none; padding-top: 12px; border-top: 1px solid var(--ds-border); background: var(--paper); }
 .terms { overflow-y: auto; }
 
 .rows { list-style: none; margin: 0; padding: 0; }
@@ -81,5 +82,6 @@ h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; fo
 
 /* Under 640px tall nothing fits without cutting, so every screen takes its natural height and the page scrolls (spec R5b.7 rule 5). */
 @media (max-height: 639px) {
-  .page, .grid, .detail, .leftCol, .rightCol, .panel { flex: none; min-height: auto; }
+  .page, .grid, .detail, .leftCol, .rightCol, .panel, .rowsWrap { flex: none; min-height: auto; }
+  .rowsWrap { overflow-y: visible; }
 }
