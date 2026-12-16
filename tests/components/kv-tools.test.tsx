@@ -13,6 +13,7 @@ import { HospitalsView } from "@/components/chat/HospitalsView";
 
 afterEach(() => {
   cleanup();
+  window.sessionStorage.clear();
   vi.restoreAllMocks();
   adapterCalls.holdings.mockReset();
   adapterCalls.hospitals.mockReset();

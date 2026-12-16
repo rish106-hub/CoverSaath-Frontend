@@ -35,12 +35,15 @@ export type StressEstimate = { lines: StressLine[]; insurerPays: number; youPay:
  */
 export function estimate(billRs: number, siRs: number, copay: number | null): StressEstimate {
   const bill = Math.max(0, Math.round(billRs));
-  const coAmt = copay ? Math.round((Math.min(bill, siRs) * copay) / 100) : 0;
-  const insurerPays = Math.max(0, Math.min(bill - coAmt, siRs));
+  const si = Math.max(0, Math.round(siRs));
+  const covered = Math.min(bill, si);
+  const aboveSi = Math.max(0, bill - si);
+  const coAmt = copay ? Math.round((covered * copay) / 100) : 0;
+  const insurerPays = Math.max(0, covered - coAmt);
   const youPay = bill - insurerPays;
   const lines: StressLine[] = [{ title: "Hospital bill", value: bill, kind: "bill" }];
   if (copay) lines.push({ title: `Your co-pay, ${copay}%`, value: coAmt, kind: "cut" });
-  lines.push({ title: "Above the sum insured", value: Math.max(0, bill - coAmt - siRs), kind: "cut" });
+  lines.push({ title: "Above the sum insured", value: aboveSi, kind: "cut" });
   lines.push({ title: "Insurer pays", value: insurerPays, kind: "pay" });
-  return { lines, insurerPays, youPay, bill, copayApplied: copay, limited: bill - coAmt > siRs };
+  return { lines, insurerPays, youPay, bill, copayApplied: copay, limited: bill > si };
 }

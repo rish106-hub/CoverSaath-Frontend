@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { adapters } from "@/adapters";
 import { errorText } from "@/adapters/documents-contract";
 import { PINCODE, type HospitalView } from "@/adapters/chat-contract";
+import { readSessionJson, removeSessionJson, writeSessionJson } from "@/lib/session-screen-state";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Button, Card, Field, Signal } from "@/components/ui";
 import { CashlessPrompt } from "@/components/cover-real/ClaimPrep";
@@ -12,23 +13,82 @@ import { codeOf, useHoldings } from "@/components/covers/use-holdings";
 import { CoverOptions } from "@/components/covers/holding-label";
 import t from "@/components/cover-real/tools.module.css";
 
+function urlPincode(): string | null {
+  if (typeof window === "undefined") return null;
+  return new URLSearchParams(window.location.search).get("pincode");
+}
+
+function resolveInitialPin(pincode?: string): { pin: string; autoPin: string | null; shouldPrefillProfile: boolean } {
+  if (pincode !== undefined) {
+    const validProp = PINCODE.test(pincode) ? pincode : "";
+    return { pin: validProp, autoPin: validProp || null, shouldPrefillProfile: false };
+  }
+  const qPin = urlPincode();
+  if (qPin && PINCODE.test(qPin)) return { pin: qPin, autoPin: qPin, shouldPrefillProfile: false };
+  const saved = readSessionJson<{ pincode?: string }>("hospitals")?.pincode;
+  if (saved && PINCODE.test(saved)) return { pin: saved, autoPin: null, shouldPrefillProfile: false };
+  return { pin: "", autoPin: null, shouldPrefillProfile: true };
+}
+
 /** Network hospitals of one cover, by pincode. The list is the insurer's network as the backend gives it; nothing here ranks or recommends. */
 export function HospitalsView({ holding, pincode }: { holding?: string; pincode?: string }) {
   const { holdings, current, select, error: listError } = useHoldings(holding);
-  const [pin, setPin] = useState(pincode && PINCODE.test(pincode) ? pincode : "");
+  const [init] = useState(() => resolveInitialPin(pincode));
+  const [pin, setPin] = useState(init.pin);
   const [found, setFound] = useState<{ pincode: string; list: HospitalView[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(0);
+  const pinEditedRef = useRef(false);
+  const autoRanRef = useRef<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   // Each row is 62px; as many as the list is tall enough for, between two and eight, so no row is cut by the box.
   const perPage = useFit(listRef, 62, 2, 8);
   const id = current?.id;
   const valid = PINCODE.test(pin);
 
+  useEffect(() => {
+    if (!init.shouldPrefillProfile) return;
+    let live = true;
+    const getProfile = adapters.profile?.get;
+    if (!getProfile) return;
+    getProfile()
+      .then((profile) => {
+        if (!live || pinEditedRef.current) return;
+        const p = profile?.address?.pincode ?? profile?.places?.find((x) => x.address?.pincode)?.address.pincode;
+        if (p && PINCODE.test(p)) setPin(p);
+      })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [init.shouldPrefillProfile]);
+
+  useEffect(() => {
+    if (!id || !init.autoPin) return;
+    const key = `${id}:${init.autoPin}`;
+    if (autoRanRef.current === key) return;
+    autoRanRef.current = key;
+    let live = true;
+    adapters.covers.hospitals(id, init.autoPin).then(
+      (list) => {
+        if (!live) return;
+        setFound({ pincode: init.autoPin!, list });
+        setError(null);
+        setPage(0);
+        writeSessionJson("hospitals", { pincode: init.autoPin! });
+      },
+      (err) => {
+        if (!live) return;
+        setFound(null);
+        setError(codeOf(err));
+      },
+    );
+    return () => { live = false; };
+  }, [id, init.autoPin]);
+
   async function search(e: React.FormEvent) {
     e.preventDefault();
     if (!id || !valid || busy) return;
+    writeSessionJson("hospitals", { pincode: pin });
     setBusy(true);
     setError(null);
     setPage(0);
@@ -57,7 +117,20 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
           <form className={t.find} onSubmit={(e) => void search(e)}>
             <div className={t.pincode}>
               <Field label="Pincode">
-                <input inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} aria-invalid={pin.length > 0 && !valid} />
+                <input
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => {
+                    const next = e.target.value.replace(/\D/g, "");
+                    pinEditedRef.current = true;
+                    setPin(next);
+                    if (next) writeSessionJson("hospitals", { pincode: next });
+                    else removeSessionJson("hospitals");
+                  }}
+                  aria-invalid={pin.length > 0 && !valid}
+                />
               </Field>
             </div>
             {holdings && holdings.length > 1 ? (

@@ -21,6 +21,7 @@ async function measureScreen(page: Page, name: string, found: Sink): Promise<voi
 /** Runs `visit` once per laptop size; it measures the screens it reaches. */
 async function atEveryLaptopSize(page: Page, visit: (size: (typeof LAPTOPS)[number]) => Promise<void>): Promise<void> {
   for (const size of LAPTOPS) {
+    if (size !== LAPTOPS[0]) await page.evaluate(() => window.sessionStorage.clear()).catch(() => {});
     await page.setViewportSize(size);
     await visit(size);
   }

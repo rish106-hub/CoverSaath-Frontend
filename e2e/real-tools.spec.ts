@@ -24,11 +24,14 @@ test("compare shows both policies and hides equal rows with Only what differs", 
   // Both fixture policies have a ₹5,00,000 sum insured, so that row is equal until Only what differs hides it.
   await expect(table.getByRole("rowheader", { name: "Sum insured" })).toBeVisible();
   await expect(table.locator('[role="row"][data-same="true"]').first()).toBeVisible();
+  await expect(page.getByText("Only what differs", { exact: true })).toBeVisible();
   await page.getByRole("switch", { name: "Only what differs" }).click();
   await expect(table.locator('[role="row"][data-same="true"]')).toHaveCount(0);
   await expect(table.getByRole("rowheader", { name: "Sum insured" })).toHaveCount(0);
   await expect(table.locator('[role="row"][data-same="false"]').first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Run a hospital bill through them" })).toHaveAttribute("href", "/stress-test");
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Only what differs" })).toHaveAttribute("aria-checked", "true");
   await shot(page, "compare");
 });
 
@@ -67,8 +70,13 @@ test("stress test shows what you pay for a typed bill and turns red past the sum
   await expect(page.getByTestId("stress-result")).toContainText("Within your sum insured of ₹5,00,000.");
   await page.getByRole("button", { name: "₹15,00,000" }).click();
   await expect(bill).toHaveValue("15,00,000");
+  await expect(page.getByTestId("you-pay")).toHaveText("₹10,50,000");
   await expect(page.getByTestId("you-pay")).toHaveAttribute("data-over", "true");
+  await expect(page.getByTestId("stress-result")).toContainText("₹4,50,000");
   await expect(page.getByTestId("stress-result")).toContainText("The bill goes past your sum insured of ₹5,00,000.");
+  await page.reload();
+  await expect(page.getByLabel("Hospital bill, in rupees")).toHaveValue("15,00,000");
+  await expect(page.getByTestId("you-pay")).toHaveText("₹10,50,000");
   await shot(page, "stress");
 });
 
@@ -104,6 +112,12 @@ test("hospitals lists results for a pincode with a pager", async ({ page }) => {
   await page.getByRole("button", { name: "Find hospitals" }).click();
   await expect(page.getByText("No network hospital is listed for this pincode. Try a nearby one.")).toBeVisible();
   await shot(page, "hospitals");
+});
+
+test("hospitals auto-searches ?pincode= deep link", async ({ page }) => {
+  await asRealAccount(page);
+  await page.goto("/hospitals?pincode=560038");
+  await expect(page.getByTestId("hospital-count")).toHaveText("12 hospitals near 560038 · 8 cashless");
 });
 
 test("hospitals is calm before and after a search at every laptop size", async ({ page }) => {

@@ -26,6 +26,7 @@ vi.mock("@/adapters", () => ({
 }));
 
 import { ChatView } from "@/components/chat/ChatView";
+import { adapters } from "@/adapters";
 import { act } from "@testing-library/react";
 import { HospitalsView } from "@/components/chat/HospitalsView";
 
@@ -34,6 +35,7 @@ const answer = (over = {}): TurnEvent => ({ type: "answer", data: { turnId: "t1"
   computed: null, openConflicts: [], ...over } });
 
 beforeEach(() => {
+  window.sessionStorage.clear();
   startThread.mockReset().mockResolvedValue({ id: "th-1", holdingId: "hold-1" });
   turn.mockReset().mockImplementation(async (_id: string, _in: unknown, on: (e: TurnEvent) => void) => {
     on({ type: "delta", data: { text: "Thirty " } });
@@ -433,6 +435,37 @@ describe("HospitalsView", () => {
     render(<HospitalsView pincode="40" />);
     const go = await screen.findByRole("button", { name: "Find hospitals" });
     expect((go as HTMLButtonElement).disabled).toBe(true);
+  });
+  it("persists typed pincode across remount without auto-searching", async () => {
+    render(<HospitalsView />);
+    const input = (await screen.findByLabelText("Pincode")) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "560038" } });
+    expect(input.value).toBe("560038");
+    cleanup();
+    render(<HospitalsView />);
+    expect(((await screen.findByLabelText("Pincode")) as HTMLInputElement).value).toBe("560038");
+    expect(hospitals).not.toHaveBeenCalled();
+  });
+  it("auto-searches once when mounted with a valid pincode prop", async () => {
+    hospitals.mockResolvedValue([{ id: "a", name: "Auto Hospital", address: "1 Road", city: "Bengaluru", pincode: "560038", cashless: true }]);
+    render(<HospitalsView pincode="560038" />);
+    const list = await screen.findByRole("list", { name: "Hospitals" });
+    expect(within(list).getByText("Auto Hospital")).toBeDefined();
+    expect(hospitals).toHaveBeenCalledTimes(1);
+    expect(hospitals).toHaveBeenCalledWith("hold-1", "560038");
+  });
+  it("prefills valid pincode from profile when empty without auto-searching", async () => {
+    const adapterBag = adapters as unknown as { profile?: { get: () => Promise<{ address: { pincode: string } | null; places: [] }> } };
+    const prevProfile = adapterBag.profile;
+    adapterBag.profile = { get: vi.fn().mockResolvedValue({ address: { pincode: "400001" }, places: [] }) };
+    try {
+      render(<HospitalsView />);
+      await waitFor(() => expect(((screen.getByLabelText("Pincode")) as HTMLInputElement).value).toBe("400001"));
+      expect(hospitals).not.toHaveBeenCalled();
+    } finally {
+      if (prevProfile === undefined) delete adapterBag.profile;
+      else adapterBag.profile = prevProfile;
+    }
   });
 });
 
