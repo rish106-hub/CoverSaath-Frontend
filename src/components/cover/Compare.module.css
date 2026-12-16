@@ -17,9 +17,9 @@
 .prioOn { border: 2px solid var(--harbour); background: var(--mist); padding: 15px; }
 .prioOn .ic { background: var(--harbour); color: var(--marker); }
 .weight { font: var(--type-label); font-variant-numeric: tabular-nums lining-nums; }
-.fit { border-radius: var(--card-r, 22px); background: var(--tide); color: var(--on-harbour); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.fit { border-radius: var(--card-r, 22px); background: var(--panel-inverse-bg); color: var(--ds-inverse-text); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .fitRow { display: grid; grid-template-columns: 40px minmax(0, 1fr) 64px; gap: 16px; align-items: center; padding: 8px; border-radius: var(--ctl-r, 14px); border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; font-family: var(--font-sans); }
-.fitRow[aria-pressed="true"] { background: var(--tide-hover); }
+.fitRow[aria-pressed="true"] { background: var(--panel-inverse-edge); }
 .fitRow .name { color: inherit; }
 .fitMid { display: flex; flex-direction: column; gap: 8px; }
 .fitTrack { display: block; height: 8px; border-radius: 4px; background: var(--tide-line); }
