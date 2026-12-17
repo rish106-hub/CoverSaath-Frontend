@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { backendChat, isFeedbackOff, resetFeedbackOff, sendAnswerFeedback, sendNps } from "@/adapters/threads";
-import { BROWSER_IDLE_MS } from "@/adapters/chat-timing";
+import { backendChat, isFeedbackOff, resetFeedbackOff, resetTurnMarks, sendAnswerFeedback, sendNps } from "@/adapters/threads";
+import { BROWSER_IDLE_MS, RECONCILE_DELAYS_MS } from "@/adapters/chat-timing";
 import { AdapterError } from "@/adapters/types";
 import type { TurnEvent } from "@/adapters/chat-contract";
 
@@ -13,7 +13,7 @@ const run = async (res: Response) => {
   await backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
   return seen;
 };
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); resetTurnMarks(); });
 
 describe("browser chat client", () => {
   it("reads events across chunk boundaries and stops at done", async () => {
@@ -141,6 +141,163 @@ describe("browser chat go-ahead client", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+// B6-T3: a reply the backend saved but the stream lost is read back from the stored turns before the page shows an error.
+const META = { threadId: "th-1", intent: "x", retrievalMode: "keyword" };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const stored = (turns: unknown[], state: "answered" | "pending" = "answered") => json({ ok: true, data: { state, turns: turns.map((t) => ({ ...(t as object), recovered: true })) } });
+const STORED_ANSWER = { ...ANSWER, turnId: "t-stored" };
+// A stream that sends its frames, then stays silent until the request is aborted (a real fetch errors the body on abort).
+const stalled = (init: RequestInit, ...frames: string[]) => new Response(new ReadableStream<Uint8Array>({
+  start(c) {
+    for (const f of frames) c.enqueue(new TextEncoder().encode(f));
+    init.signal?.addEventListener("abort", () => c.error(new DOMException("aborted", "AbortError")));
+  },
+}), { status: 200, headers: { "content-type": "text/event-stream" } });
+type Route = { post: (init: RequestInit) => Response | Promise<Response>; get?: () => Response | Promise<Response> };
+const stub = (r: Route) => {
+  const gets: string[] = [];
+  const posts: string[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (u: string, init: RequestInit) => {
+    if (init.method === "GET") { gets.push(u); return r.get ? r.get() : stored([], "pending"); }
+    posts.push(u);
+    return r.post(init);
+  }));
+  return { gets, posts };
+};
+const withClock = async (fn: () => Promise<void>) => { vi.useFakeTimers(); try { await fn(); } finally { vi.useRealTimers(); } };
+const BUDGET_MS = RECONCILE_DELAYS_MS.reduce((a, b) => a + b, 0) + 1_000;
+const types = (seen: TurnEvent[]) => seen.map((e) => e.type);
+
+describe("browser reconcile of a stalled stream (B6-T3)", () => {
+  it("shows the stored answer when the stream stalls after meta", () => withClock(async () => {
+    const net = stub({ post: (i) => stalled(i, frame("meta", META)), get: () => stored([STORED_ANSWER]) });
+    const seen: TurnEvent[] = [];
+    const done = backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 1_000);
+    await expect(done).resolves.toBeUndefined();
+    expect(types(seen)).toEqual(["meta", "answer", "done"]);
+    expect(seen[1]).toMatchObject({ type: "answer", data: { turnId: "t-stored", recovered: true } });
+    expect(net.gets).toEqual(["/api/app/chat/threads/th-1/turns?after=start"]);
+  }));
+  it("rejects with the original code after four pending reads", () => withClock(async () => {
+    const net = stub({ post: (i) => stalled(i, frame("meta", META)), get: () => stored([], "pending") });
+    const seen: TurnEvent[] = [];
+    const done = backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    const outcome = expect(done).rejects.toMatchObject({ code: "BACKEND_TIMEOUT" });
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + BUDGET_MS);
+    await outcome;
+    expect(net.gets).toHaveLength(4);
+    expect(types(seen)).toEqual(["meta"]);
+  }));
+  it("keeps polling past a pending read and resolves on the second read", () => withClock(async () => {
+    let n = 0;
+    const net = stub({ post: (i) => stalled(i, frame("meta", META)), get: () => (++n === 1 ? stored([], "pending") : stored([STORED_ANSWER])) });
+    const seen: TurnEvent[] = [];
+    const done = backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + BUDGET_MS);
+    await expect(done).resolves.toBeUndefined();
+    expect(net.gets).toHaveLength(2);
+    expect(types(seen)).toEqual(["meta", "answer", "done"]);
+  }));
+  it("reconciles on a BFF BACKEND_TIMEOUT error frame without waiting for the browser idle trip", async () => {
+    const net = stub({ post: () => stream([frame("meta", META), frame("error", { code: "BACKEND_TIMEOUT" })]), get: () => stored([STORED_ANSWER]) });
+    const seen: TurnEvent[] = [];
+    await backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    expect(types(seen)).toEqual(["meta", "answer", "done"]);
+    expect(net.gets).toHaveLength(1);
+  });
+  it("reconciles when the stream ends without done", async () => {
+    const net = stub({ post: () => stream([frame("meta", META)]), get: () => stored([STORED_ANSWER]) });
+    const seen: TurnEvent[] = [];
+    await backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    expect(types(seen)).toEqual(["meta", "answer", "done"]);
+    expect(net.gets).toHaveLength(1);
+  });
+  it("does not read stored turns after a backend CHAT_TURN_TIMEOUT frame", async () => {
+    const net = stub({ post: () => stream([frame("meta", META), frame("error", { code: "CHAT_TURN_TIMEOUT" })]) });
+    await expect(backendChat.turn("th-1", { message: "hi" }, () => undefined)).rejects.toMatchObject({ code: "CHAT_TURN_TIMEOUT" });
+    expect(net.gets).toEqual([]);
+  });
+  it("does not read stored turns for a failure before the headers", async () => {
+    const net = stub({ post: () => { throw new TypeError("network down"); } });
+    await expect(backendChat.turn("th-1", { message: "hi" }, () => undefined)).rejects.toMatchObject({ code: "BACKEND_UNREACHABLE" });
+    const net500 = stub({ post: () => json({ code: "MEMORY_DISABLED", retryable: false }, 500) });
+    await expect(backendChat.turn("th-1", { message: "hi" }, () => undefined)).rejects.toMatchObject({ code: "MEMORY_DISABLED" });
+    expect(net.gets).toEqual([]);
+    expect(net500.gets).toEqual([]);
+  });
+  it("returns without a read when the answer already reached the screen", () => withClock(async () => {
+    const net = stub({ post: (i) => stalled(i, frame("meta", META), frame("answer", ANSWER)) });
+    const seen: TurnEvent[] = [];
+    const done = backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 1_000);
+    await expect(done).resolves.toBeUndefined();
+    expect(types(seen)).toEqual(["meta", "answer"]);
+    expect(net.gets).toEqual([]);
+  }));
+  it("asks only for turns after the previous answered turn in the same thread", () => withClock(async () => {
+    let posts = 0;
+    const net = stub({ post: (i) => (++posts === 1 ? stream([frame("answer", ANSWER), frame("done", {})]) : stalled(i, frame("meta", META))), get: () => stored([STORED_ANSWER]) });
+    await backendChat.turn("th-1", { message: "one" }, () => undefined);
+    const done = backendChat.turn("th-1", { message: "two" }, () => undefined);
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 1_000);
+    await done;
+    expect(net.gets).toEqual(["/api/app/chat/threads/th-1/turns?after=t1"]);
+  }));
+  it("never shows an answer when an earlier unrecovered stall leaves one turn too few", () => withClock(async () => {
+    let n = 0;
+    const net = stub({ post: (i) => stalled(i, frame("meta", META)), get: () => (++n <= 4 ? stored([], "pending") : stored([STORED_ANSWER])) });
+    const first = expect(backendChat.turn("th-1", { message: "one" }, () => undefined)).rejects.toMatchObject({ code: "BACKEND_TIMEOUT" });
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + BUDGET_MS);
+    await first;
+    const seen: TurnEvent[] = [];
+    const second = expect(backendChat.turn("th-1", { message: "two" }, (e) => seen.push(e))).rejects.toMatchObject({ code: "BACKEND_TIMEOUT" });
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + BUDGET_MS);
+    await second;
+    expect(net.gets).toHaveLength(8);
+    expect(types(seen)).toEqual(["meta"]);
+  }));
+  it("never shows an answer when more turns than expected are stored", () => withClock(async () => {
+    const net = stub({ post: (i) => stalled(i, frame("meta", META)), get: () => stored([STORED_ANSWER, { ...ANSWER, turnId: "t-other-tab" }]) });
+    const seen: TurnEvent[] = [];
+    const done = backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    const outcome = expect(done).rejects.toMatchObject({ code: "BACKEND_TIMEOUT" });
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 1_000);
+    await outcome;
+    expect(net.gets).toHaveLength(1);
+    expect(types(seen)).toEqual(["meta"]);
+  }));
+  it("stops after one read and throws the original code on a 404 or an event-stream reply", () => withClock(async () => {
+    for (const get of [() => json({ code: "NOT_FOUND" }, 404), () => stream([frame("done", {})])]) {
+      const net = stub({ post: (i) => stalled(i, frame("meta", META)), get });
+      const outcome = expect(backendChat.turn("th-1", { message: "hi" }, () => undefined)).rejects.toMatchObject({ code: "BACKEND_TIMEOUT" });
+      await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + BUDGET_MS);
+      await outcome;
+      expect(net.gets).toHaveLength(1);
+      resetTurnMarks();
+    }
+  }));
+  it("returns silently when the caller aborts during the reconcile delay", () => withClock(async () => {
+    const ac = new AbortController();
+    let n = 0;
+    const net = stub({ post: (i) => stalled(i, frame("meta", META)), get: () => { n += 1; return stored([], "pending"); } });
+    const done = backendChat.turn("th-1", { message: "hi" }, () => undefined, ac.signal);
+    await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 500);
+    expect(n).toBe(1);
+    ac.abort();
+    await vi.advanceTimersByTimeAsync(BUDGET_MS);
+    await expect(done).resolves.toBeUndefined();
+    expect(net.gets).toHaveLength(1);
+  }));
+  it("makes no stored-turns read on a normal streamed turn", async () => {
+    const net = stub({ post: () => stream([frame("meta", META), frame("delta", { text: "Hi" }), frame("answer", ANSWER), frame("done", {})]) });
+    const seen: TurnEvent[] = [];
+    await backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
+    expect(types(seen)).toEqual(["meta", "delta", "answer", "done"]);
+    expect(net.gets).toEqual([]);
   });
 });
 
