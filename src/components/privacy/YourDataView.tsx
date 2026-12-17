@@ -200,7 +200,7 @@ export function YourDataView() {
         <div className={s.rows}>
           {members.length === 0 ? <p className={s.small}>No one is listed in your household yet.</p> : null}
           {members.length > 0 ? (
-            <div className={s.row} role="group" aria-label="Choose a person">
+            <div className={s.chips} role="group" aria-label="Choose a person">
               {members.map((m) => (
                 <SwChip key={m.id} selected={m.id === personId} onSelect={() => choosePerson(m.id)}>{m.name}</SwChip>
               ))}
@@ -255,12 +255,12 @@ export function YourDataView() {
         <div className={s.row}>
           <span className={s.small}>Deletes your household, policies and documents. This cannot be undone.</span>
           {confirming ? (
-            <span className={s.row}>
-              <button type="button" className="k-btn k-btn--primary" onClick={erase} disabled={act.busy}>Yes, delete my household</button>
+            <span className={s.actions}>
+              <button type="button" className="k-btn k-btn--danger" onClick={erase} disabled={act.busy}>Yes, delete my household</button>
               <button type="button" className="k-btn" onClick={() => setConfirming(false)} disabled={act.busy}>Keep my data</button>
             </span>
           ) : (
-            <button type="button" className="k-btn" onClick={() => setConfirming(true)} disabled={act.busy}>Delete my household</button>
+            <button type="button" className="k-btn k-btn--danger" onClick={() => setConfirming(true)} disabled={act.busy}>Delete my household</button>
           )}
         </div>
       </SectionHeading>

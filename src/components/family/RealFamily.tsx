@@ -56,7 +56,7 @@ export function RealFamily() {
           <div className={styles.people} role="group" aria-label="People in your household">
             {others.map((m) => (
               // The card is one button, so the records control sits beside it rather than inside it.
-              <div key={m.id}>
+              <div key={m.id} className={styles.personCard}>
                 <button type="button" className={styles.person} aria-haspopup="dialog" aria-label={`${m.name}${m.relation ? `, ${m.relation}` : ""}. Edit details`} onClick={(e) => { lastCard.current = e.currentTarget; setEditing(m); }}>
                   <span className={styles.personTop}><span className={styles.avatar}>{m.name.slice(0, 2)}</span></span>
                   <span><span className={styles.pname}>{m.name}</span><span className={styles.prel}>{[m.relation, m.ageYears !== null ? String(m.ageYears) : null].filter(Boolean).join(", ")}</span></span>

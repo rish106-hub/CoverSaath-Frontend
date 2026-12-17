@@ -49,16 +49,19 @@ describe("every v2 fixture renders its own step", () => {
     });
   }
 
-  it("a view the contract cannot parse shows Reload and no step", async () => {
+  it("a view the contract cannot parse shows clear error guidance above Reload and no step or nested main", async () => {
     h.view.mockRejectedValue(err("BACKEND_BAD_RESPONSE"));
-    render(<SetupSteps />);
+    const { container } = render(<SetupSteps />);
     expect(await screen.findByRole("button", { name: "Reload" })).toBeTruthy();
+    expect(screen.getByRole("alert")).toHaveTextContent("We could not load this setup step right now.");
+    expect(container.querySelector("main")).toBeNull();
     expect(screen.queryByRole("heading")).toBeNull();
   });
 
-  it("no holding in the query links to add a policy", () => {
+  it("no holding in the query links to add a policy without rendering main", () => {
     h.query = "";
-    render(<SetupSteps />);
+    const { container } = render(<SetupSteps />);
+    expect(container.querySelector("main")).toBeNull();
     expect(screen.getAllByRole("link")[0].getAttribute("href")).toBe("/covers/add");
     expect(h.view).not.toHaveBeenCalled();
   });

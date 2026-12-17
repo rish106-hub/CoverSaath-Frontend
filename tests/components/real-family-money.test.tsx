@@ -23,12 +23,33 @@ describe("real family, money, documents", () => {
     expect(screen.queryByText("Family on Knowvia")).toBeNull();
   });
   it("money shows real dues and premiums, no mock receipts", async () => {
-    vi.spyOn(backendCovers, "premiums").mockResolvedValue([{ id: "p1", holdingId: "h1", amountPaise: 1250000, paidOn: `${new Date().getFullYear()}-02-10`, channel: "x", paidVia: "upi" }]);
-    vi.spyOn(backendCovers, "premiumDues").mockResolvedValue([{ id: "d1", holdingId: "h1", dueOn: "2027-02-10", amountPaise: 1250000, state: "expected" }]);
+    vi.spyOn(backendCovers, "premiums").mockResolvedValue([
+      { id: "p1", holdingId: "h1", amountPaise: 1250000, paidOn: `${new Date().getFullYear()}-02-10`, channel: "upi", paidVia: "self" },
+      { id: "p2", holdingId: "h1", amountPaise: 600000, paidOn: `${new Date().getFullYear()}-01-09`, channel: "card", paidVia: "agent" },
+      { id: "p3", holdingId: "h1", amountPaise: 300000, paidOn: `${new Date().getFullYear()}-01-05`, channel: "salary_deduction", paidVia: "employer" },
+      { id: "p4", holdingId: "h1", amountPaise: 200000, paidOn: `${new Date().getFullYear()}-01-01`, channel: "netbanking", paidVia: "bank" },
+    ]);
+    vi.spyOn(backendCovers, "premiumDues").mockResolvedValue([
+      { id: "d-exp", holdingId: "h1", dueOn: "2027-02-10", amountPaise: 1250000, state: "expected" },
+      { id: "d-over", holdingId: "h1", dueOn: "2026-04-01", amountPaise: 500000, state: "overdue" },
+    ]);
     vi.spyOn(backendCovers, "holdingsView").mockResolvedValue({ holdings: [], creationIssues: [] });
     render(<RealMoney />);
     expect(await screen.findByText("Premiums due")).toBeInTheDocument();
     expect(screen.getAllByText("₹12,500").length).toBeGreaterThan(0);
+    expect(screen.getByText("10 Feb 2027")).toBeInTheDocument();
+    expect(screen.getByText("1 Apr 2026")).toBeInTheDocument();
+    expect(screen.queryByText("2027-02-10")).toBeNull();
+    expect(screen.getByText("Paid directly")).toBeInTheDocument();
+    expect(screen.getByText("Through agent")).toBeInTheDocument();
+    expect(screen.getByText("Employer")).toBeInTheDocument();
+    expect(screen.getByText("Bank auto-debit")).toBeInTheDocument();
+    // Overdue due renders ahead of expected due.
+    const dueButtons = screen.getAllByRole("button", { name: /^Mark paid:/ });
+    expect(dueButtons.map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Mark paid: Your policy due 2026-04-01",
+      "Mark paid: Your policy due 2027-02-10",
+    ]);
     expect(screen.queryByText(/Gmail/)).toBeNull();
   });
   it("money with no payments or dues still offers to add a due date", async () => {

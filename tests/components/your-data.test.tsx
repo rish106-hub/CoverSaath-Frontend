@@ -105,9 +105,13 @@ describe("Y5 YourDataView", () => {
     const erase = vi.spyOn(adapters.privacy, "eraseHousehold").mockResolvedValue({ pending: 0 });
     await ready();
     expect(screen.queryByRole("button", { name: "Yes, delete my household" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Delete my household" }));
+    const trigger = screen.getByRole("button", { name: "Delete my household" });
+    expect(trigger).toHaveClass("k-btn--danger");
+    fireEvent.click(trigger);
     expect(erase).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole("button", { name: "Yes, delete my household" }));
+    const confirm = await screen.findByRole("button", { name: "Yes, delete my household" });
+    expect(confirm).toHaveClass("k-btn--danger");
+    fireEvent.click(confirm);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
     expect(erase).toHaveBeenCalledTimes(1);
   });
