@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 // A demo session counts as attested and never reaches the backend. FOR LEGAL REVIEW: the attestation and its version are not final.
 
 const post = z.object({ surface: z.enum(["onboarding", "settings"]) }).strict();
-const answer = z.object({ accepted: z.boolean() }).loose();
+const answer = z.object({ accepted: z.boolean(), version: z.string().nullable().optional() }).loose();
 const KIND = "adult_attestation";
 
 export async function GET() {
@@ -23,7 +23,7 @@ export async function GET() {
     const client = createDocumentsClient({ baseUrl: config.apiUrl });
     const r = answer.safeParse((await client.send("GET", `/api/v1/notice-acceptances?kind=${KIND}`, session.t)).body);
     if (!r.success) throw new AppError(502, "BACKEND_BAD_RESPONSE");
-    return json({ ok: true, attested: r.data.accepted });
+    return json({ ok: true, attested: r.data.accepted && r.data.version === ADULT_ATTESTATION_VERSION });
   } catch (e) {
     return failure(e);
   }

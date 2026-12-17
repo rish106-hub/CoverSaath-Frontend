@@ -131,6 +131,21 @@ describe("N3 attestation BFF", () => {
     expect(res.status).toBe(502);
     expect((await res.json()).code).toBe("BACKEND_BAD_RESPONSE");
   });
+  it("GET requires version to match ADULT_ATTESTATION_VERSION and rejects non-string versions", async () => {
+    routes["GET /api/v1/notice-acceptances"] = { status: 200, body: { kind: "adult_attestation", accepted: true, version: "adult-v0" } };
+    expect(await (await attestation.GET()).json()).toEqual({ ok: true, attested: false });
+
+    routes["GET /api/v1/notice-acceptances"] = { status: 200, body: { kind: "adult_attestation", accepted: true, version: null } };
+    expect(await (await attestation.GET()).json()).toEqual({ ok: true, attested: false });
+
+    routes["GET /api/v1/notice-acceptances"] = { status: 200, body: { kind: "adult_attestation", accepted: true } };
+    expect(await (await attestation.GET()).json()).toEqual({ ok: true, attested: false });
+
+    routes["GET /api/v1/notice-acceptances"] = { status: 200, body: { kind: "adult_attestation", accepted: true, version: 123 } };
+    const badRes = await attestation.GET();
+    expect(badRes.status).toBe(502);
+    expect((await badRes.json()).code).toBe("BACKEND_BAD_RESPONSE");
+  });
 });
 
 describe("N6 ADULT_ATTESTATION_REQUIRED", () => {
