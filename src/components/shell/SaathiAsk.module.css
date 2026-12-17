@@ -6,7 +6,7 @@
 .fab:focus-visible { outline: 2px solid var(--sw-harbour); outline-offset: 2px; }
 /* Above the bottom bar (56px) with a 16px gap each side; shrunk from 64px to 44px so it keeps a minimum touch target. */
 @media (max-width: 1023px) {
-  .fab { bottom: calc(56px + var(--sw-s2) + var(--sw-s2)); transform: scale(0.6875); transform-origin: 100% 100%; }
+  .fab { bottom: calc(56px + var(--sw-s2) + var(--sw-s2) + env(safe-area-inset-bottom, 0px)); transform: scale(0.6875); transform-origin: 100% 100%; }
   .fab:hover { transform: scale(0.6875); }
   .fab:active { transform: scale(0.65); }
 }

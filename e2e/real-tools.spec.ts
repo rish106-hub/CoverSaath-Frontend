@@ -181,3 +181,33 @@ async function asRealAccountShort(page: Page, found: Sink): Promise<void> {
   await settle(page);
   await expectNothingCutOff(page, "hospitals short", found);
 }
+
+test("compare keeps readable columns, single-line currency, and stacked footer at 375x812", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await asRealAccount(page, { policies: 5 });
+  await page.goto("/compare");
+  const table = page.getByTestId("compare-table");
+  await expect(table).toBeVisible();
+  await settle(page);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  const firstHeaderBox = (await table.getByRole("columnheader", { name: /Example Health Plan 01/ }).boundingBox())!;
+  expect(firstHeaderBox.width).toBeGreaterThanOrEqual(150);
+
+  const sumCell = table.locator('[data-row]').first().locator('[role="cell"]').first();
+  const singleLine = await sumCell.evaluate((el) => {
+    const style = getComputedStyle(el);
+    const lh = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.4;
+    return el.getBoundingClientRect().height <= lh * 1.5;
+  });
+  expect(singleLine).toBe(true);
+
+  const linkBox = (await page.getByRole("link", { name: "Run a hospital bill through them" }).boundingBox())!;
+  const pagerStatus = page.getByRole("status").filter({ hasText: /Page \d+ of \d+/ });
+  if (await pagerStatus.count()) {
+    const pagerBox = (await pagerStatus.boundingBox())!;
+    expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(pagerBox.y + 4);
+  }
+});

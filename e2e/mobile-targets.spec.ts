@@ -31,3 +31,47 @@ test("long title wraps inside the viewport on /policies", async ({ page }) => {
   const { w, c } = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
   expect(w).toBeLessThanOrEqual(c);
 });
+
+test("core app routes stay free of horizontal overflow at 375x812", async ({ page }) => {
+  for (const route of ["/home", "/policies", "/money", "/tools", "/compare", "/stress-test", "/family", "/profile"]) {
+    await page.goto(route);
+    await page.waitForLoadState("networkidle");
+    const { w, c } = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
+    expect(w, route).toBeLessThanOrEqual(c);
+  }
+});
+
+test("Money segmented nav forms a balanced 2x2 grid with 44px+ targets and accessible shell controls", async ({ page }) => {
+  await page.goto("/money");
+  await page.waitForLoadState("networkidle");
+  const nav = page.getByTestId("space-nav");
+  await expect(nav).toHaveAttribute("data-count", "4");
+  const links = nav.locator("a");
+  await expect(links).toHaveCount(4);
+  const boxes = [];
+  for (let i = 0; i < 4; i++) {
+    const box = (await links.nth(i).boundingBox())!;
+    expect(box.height, `tab ${i} height`).toBeGreaterThanOrEqual(44);
+    boxes.push(box);
+  }
+  expect(Math.abs(boxes[0]!.y - boxes[1]!.y)).toBeLessThanOrEqual(2);
+  expect(Math.abs(boxes[2]!.y - boxes[3]!.y)).toBeLessThanOrEqual(2);
+  expect(boxes[2]!.y).toBeGreaterThan(boxes[0]!.y + 20);
+
+  const railLinks = page.locator("#app-sidebar nav a");
+  const railCount = await railLinks.count();
+  expect(railCount).toBe(6);
+  for (let i = 0; i < railCount; i++) {
+    const box = (await railLinks.nth(i).boundingBox())!;
+    expect(box.height, `rail link ${i} height`).toBeGreaterThanOrEqual(44);
+  }
+
+  const askBtn = page.getByTestId("topbar-ask");
+  expect((await askBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  const themeBtns = page.getByRole("group", { name: "Theme" }).locator("button");
+  const themeCount = await themeBtns.count();
+  expect(themeCount).toBe(3);
+  for (let i = 0; i < themeCount; i++) {
+    expect((await themeBtns.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
