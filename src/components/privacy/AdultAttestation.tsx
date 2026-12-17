@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useMe } from "@/components/shell/useMe";
 import styles from "./AdultAttestation.module.css";
 
 // Adult attestation (B21, app side): one tick that the person is 18 or older, recorded once through /api/app/attestation.
 // Used on the first onboarding step and, until it is recorded, as a one-time blocking card in the app shell.
 // FOR LEGAL REVIEW: the wording of the checkbox, heading and button is not final.
+
+const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export type AttestationSurface = "onboarding" | "settings";
 /** off: demo or signed-out, nothing to ask. error: the check itself failed, so each surface decides whether to block. */
@@ -82,12 +84,64 @@ export function AdultAttestationCard({ surface, onAttested }: { surface: Attesta
   );
 }
 
-/** App shell mount: a blocking card, shown only when the backend says this real session has not attested. */
+/** App shell mount: a blocking card, failing closed when the backend says unattested or when the check fails. */
 export function AdultAttestationGate() {
   const { status, markAttested } = useAdultAttestation();
-  if (status !== "required") return null;
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const open = status === "required" || status === "error";
+
+  useEffect(() => {
+    if (!open) return;
+    const overlay = overlayRef.current;
+    const parent = overlay?.parentElement;
+    if (!overlay || !parent) return;
+    const locked: HTMLElement[] = [];
+    for (const child of Array.from(parent.children)) {
+      if (child instanceof HTMLElement && child !== overlay && !child.hasAttribute("inert")) {
+        child.setAttribute("inert", "");
+        locked.push(child);
+      }
+    }
+    return () => {
+      for (const el of locked) el.removeAttribute("inert");
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  const trapTab = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+      (el) => !el.closest('[aria-hidden="true"]'),
+    );
+    if (!items.length) {
+      e.preventDefault();
+      return;
+    }
+    if (items.length === 1) {
+      e.preventDefault();
+      items[0]!.focus();
+      return;
+    }
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    const active = document.activeElement as HTMLElement | null;
+    if (!active || !e.currentTarget.contains(active)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+      return;
+    }
+    if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Confirm your age">
+    <div ref={overlayRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label="Confirm your age" onKeyDown={trapTab}>
       <AdultAttestationCard surface="settings" onAttested={markAttested} />
     </div>
   );
