@@ -88,6 +88,26 @@
   .you { font-size: 32px; }
 }
 
+/* Under 640px wide, stack controls and switch the comparison table to an internal horizontal scroll with sticky labels. */
+@media (max-width: 639px) {
+  .head { flex-wrap: wrap; align-items: center; gap: 12px; }
+  .table { flex: none; min-height: auto; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .body { flex: none; min-height: auto; overflow: visible; }
+  .trow { grid-template-columns: 128px repeat(var(--cols, 2), minmax(156px, 1fr)); gap: 16px; min-width: max-content; }
+  .thead > :first-child,
+  .rowLabel { position: sticky; left: 0; background: var(--ds-ground); z-index: 1; padding-right: 8px; overflow-wrap: break-word; }
+  .policyName { font-size: 20px; }
+  .cell { font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+  .foot { flex-direction: column; align-items: stretch; gap: 16px; }
+  .pager { justify-content: space-between; gap: 12px; width: 100%; }
+  .two { grid-template-columns: minmax(0, 1fr); gap: 24px; flex: none; min-height: auto; }
+  .find { flex-direction: column; align-items: stretch; gap: 12px; }
+  .pincode { width: 100%; }
+  .hlist { grid-template-columns: minmax(0, 1fr); flex: none; min-height: auto; overflow: visible; }
+  .hrow { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 0; min-height: auto; }
+  .hname, .haddress { white-space: normal; overflow: visible; text-overflow: clip; }
+}
+
 /* Under 640px tall nothing fits without cutting, so every screen takes its natural height and the page scrolls (R5b.7). */
 @media (max-height: 639px) {
   .page, .two, .table, .body, .hlist { flex: none; min-height: auto; overflow: visible; }

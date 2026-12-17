@@ -111,6 +111,10 @@
 }
 .tab[aria-selected="true"] { color: var(--ds-text); border-bottom-color: var(--ds-blue); }
 
+@media (pointer: coarse) {
+  .segment, .tab { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switchKnob, .ringFill, .barFill { transition: opacity var(--t-in) linear; }
   .spinner { animation-duration: 1800ms; }

@@ -17,7 +17,7 @@ export function SegmentedNav({ label, items, current, testId }: { label: string;
     if (selected && typeof selected.scrollIntoView === "function") selected.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [current]);
   return (
-    <nav ref={track} aria-label={label} data-testid={testId} className={s.track}>
+    <nav ref={track} aria-label={label} data-testid={testId} data-count={items.length} className={s.track}>
       {items.map((item) => {
         const on = item.href === current;
         return (

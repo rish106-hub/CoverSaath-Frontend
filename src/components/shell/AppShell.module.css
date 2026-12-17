@@ -21,5 +21,5 @@
   .bar { padding-inline: 16px; }
   .search, .askWord { display: none; }
   /* The scroll area ends above the bottom bar (72px) and the Saathi band above it (16px gap + 44px button + 16px gap); overflow-x: clip keeps untuned pages from scrolling sideways. */
-  .content { max-width: none; padding-inline: var(--sw-s2); margin-bottom: calc(var(--sw-s8) + var(--sw-s1) + var(--sw-s2) + var(--sw-s6) + var(--sw-s2)); padding-bottom: var(--sw-s2); overflow-x: clip; }
+  .content { max-width: none; padding-inline: var(--sw-s2); margin-bottom: calc(var(--sw-s8) + var(--sw-s1) + var(--sw-s2) + var(--sw-s6) + var(--sw-s2) + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--sw-s4); overflow-x: clip; }
 }

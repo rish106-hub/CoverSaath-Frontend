@@ -1,7 +1,7 @@
 /* Home body for a real account: greeting, the one focal card, then a row of at most two policy cards.
    Cards are as tall as their content; the page scrolls when the screen is short. */
 .page { display: flex; flex-direction: column; gap: 24px; flex: none; min-height: 0; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; gap: 24px; flex: none; min-height: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; gap: 24px; flex: none; min-height: 0; }
 
 /* A long name is one line with an ellipsis; the element also carries a title with the full text. */
 .clip { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

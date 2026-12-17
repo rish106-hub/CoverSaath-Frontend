@@ -22,4 +22,15 @@ describe("SegmentedNav", () => {
     expect(scroll).toHaveBeenCalledTimes(2);
     expect(scroll.mock.instances[1]).toBe(getByText("Overview"));
   });
+
+  it("exposes item count on the nav element for balanced mobile wrapping", () => {
+    const four = [
+      { href: "/money", label: "Premiums" },
+      { href: "/tools", label: "Calculators" },
+      { href: "/stress-test", label: "Stress test" },
+      { href: "/compare", label: "Compare" },
+    ];
+    const { getByTestId } = render(<SegmentedNav label="Money" testId="space-nav" items={four} current="/money" />);
+    expect(getByTestId("space-nav")).toHaveAttribute("data-count", "4");
+  });
 });
