@@ -15,8 +15,17 @@ export const BACKEND_MODEL_CALL_MAX_MS = 5_000 + 30_000;
 /** Safety margin on top of the backend bound for network and the BFF hop. */
 const MARGIN_MS = 10_000;
 
-/** Longest silence between backend bytes: one model call (before `meta`, or between `meta` and the answer) plus margin. */
-export const TURN_IDLE_MS = BACKEND_MODEL_CALL_MAX_MS + MARGIN_MS; // 45 s
+/**
+ * Longest silence from the backend before the BFF cuts the stream. The backend writes a heartbeat about every 5 s (CoverSaath contracts/chat.js:63)
+ * and the BFF forwards it, so three missed heartbeats (15 s) plus 3 s for proxy jitter is a real stall, never a slow model call.
+ * It sits below the backend's 25 s deadline, so a cut turn may still commit; the stored-answer reconcile (RECONCILE_*) recovers it.
+ */
+export const TURN_IDLE_MS = 18_000;
+/** Browser idle cut: slightly past the BFF cut so the BFF's coded BACKEND_TIMEOUT frame and its log line arrive first. */
+export const BROWSER_IDLE_MS = TURN_IDLE_MS + 4_000; // 22 s
+/** Waits before each stored-answer read after a turn is cut (0 = at once), and the cap for one read. */
+export const RECONCILE_DELAYS_MS: readonly number[] = [0, 3_000, 6_000, 9_000];
+export const RECONCILE_CALL_MS = 4_000;
 /** BFF cap for a whole streamed turn: route call plus answer call plus margin. Failover past two calls ends as BACKEND_TIMEOUT. */
 export const TURN_TIMEOUT_MS = 2 * BACKEND_MODEL_CALL_MAX_MS + MARGIN_MS; // 80 s
 /** Browser watchdog: slightly past the BFF cap so the BFF's coded BACKEND_TIMEOUT arrives first. */

@@ -4,7 +4,7 @@ import { AppError } from "./errors";
 import { mapDocFailure, need, type Ctx } from "./documents";
 import { guardedFetch } from "./resilience";
 import { runtime } from "./index";
-import { FEEDBACK_DISABLED_CODE, answerEvent, deltaEvent, errorEvent, hospitalsIn, metaEvent, stageEvent, threadIn, type FeedbackInput, type NpsInput, type TurnInput } from "@/adapters/chat-contract";
+import { FEEDBACK_DISABLED_CODE, answerEvent, deltaEvent, errorEvent, hospitalsIn, metaEvent, stageEvent, storedTurnsIn, threadIn, type FeedbackInput, type NpsInput, type TurnInput } from "@/adapters/chat-contract";
 import { TURN_IDLE_MS, TURN_TIMEOUT_MS } from "@/adapters/chat-timing";
 import { containsUin } from "@/adapters/covers-contract";
 
@@ -84,6 +84,18 @@ export async function postNps(ctx: Ctx, input: NpsInput): Promise<{ data: unknow
   const p = npsOut.safeParse(body);
   if (!p.success) throw new AppError(502, "BACKEND_BAD_RESPONSE");
   return out({ closed: p.data.nps.closed });
+}
+
+const AFTER = /^(start|[A-Za-z0-9_.:-]{1,100})$/;
+
+/** Answers the backend stored for a thread after the given turn id ("start" = from the beginning). Used to recover a turn whose stream was cut. */
+export async function storedTurns(ctx: Ctx, threadId: string, after: string): Promise<{ data: unknown }> {
+  need(ctx.session);
+  if (!AFTER.test(after)) throw new AppError(400, "INVALID_INPUT");
+  const r = await ctx.client.send("GET", `/api/v1/chat/threads/${enc(threadId)}/turns?after=${enc(after)}`, ctx.session.t);
+  const p = storedTurnsIn.safeParse(snake(r.body));
+  if (!p.success || containsUin(p.data)) throw new AppError(502, "BACKEND_BAD_RESPONSE");
+  return out(p.data);
 }
 
 const frame = (event: string, data: unknown): string => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -196,6 +208,13 @@ export async function streamTurn(ctx: Ctx, threadId: string, turn: TurnInput & {
     .pipeThrough(new TextEncoderStream());
   // The timer ends the upstream read if the turn runs past its budget; the page then sees the stream end without `done` and shows a coded error.
   const reader = stream.getReader();
+  // Counters for the idle-cut log line: sizes and flags only, never ids or text.
+  const startedAt = Date.now();
+  let lastByteAt = startedAt;
+  let bytes = 0;
+  let chunks = 0;
+  let metaSeen = false;
+  let answerSeen = false;
   const body2 = new ReadableStream<Uint8Array>({
     async pull(c) {
       let idle: ReturnType<typeof setTimeout> | undefined;
@@ -205,13 +224,23 @@ export async function streamTurn(ctx: Ctx, threadId: string, turn: TurnInput & {
         clearTimeout(idle);
         if (got === "idle") {
           clearTimeout(timer);
+          const now = Date.now();
+          console.warn(JSON.stringify({ event: "CHAT_BFF_IDLE_CUT", idleMs: now - lastByteAt, sinceStartMs: now - startedAt, bytes, chunks, metaSeen, answerSeen }));
           controller.abort();
           c.enqueue(new TextEncoder().encode(frame("error", { code: "BACKEND_TIMEOUT" })));
           c.close();
           void reader.cancel().catch(() => undefined);
           return;
         }
-        if (got.done) { clearTimeout(timer); c.close(); } else c.enqueue(got.value);
+        if (got.done) { clearTimeout(timer); c.close(); } else {
+          lastByteAt = Date.now();
+          bytes += got.value.byteLength;
+          chunks += 1;
+          const text = new TextDecoder().decode(got.value);
+          if (/^event: meta$/m.test(text)) metaSeen = true;
+          if (/^event: answer$/m.test(text)) answerSeen = true;
+          c.enqueue(got.value);
+        }
       } catch {
         clearTimeout(idle);
         clearTimeout(timer);

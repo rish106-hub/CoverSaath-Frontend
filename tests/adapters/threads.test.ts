@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { backendChat, isFeedbackOff, resetFeedbackOff, sendAnswerFeedback, sendNps } from "@/adapters/threads";
-import { TURN_IDLE_MS } from "@/adapters/chat-timing";
+import { BROWSER_IDLE_MS } from "@/adapters/chat-timing";
 import { AdapterError } from "@/adapters/types";
 import type { TurnEvent } from "@/adapters/chat-contract";
 
@@ -91,7 +91,7 @@ describe("browser chat go-ahead client", () => {
       const seen: TurnEvent[] = [];
       const done = backendChat.turn("th-1", { message: "hi" }, (e) => seen.push(e));
       const outcome = expect(done).rejects.toMatchObject({ code: "BACKEND_TIMEOUT" });
-      await vi.advanceTimersByTimeAsync(TURN_IDLE_MS + 1_000);
+      await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 1_000);
       await outcome;
       expect(seen.map((e) => e.type)).toEqual(["meta"]);
     } finally {
@@ -124,7 +124,7 @@ describe("browser chat go-ahead client", () => {
       vi.stubGlobal("fetch", vi.fn((_u: string, init: RequestInit) => new Promise((_r, reject) => { init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))); })));
       const done = backendChat.turn("th-1", { message: "hi" }, () => undefined);
       const outcome = expect(done).rejects.toMatchObject({ code: "BACKEND_TIMEOUT" });
-      await vi.advanceTimersByTimeAsync(TURN_IDLE_MS + 1_000);
+      await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 1_000);
       await outcome;
     } finally {
       vi.useRealTimers();
@@ -135,7 +135,7 @@ describe("browser chat go-ahead client", () => {
     try {
       vi.stubGlobal("fetch", vi.fn((_u: string, init: RequestInit) => new Promise((_r, reject) => { init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))); })));
       const outcome = expect(backendChat.startThread("hold-1")).rejects.toMatchObject({ code: "BACKEND_TIMEOUT", retryable: true });
-      await vi.advanceTimersByTimeAsync(TURN_IDLE_MS + 1_000);
+      await vi.advanceTimersByTimeAsync(BROWSER_IDLE_MS + 1_000);
       await outcome;
       expect(vi.getTimerCount()).toBe(0);
     } finally {

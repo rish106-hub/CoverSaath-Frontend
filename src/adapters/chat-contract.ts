@@ -188,6 +188,8 @@ export const answerEvent = z.object({
   npsDue: z.boolean().optional(),
 });
 export const errorEvent = z.object({ code: z.string().max(60) });
+/** Stored answers of a thread after a turn id (backend GET .../turns?after=). Never more than five turns. */
+export const storedTurnsIn = z.object({ state: z.enum(["answered", "pending"]), turns: z.array(answerEvent.extend({ recovered: z.literal(true) })).max(5) });
 export type TurnStage = z.infer<typeof stageEvent>;
 export type TurnMeta = z.infer<typeof metaEvent>;
 export type TurnAnswer = z.infer<typeof answerEvent>;

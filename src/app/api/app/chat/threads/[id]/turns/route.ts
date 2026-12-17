@@ -2,8 +2,9 @@ import { runtime as backendRuntime, readSession, clearSession, failure, AppError
 import { assertSameOrigin } from "@/server/backend/guard";
 import { readCappedBody } from "@/server/backend/body";
 import { createDocumentsClient } from "@/server/backend/documents";
-import { streamTurn } from "@/server/backend/chat-v1";
+import { storedTurns, streamTurn } from "@/server/backend/chat-v1";
 import { pathId } from "@/server/backend/evidence";
+import { withCovers } from "@/server/backend/covers";
 import { turnIn } from "@/adapters/chat-contract";
 
 // Node runtime on purpose (no `runtime = 'edge'`): the backend SSE body is passed through, one sanitised event at a time. A Vercel Function
@@ -38,3 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return failure(e);
   }
 }
+
+/** Answers the backend stored after `?after=` (a turn id or "start"). Lets the page recover a turn whose stream was cut. */
+export const GET = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
+  withCovers(req, async (ctx) => storedTurns(ctx, pathId((await params).id), new URL(req.url).searchParams.get("after") ?? ""));
