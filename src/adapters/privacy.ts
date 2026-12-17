@@ -6,6 +6,77 @@ import { AdapterError, type PrivacyAdapter } from "./types";
 
 /** Fired on window after the analytics choice is stored, so the page's trackers can start or stop (A5 listens to this name). */
 export const ANALYTICS_CONSENT_EVENT = "knowvia:analytics-consent";
+export const ANALYTICS_CONSENT_CHANNEL = "knowvia:analytics-consent";
+export const ANALYTICS_CONSENT_STORAGE_KEY = "knowvia.analytics.consent";
+
+export type AnalyticsChoice = "granted" | "denied";
+
+const isChoice = (v: unknown): v is AnalyticsChoice => v === "granted" || v === "denied";
+
+/** Broadcasts the analytics choice to this tab (CustomEvent) and other open tabs (BroadcastChannel + localStorage storage event). */
+export function broadcastAnalyticsChoice(choice: AnalyticsChoice): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+  const payload = { choice, at: Date.now() };
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      const ch = new BroadcastChannel(ANALYTICS_CONSENT_CHANNEL);
+      ch.postMessage(payload);
+      ch.close();
+    }
+  } catch {
+    // Ignore BroadcastChannel errors in restricted contexts; localStorage still covers other tabs.
+  }
+  try {
+    window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota/private-mode restrictions; same-tab tracking still stopped above.
+  }
+}
+
+/** Subscribes to analytics choice changes from this tab or other open tabs. */
+export function subscribeAnalyticsChoice(onChange: (choice: AnalyticsChoice) => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onEvent = (e: Event) => {
+    const choice = (e as CustomEvent<unknown>).detail;
+    if (isChoice(choice)) onChange(choice);
+  };
+  window.addEventListener(ANALYTICS_CONSENT_EVENT, onEvent);
+
+  let channel: BroadcastChannel | null = null;
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      channel = new BroadcastChannel(ANALYTICS_CONSENT_CHANNEL);
+      channel.addEventListener("message", (e: MessageEvent) => {
+        const raw = e.data as { choice?: unknown } | null;
+        if (isChoice(raw?.choice)) onChange(raw.choice);
+      });
+    }
+  } catch {
+    channel = null;
+  }
+
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== ANALYTICS_CONSENT_STORAGE_KEY || !e.newValue) return;
+    try {
+      const parsedPayload = JSON.parse(e.newValue) as { choice?: unknown } | null;
+      if (isChoice(parsedPayload?.choice)) onChange(parsedPayload.choice);
+    } catch {
+      // Ignore malformed cross-tab payloads.
+    }
+  };
+  window.addEventListener("storage", onStorage);
+
+  return () => {
+    window.removeEventListener(ANALYTICS_CONSENT_EVENT, onEvent);
+    window.removeEventListener("storage", onStorage);
+    try {
+      channel?.close();
+    } catch {
+      // Ignore close errors.
+    }
+  };
+}
 
 const consentsIn = z.object({
   consents: z.array(z.object({ id: z.string(), purpose: z.string(), label: z.string(), recipients: z.array(z.string()), grantedAt: z.string() })),
@@ -57,9 +128,9 @@ export const backendPrivacy: PrivacyAdapter = {
     // so "denied" notifies in finally; "granted" notifies only after the backend stored the opt-in.
     try {
       await call("/api/app/analytics/consent", { method: "POST", json: { choice, requestId: crypto.randomUUID() } });
-      if (choice === "granted") window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+      if (choice === "granted") broadcastAnalyticsChoice(choice);
     } finally {
-      if (choice === "denied") window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+      if (choice === "denied") broadcastAnalyticsChoice(choice);
     }
   },
 };

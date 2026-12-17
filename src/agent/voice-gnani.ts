@@ -79,12 +79,12 @@ export function createGnaniVoice(deps: Deps = {}): VoiceAdapter & { notice: stri
   let useFallback = false; // sticky only once the BFF says speech is not configured here (VOICE_NOT_CONFIGURED)
   let usingBrowser = false; // the browser's own speech service is (or is about to be) the recipient of the audio
 
-  /** Whether the person allowed the browser's speech service. Any failure to find out counts as no: nothing starts on a doubt. */
-  async function browserAllowed(): Promise<boolean> {
+  /** Whether the person allowed this speech provider (`gnani` or `browser`). Any failure to find out counts as no: nothing starts on a doubt. */
+  async function consentAllowed(kind: "gnani" | "browser"): Promise<boolean> {
     try {
       const res = await doFetch("/api/app/voice/consent", { headers: { "x-knowvia-app": "1" }, cache: "no-store" });
-      const body = (await res.json().catch(() => null)) as { browser?: unknown } | null;
-      return res.ok && body?.browser === true;
+      const body = (await res.json().catch(() => null)) as { gnani?: unknown; browser?: unknown } | null;
+      return res.ok && body?.[kind] === true;
     } catch {
       return false;
     }
@@ -94,7 +94,7 @@ export function createGnaniVoice(deps: Deps = {}): VoiceAdapter & { notice: stri
   async function viaFallback(): Promise<string> {
     if (!fallback.supported()) throw new AdapterError("VOICE_UNSUPPORTED");
     usingBrowser = true;
-    if (!(await browserAllowed())) throw new AdapterError("VOICE_BROWSER_CONSENT_REQUIRED");
+    if (!(await consentAllowed("browser"))) throw new AdapterError("VOICE_BROWSER_CONSENT_REQUIRED");
     return fallback.listen();
   }
 
@@ -122,9 +122,13 @@ export function createGnaniVoice(deps: Deps = {}): VoiceAdapter & { notice: stri
       let ctx: Ac;
       try { ctx = new Ctx({ sampleRate: TARGET_RATE }); } catch { ctx = new Ctx(); }
       const resumed = ctx.state === "suspended" ? Promise.resolve(ctx.resume?.()).catch(() => undefined) : Promise.resolve();
-      let aborted = false; // stop() arrived while getUserMedia was still pending
+      let aborted = false; // stop() arrived while consent check or getUserMedia was still pending
       stopNow = () => { aborted = true; };
       const closeCtx = () => { void Promise.resolve(ctx.close?.()).catch(() => undefined); };
+      // Check Gnani consent before opening the microphone so unconsented sessions never trigger getUserMedia.
+      const allowed = await consentAllowed("gnani");
+      if (aborted) { stopNow = null; closeCtx(); return ""; }
+      if (!allowed) { stopNow = null; closeCtx(); throw new AdapterError("VOICE_CONSENT_REQUIRED"); }
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });

@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adapters } from "@/adapters";
-import { ANALYTICS_CONSENT_EVENT, memberPrivacy } from "@/adapters/privacy";
+import { broadcastAnalyticsChoice, memberPrivacy } from "@/adapters/privacy";
 import type { MemberRecord } from "@/adapters/scenarios";
 import { resetSessionMode } from "@/adapters/session-mode";
+import { AdapterError } from "@/adapters/types";
 import { resetUserDataCache } from "@/adapters/user-data";
 import { clearSessionScreenState } from "@/lib/session-screen-state";
 import { SwButton, SwChip } from "@/components/sw";
@@ -136,9 +137,9 @@ export function YourDataView() {
         await adapters.privacy.withdrawConsent(c.id);
         setConsents((list) => list.filter((x) => x.id !== c.id));
         if (c.purpose === "analytics") {
-          // The server has expired the cookie; tell the page's trackers and show the switch as off.
+          // The server has expired the cookie; tell this tab and other open tabs, and show the switch as off.
           setAnalytics("denied");
-          window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: "denied" }));
+          broadcastAnalyticsChoice("denied");
         }
       } catch (e) {
         setNotice(failText(e, "withdraw this permission"));
@@ -166,9 +167,13 @@ export function YourDataView() {
       try {
         await adapters.privacy.eraseHousehold();
       } catch (e) {
-        setNotice(failText(e, "delete your household"));
-        setConfirming(false);
-        return;
+        const code = e instanceof AdapterError ? e.code : e && typeof e === "object" ? (e as { code?: unknown }).code : undefined;
+        // A 401/404 retry means the household was already deleted on an earlier attempt; finish clearing local state.
+        if (code !== "NOT_FOUND" && code !== "UNAUTHENTICATED") {
+          setNotice(failText(e, "delete your household"));
+          setConfirming(false);
+          return;
+        }
       }
       resetUserDataCache();
       resetSessionMode();
@@ -228,7 +233,9 @@ export function YourDataView() {
 
       <SectionHeading title="Permissions">
         <div className={s.rows}>
-          {load === "ready" && consents.length === 0 ? <p className={s.small}>You have no active permissions.</p> : null}
+          {load === "ready" && consents.filter((c) => c.purpose !== "analytics").length === 0 && analytics !== "granted" ? (
+            <p className={s.small}>You have no active permissions.</p>
+          ) : null}
           {/* analytics has its own switch below; a second Withdraw row would duplicate it */}
           {consents.filter((c) => c.purpose !== "analytics").map((c) => (
             <div key={c.id} className={s.row}>

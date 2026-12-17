@@ -93,6 +93,48 @@ describe("G1 ConsentedAnalytics", () => {
     emit("denied");
     expect(reload).toHaveBeenCalledTimes(1);
   });
+  it("stops tracking when another tab withdraws analytics over BroadcastChannel or localStorage storage event (#636)", async () => {
+    const channels: FakeChannel[] = [];
+    class FakeChannel {
+      name: string;
+      listeners = new Set<(e: MessageEvent) => void>();
+      constructor(name: string) { this.name = name; channels.push(this); }
+      addEventListener(_type: string, fn: (e: MessageEvent) => void) { this.listeners.add(fn); }
+      postMessage(data: unknown) {
+        for (const peer of channels) {
+          if (peer !== this && peer.name === this.name) peer.listeners.forEach((fn) => fn({ data } as MessageEvent));
+        }
+      }
+      close() { this.listeners.clear(); }
+    }
+    vi.stubGlobal("BroadcastChannel", FakeChannel);
+    vi.stubGlobal("fetch", answer("granted"));
+
+    const first = render(<ConsentedAnalytics />);
+    await flush();
+    expect(present(first.container).vercel).toBe(true);
+    act(() => {
+      const sender = new FakeChannel("knowvia:analytics-consent");
+      sender.postMessage({ choice: "denied", at: Date.now() });
+      sender.close();
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(present(first.container).vercel).toBe(false);
+    first.unmount();
+
+    reload.mockClear();
+    const second = render(<ConsentedAnalytics />);
+    await flush();
+    expect(present(second.container).vercel).toBe(true);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", {
+        key: "knowvia.analytics.consent",
+        newValue: JSON.stringify({ choice: "denied", at: Date.now() }),
+      }));
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(present(second.container).vercel).toBe(false);
+  });
 });
 
 describe("G2 root layout", () => {

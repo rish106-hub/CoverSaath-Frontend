@@ -262,6 +262,33 @@ describe("T4 one person's data", () => {
     expect(screen.queryByText(/has been erased/)).toBeNull();
   });
 
+  it("treats a 401/404 household erase retry as already erased and completes sign-out navigation (#639)", async () => {
+    for (const code of ["NOT_FOUND", "UNAUTHENTICATED"] as const) {
+      vi.spyOn(adapters.privacy, "eraseHousehold").mockRejectedValueOnce(new AdapterError(code));
+      await ready();
+      fireEvent.click(screen.getByRole("button", { name: "Delete my household" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Yes, delete my household" }));
+      await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+      cleanup();
+      push.mockClear();
+    }
+  });
+
+  it("hides 'You have no active permissions.' when analytics is granted (#641)", async () => {
+    vi.spyOn(adapters.privacy, "listConsents").mockResolvedValue([]);
+    vi.spyOn(adapters.privacy, "analytics").mockResolvedValue("granted");
+    render(<YourDataView />);
+    await screen.findByRole("switch", { name: "Usage analytics" });
+    await waitFor(() => expect(screen.getByRole("switch", { name: "Usage analytics" })).toHaveAttribute("aria-checked", "true"));
+    expect(screen.queryByText("You have no active permissions.")).toBeNull();
+
+    cleanup();
+    vi.spyOn(adapters.privacy, "listConsents").mockResolvedValue([]);
+    vi.spyOn(adapters.privacy, "analytics").mockResolvedValue("denied");
+    render(<YourDataView />);
+    expect(await screen.findByText("You have no active permissions.")).toBeInTheDocument();
+  });
+
   it("keeps the person and says so when erasure fails", async () => {
     vi.spyOn(memberPrivacy, "eraseMember").mockRejectedValue(new AdapterError("BACKEND_UNREACHABLE", true));
     await readyWithMembers();
