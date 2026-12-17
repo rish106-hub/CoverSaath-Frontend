@@ -88,13 +88,13 @@ export function ClarifyCard({ clarifications, originalQuestion, onSubmit, disabl
                   <button
                     key={opt.label}
                     type="button"
-                    className={s.clarifyChip}
+                    className={s.clarifyOptionChip}
                     aria-pressed={selected}
                     disabled={isLocked}
                     onClick={() => toggleOption(q, opt.label)}
                   >
                     <span>{opt.label}</span>
-                    {opt.description ? <span className={s.clarifyChipDesc}>{opt.description}</span> : null}
+                    {opt.description ? <span className={s.clarifyOptionChipDesc}>{opt.description}</span> : null}
                   </button>
                 );
               })}
