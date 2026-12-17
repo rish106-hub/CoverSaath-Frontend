@@ -8,6 +8,7 @@ import type { MemberRecord } from "@/adapters/scenarios";
 import { DECLARATION_KINDS, PAID_VIA, PAYMENT_CHANNELS, type DeclarationKind, type DeclarationView, type PaidVia, type PaymentChannel, type PremiumView } from "@/adapters/covers-contract";
 import { SectionHeading } from "@/components/type";
 import { SwButton } from "@/components/sw";
+import { invalidateCoversCache } from "@/components/cover-real/covers-cache";
 import { codeOf, useHoldings } from "./use-holdings";
 import { formatValue, todayIso } from "./format";
 import s from "./covers.module.css";
@@ -159,6 +160,7 @@ export function DeclarationsView({ holding }: { holding?: string }) {
         memberId, kind, label: label.trim(), declaredOn: declaredOn || null, declaredToInsurer: toInsurer === "" ? null : toInsurer === "yes", holdingId: current?.id ?? null,
       });
       setDecls((d) => [...d, row]);
+      invalidateCoversCache();
       setLabel("");
       setDeclaredOn("");
       setToInsurer("");
@@ -184,6 +186,7 @@ export function DeclarationsView({ holding }: { holding?: string }) {
         label: edit.label, declaredOn: edit.declaredOn || null, declaredToInsurer: edit.toInsurer === "" ? null : edit.toInsurer === "yes", ifMatch: d.revision ?? undefined,
       });
       setDecls((all) => all.map((x) => (x.id === d.id ? row : x)));
+      invalidateCoversCache();
       setSaved("Declaration updated.");
       return true;
     } catch (err) {
@@ -206,6 +209,7 @@ export function DeclarationsView({ holding }: { holding?: string }) {
     try {
       await adapters.covers.deleteDeclaration(d.id);
       setDecls((all) => all.filter((x) => x.id !== d.id));
+      invalidateCoversCache();
       setSaved("Declaration deleted.");
     } catch (err) {
       setRowError(d.id, codeOf(err));
@@ -221,6 +225,7 @@ export function DeclarationsView({ holding }: { holding?: string }) {
     try {
       await adapters.covers.deletePremium(p.id);
       setPays((all) => all.filter((x) => x.id !== p.id));
+      invalidateCoversCache();
       setSaved("Premium deleted.");
     } catch (err) {
       setRowError(p.id, codeOf(err));
@@ -243,6 +248,7 @@ export function DeclarationsView({ holding }: { holding?: string }) {
         agentName: via === "agent" && agentName.trim() ? agentName.trim() : null, agentCode: via === "agent" && agentCode.trim() ? agentCode.trim() : null,
       });
       setPays((p) => [...p, row]);
+      invalidateCoversCache();
       setAmount("");
       setAgentName("");
       setAgentCode("");

@@ -15,13 +15,31 @@ import { SectionHeading } from "@/components/type";
 import { Switch } from "@/components/ui";
 import { invalidateMe } from "@/components/shell";
 import { PRIVACY_CONTACT } from "@/lib/privacy-contact";
+import { formatDisplayName } from "@/lib/format-name";
 import { useSingleFlight } from "@/lib/use-single-flight";
 import s from "./YourData.module.css";
 
 type Consent = { id: string; purpose: string; label: string; recipients: string[]; grantedAt: string };
 
-const RECIPIENT_NAMES: Record<string, string> = { sarvam: "Sarvam", gemini: "Gemini", voyage: "Voyage", posthog: "PostHog", gnani: "Gnani", browser_speech: "Your browser" };
-const recipientsText = (r: string[]) => (r.length === 0 ? "Knowvia only" : r.map((x) => RECIPIENT_NAMES[x] ?? x).join(", "));
+const RECIPIENT_NAMES: Record<string, string> = {
+  sarvam: "Sarvam",
+  gemini: "Gemini",
+  "google-gemini": "Google Gemini",
+  anthropic: "Anthropic",
+  openai: "OpenAI",
+  voyage: "Voyage",
+  posthog: "PostHog",
+  gnani: "Gnani",
+  browser_speech: "Your browser",
+};
+const formatRecipientSlug = (slug: string) =>
+  RECIPIENT_NAMES[slug] ??
+  slug
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+const recipientsText = (r: string[]) => (r.length === 0 ? "Knowvia only" : r.map(formatRecipientSlug).join(", "));
 const dateText = (iso: string) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -207,7 +225,7 @@ export function YourDataView() {
           {members.length > 0 ? (
             <div className={s.chips} role="group" aria-label="Choose a person">
               {members.map((m) => (
-                <SwChip key={m.id} selected={m.id === personId} onSelect={() => choosePerson(m.id)}>{m.name}</SwChip>
+                <SwChip key={m.id} selected={m.id === personId} onSelect={() => choosePerson(m.id)}>{formatDisplayName(m.name)}</SwChip>
               ))}
             </div>
           ) : null}

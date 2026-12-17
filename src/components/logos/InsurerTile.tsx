@@ -8,8 +8,12 @@ const SAFE_SLUG = /^[a-z0-9-]{1,60}$/;
 export function InsurerTile({ slug, name, files, size = 32 }: { slug?: string | null; name: string; files: Record<string, string>; size?: number }) {
   const file = slug && SAFE_SLUG.test(slug) && Object.hasOwn(files, slug) ? files[slug] : undefined;
   if (file) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img className={styles.tile} src={`/logos/${file}`} alt={name} width={size} height={size} style={{ objectFit: "contain" }} />;
+    return (
+      <span className={styles.tile} style={{ height: size, minWidth: size, maxWidth: Math.round(size * 2.4) }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.img} src={`/logos/${file}`} alt={name} />
+      </span>
+    );
   }
   return <span className={styles.name} style={{ minHeight: size }}>{name}</span>;
 }

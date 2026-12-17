@@ -51,7 +51,7 @@ export function TodayFocal() {
   if (!focal) return null;
   const { icon, area } = KIND_LOOK[focal.kind];
   return (
-    <SwCard tone="raised" data-testid="today-focal" data-kind={focal.kind} className={s.card}>
+    <SwCard tone="tint" data-testid="today-focal" data-kind={focal.kind} className={s.card}>
       <span className={s.disc} data-area={area}><Icon name={icon} /></span>
       <div className={s.text}>
         <h2 className={s.title}>{focal.title}</h2>

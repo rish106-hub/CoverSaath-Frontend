@@ -29,6 +29,8 @@
 .expDup { background: var(--signal-bg); border-color: var(--signal); }
 .row2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: var(--type-label); color: var(--graphite); }
 .row2 b { font: var(--type-label); color: var(--ink); }
+.policyLabel { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.policyLabel b { min-width: 0; overflow-wrap: break-word; }
 .state { padding: 2px 10px; border-radius: 999px; background: var(--marker); color: var(--ink-fixed); font: var(--type-label); }
 .stateOk { background: var(--harbour); color: var(--on-harbour); }
 /* Red text on the soft red tint; the old ink on solid red measured 3.70 (light) and 2.23 (dark). */
@@ -104,4 +106,9 @@
 @media (max-width: 560px) { .months { gap: 3px; } .month { min-width: 0; } }
 
 .field { display: flex; flex-direction: column; gap: 4px; }
+.dueForm { display: flex; flex-direction: column; gap: 12px; }
+.dueForm .field label { display: flex; flex-direction: column; gap: 4px; font: var(--type-label); color: var(--graphite); }
+.dueForm .field input { min-height: 44px; padding: 0 12px; border: 1px solid var(--ds-field-border, var(--line)); border-radius: var(--r-sm, 6px); background: var(--ds-ground, var(--paper)); color: var(--ink); font: var(--type-body); width: 100%; box-sizing: border-box; }
+.dueForm .field input:focus-visible { outline: 2px solid var(--harbour); outline-offset: 1px; }
+.dueSubmit { align-self: flex-start; }
 .source { font: var(--type-label); color: var(--graphite); }

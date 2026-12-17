@@ -114,9 +114,13 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
         {policy.error ? <ErrorBox code={policy.error} onRetry={reload} /> : <StageBox p={policy} onRetry={reload} />}
         <Pending p={policy} />
         <Card className={p.headerCard}>
-          {headerSlug && policy.insurer ? <InsurerTile slug={headerSlug} name={policy.insurer} files={logoFiles} size={32} /> : null}
-          {policy.insurer ? <Signal kind="ok">{policy.insurer}</Signal> : null}
-          <h2 className={p.name}>{policy.title}</h2>
+          <div className={p.headerTop}>
+            {headerSlug && policy.insurer ? <InsurerTile slug={headerSlug} name={policy.insurer} files={logoFiles} size={44} /> : null}
+            <div className={p.headerMeta}>
+              {policy.insurer ? <Signal kind="ok">{policy.insurer}</Signal> : null}
+              <h2 className={p.name}>{policy.title}</h2>
+            </div>
+          </div>
           {policy.headlines.length > 0 ? <HeadlineRow policy={policy} /> : null}
         </Card>
         {tabs.length > 0 ? (

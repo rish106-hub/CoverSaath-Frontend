@@ -232,6 +232,14 @@ describe("review of #136", () => {
     expect(profileFact.safeParse({ factKey: "sum_insured", status: "user_confirmed", value: { amountMinor: 50000000, currency: "INR" } }).success).toBe(true);
     expect(profileFact.safeParse({ factKey: "sum_insured", status: "user_confirmed", value: { amountMinor: 1, currency: "INR", note: { secret: "x" } } }).data?.value).toEqual({ amountMinor: 1, currency: "INR" });
     expect(profileFact.safeParse({ factKey: "start_date", status: "user_confirmed", value: { iso: "2025-04-01", note: { secret: "x" } } }).data?.value).toEqual({ iso: "2025-04-01" });
+    const wire = coverProfileWire.parse({
+      version: "cover-profile/v1", householdId: "h1",
+      holdings: [{
+        holdingId: "hold1", status: "ready", insurerName: "Ins", productName: "Plan", insurerSlug: null, setupStep: "ready", people: [],
+        facts: [{ factKey: "start_date", status: "user_confirmed", value: { iso: "2026-06-17T00:00:00.000Z" }, page: { pageNumber: 1 } }],
+      }],
+    });
+    expect(normaliseCoverProfile(wire).holdings[0]?.facts[0]?.value).toEqual({ iso: "2026-06-17" });
     expect(profileFact.safeParse({ factKey: "seller_type", status: "user_confirmed", value: { value: "agent" } }).data?.value).toEqual({ value: "agent" });
     const unreadable = profileFact.safeParse({ factKey: "start_date", status: "user_confirmed", value: { arbitrary: { deep: true } } });
     expect(unreadable.success).toBe(true);

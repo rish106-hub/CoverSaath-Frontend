@@ -9,6 +9,7 @@ import { errorText } from "@/adapters/documents-contract";
 import type { HoldingDocuments } from "@/adapters/covers-contract";
 import { codeOf } from "@/adapters/real-policy";
 import { SwButton, SwCard } from "@/components/sw";
+import { invalidateCoversCache } from "./covers-cache";
 import p from "./policies.module.css";
 
 // Same plain words as the upload screen (UploadView KIND_LABEL). The backend names a linked document's kind as wording,
@@ -49,6 +50,7 @@ export function LinkedDocuments({ holdingId, onChanged }: { holdingId: string; o
     setError(null);
     try {
       await coverExtras.unlinkDocument(holdingId, documentId);
+      invalidateCoversCache();
       setAsking(null);
       setVersion((v) => v + 1);
       onChanged?.();

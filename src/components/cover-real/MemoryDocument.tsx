@@ -104,7 +104,7 @@ export function MemoryLineView({ item }: { item: string }) {
   if (line.none) return <li data-testid="memory-line-none" style={{ listStyle: "none", ...citeText }}>Nothing recorded here yet.</li>;
   return (
     <li data-testid="memory-line" data-tier={line.tier} style={{ listStyle: "none", ...lineBox }}>
-      <span style={wrap}>{line.statement}</span>
+      <span style={wrap}>{cleanMemoryNote(line.statement)}</span>
       {line.tier !== "none" ? <span data-testid="memory-tier" style={badge}>{TIER_LABEL[line.tier]}</span> : null}
       {line.checkWithInsurer ? <span style={citeText}>Check with the insurer.</span> : null}
       {line.quote ? <blockquote data-testid="memory-quote" style={quoteBox}>&ldquo;{line.quote}&rdquo;</blockquote> : null}
@@ -115,18 +115,23 @@ export function MemoryLineView({ item }: { item: string }) {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
-/** Strips internal draft/legal review markers and formats ISO generation dates as "D Mon YYYY" for user-facing summary notes. */
+function formatIsoInline(raw: string, ys: string, ms: string, ds: string): string {
+  const y = Number(ys);
+  const m = Number(ms);
+  const d = Number(ds);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return raw;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** Strips internal draft/legal review markers, formats ISO dates as "D Mon YYYY", normalizes INR to ₹, and collapses stray double periods. */
 export function cleanMemoryNote(text: string): string {
   return text
     .replace(/\s*\([^)]*FOR LEGAL REVIEW[^)]*\)/gi, "")
-    .replace(/\bGenerated (\d{4})-(\d{2})-(\d{2})\b/g, (raw, ys: string, ms: string, ds: string) => {
-      const y = Number(ys);
-      const m = Number(ms);
-      const d = Number(ds);
-      const dt = new Date(Date.UTC(y, m - 1, d));
-      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return raw;
-      return `Generated ${d} ${MONTHS[m - 1]} ${y}`;
-    })
+    .replace(/\s*Draft wording,?\s*for legal review\.?/gi, "")
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, formatIsoInline)
+    .replace(/\bINR\s+(\d[\d,]*(?:\.\d+)?)/g, "₹$1")
+    .replace(/(?<!\.)\.\.(?!\.)/g, ".")
     .replace(/\s{2,}/g, " ")
     .trim();
 }

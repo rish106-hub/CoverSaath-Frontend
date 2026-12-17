@@ -13,8 +13,12 @@ export function OfficialLogo({ id, size = 32 }: { id: string; size?: number }) {
   const dir = path.join(process.cwd(), "public", "logos");
   const ext = ["svg", "png"].find((e) => existsSync(path.join(dir, `${id}.${e}`)));
   if (ext) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img className={styles.tile} src={`/logos/${id}.${ext}`} alt={label} width={size} height={size} style={{ objectFit: "contain" }} />;
+    return (
+      <span className={styles.tile} style={{ height: size, minWidth: size, maxWidth: Math.round(size * 2.4) }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.img} src={`/logos/${id}.${ext}`} alt={label} />
+      </span>
+    );
   }
   return (
     <span className={styles.name} style={{ minHeight: size }} role="img" aria-label={label}>

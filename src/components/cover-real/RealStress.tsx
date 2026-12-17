@@ -5,6 +5,8 @@ import { useState } from "react";
 import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Field, Segmented } from "@/components/ui";
+import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import { copayPct, estimate, sumInsuredRs } from "@/lib/real-cover";
 import { readSessionJson, writeSessionJson } from "@/lib/session-screen-state";
 import { inr } from "@/lib/stress";
@@ -19,7 +21,7 @@ function coverLabels(covers: RealCover[]): string[] {
 }
 
 /** /stress-test for a real account: who pays on a bill the person types, from the sum insured and co-pay read from their policy. */
-export function RealStress() {
+export function RealStress({ logoFiles = {} }: { logoFiles?: Record<string, string> } = {}) {
   const { state, reload } = useRealCovers();
   return (
     <div className={t.page}>
@@ -27,12 +29,12 @@ export function RealStress() {
       {state.kind === "loading" ? <Loading what="your policies" /> : null}
       {state.kind === "error" ? <ErrorBox code={state.code} onRetry={reload} /> : null}
       {state.kind === "ready" && state.covers.length === 0 ? <EmptyState title="Add a policy to run a stress test" body="Knowvia reads it, then shows who pays what." /> : null}
-      {state.kind === "ready" && state.covers.length > 0 ? <Test covers={state.covers} /> : null}
+      {state.kind === "ready" && state.covers.length > 0 ? <Test covers={state.covers} logoFiles={logoFiles} /> : null}
     </div>
   );
 }
 
-function Test({ covers }: { covers: RealCover[] }) {
+function Test({ covers, logoFiles }: { covers: RealCover[]; logoFiles: Record<string, string> }) {
   const [pick, setPick] = useState(() => {
     const savedPick = readSessionJson<{ pick?: string }>("stress")?.pick;
     return savedPick && covers.some((c) => c.holding.id === savedPick) ? savedPick : covers[0].holding.id;
@@ -67,7 +69,26 @@ function Test({ covers }: { covers: RealCover[] }) {
   return (
     <div className={t.two}>
       <div className={t.left}>
-        {covers.length === 1 ? <p className={t.coverName}>{labels[0]}</p> : null}
+        {(() => {
+          const ins = cur.holding.summary?.insurerName ?? null;
+          const slug = insurerSlugForName(ins);
+          const showLogo = Boolean(slug && ins && Object.hasOwn(logoFiles, slug));
+          if (covers.length === 1) {
+            return (
+              <div className={t.coverHead}>
+                {showLogo ? <InsurerTile slug={slug} name={ins!} files={logoFiles} size={32} /> : null}
+                <p className={t.coverName}>{labels[0]}</p>
+              </div>
+            );
+          }
+          if (!showLogo) return null;
+          return (
+            <div className={t.coverHead}>
+              <InsurerTile slug={slug} name={ins!} files={logoFiles} size={28} />
+              <p className={t.coverName}>{ins}</p>
+            </div>
+          );
+        })()}
         {covers.length >= 2 && covers.length <= 3 ? <Segmented label="Policy" options={labels} value={labels[index]} onChange={choose} /> : null}
         {covers.length > 3 ? (
           <Field label="Policy">
@@ -80,7 +101,7 @@ function Test({ covers }: { covers: RealCover[] }) {
           <input inputMode="numeric" className={t.bigin} placeholder="3,00,000" value={digits ? inr(Number(digits)) : ""} onChange={(e) => updateDigits(e.target.value)} />
         </Field>
         <div className={t.quick}>
-          {[["₹1,00,000", "100000"], ["₹5,00,000", "500000"], ["₹15,00,000", "1500000"]].map(([label, amount]) => (
+          {[["₹1,00,000", "100000"], ["₹5,00,000", "500000"], ["₹15,00,000", "1500000"], ...(si !== null && si >= 1_500_000 ? [[`₹${inr(si + 1_000_000)}`, String(si + 1_000_000)]] : [])].map(([label, amount]) => (
             <button key={amount} type="button" data-btn="secondary" onClick={() => updateDigits(amount)}>{label}</button>
           ))}
         </div>

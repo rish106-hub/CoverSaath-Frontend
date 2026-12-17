@@ -107,6 +107,16 @@ describe("toPolicyView", () => {
     const p = await realPolicy.get("h1");
     expect(p).toMatchObject({ name: "Example Health Plan 01", insurer: "Example Insurer", sumInsuredRs: 500000, premiumRs: 0, renewsOn: "2027-03-31" });
   });
+  it("suppresses citation and quote when status is unknown or value is template junk, and normalizes ALL-CAPS names", () => {
+    const src = { id: "s1", tier: "own_pdf" as const, page: { pageId: "p3", pageNumber: 3, documentKind: "policy_schedule" }, quote: "raw" };
+    const unk = factLine(fact({ factKey: "tpa_name", status: "unknown", sourceTier: "own_pdf", sources: [src] }));
+    expect(unk).toMatchObject({ value: "Not found", citation: null, quote: null });
+    const junk = factLine(fact({ factKey: "seller_name", status: "extracted_unverified", value: "Name | Code | Phone | Email", sourceTier: "own_pdf", sources: [src] }));
+    expect(junk).toMatchObject({ value: "Not found", citation: null, quote: null });
+    const seller = factLine(fact({ factKey: "seller_name", status: "extracted_unverified", value: "RAMESH KUMAR SHARMA", sourceTier: "own_pdf", sources: [src] }));
+    expect(seller.value).toBe("Ramesh Kumar Sharma");
+    expect(seller.citation).toBe("Your document, Policy schedule, Page 3");
+  });
   it("orders key facts with limits first and skips unknown ones", () => {
     const v = toPolicyView(holding(), { facts: FACTS, unknownKeys: [], conflicts: [] });
     expect(keyFacts(v).map((f) => f.key)).toEqual(["room_rent_limit", "copay_percent", "waiting_initial"]);

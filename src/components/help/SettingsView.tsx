@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adapters, type UiPrefs } from "@/adapters";
 import { SaveState } from "@/components/ui/SaveState";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { useAutosave } from "@/lib/use-autosave";
 import { SectionHeading } from "@/components/type";
 import { Switch } from "@/components/ui";
@@ -34,6 +33,8 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
   const [p, setP] = useState<Prefs>(DEFAULTS);
   const [load, setLoad] = useState<"loading" | "ready" | "failed">("loading");
   const { pref, setTheme } = useTheme();
+  const setThemeRef = useRef(setTheme);
+  useEffect(() => { setThemeRef.current = setTheme; }, [setTheme]);
   const { state: me } = useMe();
   const router = useRouter();
   const out = useSingleFlight();
@@ -58,12 +59,12 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
       (saved) => {
         const next = saved ? { ...DEFAULTS, ...saved } : DEFAULTS;
         setP(next);
-        if (saved && saved.theme !== (localStorage.getItem(THEME_KEY) ?? "system")) setTheme(saved.theme, { persist: false });
+        if (saved && saved.theme !== (localStorage.getItem(THEME_KEY) ?? "system")) setThemeRef.current(saved.theme, { persist: false });
         setLoad("ready");
       },
       () => setLoad("failed"),
     );
-  }, [setTheme]);
+  }, []);
   useEffect(() => {
     // Preferences come from the backend after mount; the first paint uses the defaults so server and client markup match.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -84,15 +85,17 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
 
   return (
     <div className={s.col}>
-      <div className={ui.row} role="group" aria-label="Settings status">
-        {load === "loading" ? <Skeleton shape="list" /> : null}
-        {load === "failed" ? (
-          <span className={ui.small} role="alert">
-            Could not load your settings. <button type="button" className="k-btn k-btn--sm" onClick={loadPrefs}>Retry</button>
-          </span>
-        ) : null}
-        <SaveState status={sv.status} onRetry={sv.retry} />
-      </div>
+      {(load === "loading" || load === "failed" || sv.status !== "idle") ? (
+        <div className={ui.row} role="group" aria-label="Settings status">
+          {load === "loading" ? <span className={ui.small} role="status">Loading settings…</span> : null}
+          {load === "failed" ? (
+            <span className={ui.small} role="alert">
+              Could not load your settings. <button type="button" className={`k-btn k-btn--sm ${s.actionBtn}`} onClick={loadPrefs}>Retry</button>
+            </span>
+          ) : null}
+          <SaveState status={sv.status} onRetry={sv.retry} />
+        </div>
+      ) : null}
       <SectionHeading title="Display">
         <div className={s.rows}>
           <div className={cx(s.row, s.plain)}>
@@ -115,14 +118,14 @@ export function SettingsView(_props: { logos: { digilocker: ReactNode; abha: Rea
               <span className={s.name}>{me.status === "ready" ? me.me.owner.displayName : "Your account"}</span>
               <span className={ui.small}>{me.status === "ready" ? (me.me.owner.email ?? me.me.householdName) : "Signed in"}</span>
             </span>
-            <button type="button" className="k-btn k-btn--sm" onClick={signOut} disabled={out.busy}>Sign out</button>
+            <button type="button" className={`k-btn k-btn--sm ${s.actionBtn}`} onClick={signOut} disabled={out.busy}>Sign out</button>
           </div>
           <div className={cx(s.row, s.plain)}>
             <span>
               <span className={s.name}>Your data</span>
               <span className={ui.small}>Download, permissions, delete</span>
             </span>
-            <Link href="/settings/data" className="k-btn k-btn--sm">Open</Link>
+            <Link href="/settings/data" className={`k-btn k-btn--sm ${s.actionBtn}`}>Open</Link>
           </div>
         </div>
       </SectionHeading>

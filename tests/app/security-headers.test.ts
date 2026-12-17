@@ -22,6 +22,7 @@ describe("security headers", () => {
     expect(h["Permissions-Policy"]).toContain("microphone=(self)");
     expect(h["Permissions-Policy"]).toContain("geolocation=(self)");
     expect(h["Permissions-Policy"]).toContain("camera=()");
+    expect(h["Permissions-Policy"]).not.toContain("interest-cohort");
   });
 
   it("CSP is same-origin, blocks framing and plugins", async () => {

@@ -1,13 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { features } from "@/adapters";
+import { backendCovers } from "@/adapters/covers";
+import { isDemoSession } from "@/adapters/demo";
+import { useBackend } from "@/adapters/mode";
 import { SectionHeading } from "@/components/type";
 import { Icon } from "@/components/ui/Icon";
 import { SoonButton } from "@/components/ui/SoonButton";
 import { SaveState } from "@/components/ui/SaveState";
 import { DemoGate } from "@/components/shell/EmptyState";
+import { sumInsuredRs } from "@/lib/real-cover";
 import { useScenario } from "@/lib/use-scenario";
 import { roomCodec, taxCodec, type RoomState, type TaxState } from "@/lib/scenario-codecs";
 import { section80D, roomRent, type Regime } from "@/lib/calculators";
@@ -75,17 +79,39 @@ function Room() {
   const [pct, setPct] = useState(1);
   const [room, setRoom] = useState(0);
   const [other, setOther] = useState(0);
+  const coverEditedRef = useRef(false);
+  const scenarioHasCoverRef = useRef(false);
   const r = useMemo(() => roomRent({ coverRs: cover, limitPct: pct, roomPerDayRs: room, otherRs: other }), [cover, pct, room, other]);
   const roomEmpty = cover === 0 && room === 0 && other === 0;
   const value = useMemo<RoomState>(() => ({ cover, pct, room, other }), [cover, pct, room, other]);
   const { status, retry, flush } = useScenario<RoomState>({
     tool: "hospital_bill", value, codec: roomCodec,
-    apply: (p) => { if (p.cover !== undefined) setCover(p.cover); if (p.pct !== undefined) setPct(p.pct); if (p.room !== undefined) setRoom(p.room); if (p.other !== undefined) setOther(p.other); },
+    apply: (p) => {
+      if (p.cover !== undefined) {
+        if (p.cover > 0) scenarioHasCoverRef.current = true;
+        setCover(p.cover);
+      }
+      if (p.pct !== undefined) setPct(p.pct);
+      if (p.room !== undefined) setRoom(p.room);
+      if (p.other !== undefined) setOther(p.other);
+    },
   });
+  useEffect(() => {
+    if (!useBackend || isDemoSession() || coverEditedRef.current || scenarioHasCoverRef.current) return;
+    let live = true;
+    backendCovers.holdings()
+      .then((list) => {
+        if (!live || coverEditedRef.current || scenarioHasCoverRef.current) return;
+        const firstSi = list.map((h) => sumInsuredRs(h.summary)).find((x): x is number => x !== null && x > 0);
+        if (firstSi) setCover((cur) => (cur === 0 ? firstSi : cur));
+      })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, []);
   return (
     <div className={styles.two}>
       <div className={styles.card} onBlur={flush}>
-        <Num label="Cover amount (₹)" value={cover} onChange={setCover} />
+        <Num label="Cover amount (₹)" value={cover} onChange={(v) => { coverEditedRef.current = true; setCover(v); }} />
         <Num label="Room limit (% of cover per day)" value={pct} onChange={setPct} step={0.5} />
         <Num label="Hospital room (₹ per day)" value={room} onChange={setRoom} />
         <Num label="Other charges on the bill (₹)" value={other} onChange={setOther} />
@@ -133,7 +159,7 @@ const TABS = [
 
 function TopUp() {
   return (
-    <div id="top-up-finder" className={styles.card} style={{ scrollMarginTop: 80 }}>
+    <div id="top-up-finder" className={`${styles.card} ${styles.topUp}`} style={{ scrollMarginTop: 80 }}>
       <p className={styles.note}>Top-up plans matched to your policy.</p>
       <SoonButton>See top-up plans</SoonButton>
     </div>

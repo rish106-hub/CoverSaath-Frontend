@@ -224,7 +224,7 @@ export const PROFILE_SETUP_STEPS = ["confirm_policy", "confirm_people", "declare
 const factValue = z
   .union([
     z.object({ amountMinor: z.number().int(), currency: z.string().regex(/^[A-Z]{3}$/).optional() }),
-    z.object({ iso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+    z.object({ iso: z.string().regex(/^\d{4}-\d{2}-\d{2}(?:[T\s].*)?$/) }),
     z.object({ value: z.string().max(60) }),
   ])
   .nullable()
@@ -267,12 +267,21 @@ export type CoverProfileHolding = z.infer<typeof coverProfileHolding>;
  * Wire shape to browser shape. Both the BFF and the mock call this, so they cannot differ: `page` becomes its page number, and
  * `pageId`, `blockIndex` and `documentKind` never reach the browser.
  */
+function normaliseFactValue(v: z.infer<typeof factValue>): z.infer<typeof factValue> {
+  if (v && typeof v === "object" && "iso" in v) return { iso: v.iso.slice(0, 10) };
+  return v;
+}
+
 export function normaliseCoverProfile(wire: z.infer<typeof coverProfileWire>): CoverProfile {
   return {
     ...wire,
     holdings: wire.holdings.map((h) => ({
       ...h,
-      facts: h.facts.map((f) => ({ ...f, page: f.page === undefined ? undefined : typeof f.page === "number" || f.page === null ? f.page : f.page.pageNumber })),
+      facts: h.facts.map((f) => ({
+        ...f,
+        value: normaliseFactValue(f.value),
+        page: f.page === undefined ? undefined : typeof f.page === "number" || f.page === null ? f.page : f.page.pageNumber,
+      })),
     })),
   };
 }

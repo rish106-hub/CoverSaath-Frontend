@@ -4,6 +4,7 @@ import { AdapterError, type PolicyAdapter, type ReadingAdapter } from "./types";
 import { backendCovers } from "./covers";
 import { isInsurerUnchecked } from "./insurer-tier";
 import { FACT_LABELS, labelOf } from "@/lib/fact-labels";
+import { formatDisplayName } from "@/lib/format-name";
 import { STATUS_TEXT, documentKindText, formatValue, isOpen, pageText, rupees, sourceLabel, sourcePageNumber, sourceQuote, statusText, tierText } from "@/components/covers/format";
 
 // Real-mode policy view: the household's stored holdings and their facts, mapped for /home, /policies and /policies/[id].
@@ -64,26 +65,33 @@ export type PolicyView = {
 
 export const codeOf = (e: unknown): string => (e instanceof AdapterError ? e.code : "BACKEND_UNREACHABLE");
 
+const NAME_FACT_KEYS = new Set([
+  "seller_name", "tpa_name", "intermediary_name", "nominee_name", "policyholder_name", "proposer_name", "insured_members", "agent_name", "home_city",
+]);
+
 export function factLine(f: FactView): FactLine {
   const src = f.sources.find((x) => x.tier === f.sourceTier) ?? f.sources[0];
   const insurer = isInsurerUnchecked(f.sourceTier ?? src?.tier, f.status);
   // An insurer-tier reading shows the insurer's page; its source label already names the tier, so the citation is the page alone.
   const n = src ? sourcePageNumber(src) : null;
   const page = insurer ? (n ? `Page ${n}` : null) : src ? pageText(src.page) : null;
-  const value = f.status === "conflicting" ? "Two readings" : f.status === "unknown" ? "Not found" : formatValue(f.value, f.unit, f.valueType);
+  const rawText = typeof f.value === "string" ? f.value : isRecord(f.value) && typeof f.value.text === "string" ? f.value.text : null;
+  const rawValue = f.status === "conflicting" ? "Two readings" : f.status === "unknown" ? "Not found" : formatValue(f.value, f.unit, f.valueType);
   // Template text such as "Intermediary Name | Code | Phone" is a form header the reader picked up, not an answer.
   const isTemplateJunk = (s: string | null | undefined): boolean => typeof s === "string" && s.split(" | ").length > 2;
+  const missing = f.status === "unknown" || isTemplateJunk(rawText) || isTemplateJunk(rawValue);
+  const value = missing ? "Not found" : NAME_FACT_KEYS.has(f.factKey) ? formatDisplayName(rawValue) : rawValue;
   const quote = sourceQuote(src, f.sourceTier);
   return {
     key: f.factKey,
     label: labelOf(f.factKey),
-    value: isTemplateJunk(value) ? "Not found" : value,
+    value,
     status: f.status,
     statusText: statusText(f.status, f.sourceTier ?? src?.tier),
     sourceText: sourceLabel(f.status, f.sourceTier ?? src?.tier),
     open: isOpen(f.status),
-    citation: src ? (insurer ? page : [tierText(src.tier), documentKindText(src.page?.documentKind), page].filter(Boolean).join(", ")) : null,
-    quote: isTemplateJunk(quote) ? null : quote,
+    citation: missing || !src ? null : insurer ? page : [tierText(src.tier), documentKindText(src.page?.documentKind), page].filter(Boolean).join(", "),
+    quote: missing || isTemplateJunk(quote) ? null : quote,
     group: f.factKey in FACT_LABELS ? (f.group ?? null) : null,
     conflictId: f.openConflictId ?? null,
   };
