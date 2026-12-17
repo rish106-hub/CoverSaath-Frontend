@@ -51,7 +51,9 @@ h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; fo
 .rowsWrap { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
 .groupPanel .rows { flex: none; gap: 0; }
 .groupPanel .pager { flex: none; padding-top: 12px; border-top: 1px solid var(--ds-border); background: var(--paper); }
-.terms { overflow-y: auto; }
+.terms { flex: none; min-height: auto; overflow-y: visible; }
+.detail[data-active="terms"],
+.detail[data-active="terms"] .leftCol { flex: none; min-height: auto; }
 
 .rows { list-style: none; margin: 0; padding: 0; }
 /* Three cells that stretch to the row (spec R7.2 rule 2); each centres its own text. The source is left-aligned like the other two, so a long one may wrap and every column keeps one left edge (rule 6). */
@@ -78,6 +80,13 @@ h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; fo
   h1.name { font-size: 24px; }
   .leftCol .headerCard { padding: 16px; }
   .card { padding: 16px; }
+}
+
+/* Narrow desktop widths stack the utility column below the policy reader so search controls never clip. */
+@media (max-width: 1120px) {
+  .detail { grid-template-columns: minmax(0, 1fr); flex: none; min-height: auto; }
+  .leftCol, .rightCol, .panel, .rowsWrap { flex: none; min-height: auto; }
+  .rowsWrap { overflow-y: visible; }
 }
 
 /* Under 640px tall nothing fits without cutting, so every screen takes its natural height and the page scrolls (spec R5b.7 rule 5). */

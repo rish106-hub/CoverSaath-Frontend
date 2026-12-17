@@ -109,7 +109,7 @@ export function RealPolicyDetail({ id, logoFiles = {} }: { id: string; logoFiles
   // The first tab starts selected. A refresh can drop the tab the person is on (for example a group that no longer has facts); fall back to the first tab.
   const active = tabs.some((t) => t.id === selected) ? selected : (tabs[0]?.id ?? "");
   return (
-    <div className={p.detail}>
+    <div className={p.detail} data-active={active}>
       <div className={p.leftCol}>
         {policy.error ? <ErrorBox code={policy.error} onRetry={reload} /> : <StageBox p={policy} onRetry={reload} />}
         <Pending p={policy} />

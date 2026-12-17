@@ -106,6 +106,14 @@ describe("pager isolation and search placeholder", () => {
     const pager = screen.getByRole("button", { name: "Next" }).parentElement;
     expect(pager?.parentElement).toBe(panel);
     expect(rowsWrap?.contains(pager ?? null)).toBe(false);
-    expect(screen.getByPlaceholderText("e.g. waiting period")).toBeTruthy();
+    const input = screen.getByPlaceholderText("e.g. waiting period");
+    expect(input).toBeTruthy();
+    expect(input.className).toBe("");
+    expect(input.parentElement?.tagName).toBe("SPAN");
+    expect(input.parentElement?.className).toContain("field");
+    const detail = container.querySelector("[data-active]");
+    expect(detail?.getAttribute("data-active")).toBe("limits");
+    fireEvent.click(screen.getByRole("tab", { name: "Insurer terms" }));
+    expect(detail?.getAttribute("data-active")).toBe("terms");
   });
 });

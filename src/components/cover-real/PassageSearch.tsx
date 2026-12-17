@@ -56,7 +56,9 @@ export function PassageSearch({ holdingId }: { holdingId: string }) {
   return (
     <SectionHeading title="Search your policy wording">
       <form className={s.row} onSubmit={(e) => { e.preventDefault(); void run(); }}>
-        <input className={s.field} style={{ flex: "1 1 140px", minWidth: 0 }} aria-label="Search the policy wording" placeholder="e.g. waiting period" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} />
+        <span className={s.field} style={{ flex: "1 1 160px", minWidth: 0 }}>
+          <input aria-label="Search the policy wording" placeholder="e.g. waiting period" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} />
+        </span>
         <button type="submit" className="k-btn k-btn--secondary" disabled={!valid || busy}>Search</button>
       </form>
       {error ? <p className={s.quiet} role="status">{error === "READBACK_DISABLED" ? "Searching the wording is not available right now." : "Could not search. Try again."}</p> : null}
