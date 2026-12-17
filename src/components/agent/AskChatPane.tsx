@@ -58,10 +58,23 @@ export function AskChatPane() {
             </div>
           </div>
         ) : null}
-        {thread.map((m) => (m.role === "assistant" && !m.text && !m.error ? null : (
+        {thread.map((m, i) => (m.role === "assistant" && !m.text && !m.error ? null : (
           <div key={m.id} className={`${styles.msg} ${m.role === "user" ? styles.mine : styles.theirs}`}>
             {m.error ? <p role="alert">{m.text}</p> : m.text ? <p>{m.text}</p> : null}
-            {m.answer ? <AnswerExtras a={m.answer} onNavigate={close} /> : null}
+            {m.answer ? (
+              <AnswerExtras
+                a={m.answer}
+                onNavigate={close}
+                onClarify={submit}
+                originalQuestion={(() => {
+                  for (let j = i - 1; j >= 0; j -= 1) {
+                    if (thread[j]?.role === "user") return thread[j]!.text;
+                  }
+                  return "";
+                })()}
+                busy={thinking}
+              />
+            ) : null}
             {m.role === "assistant" && !m.answer && !m.error ? <SourceLine sources={m.sources} status={m.answerStatus} /> : null}
             {m.route ? (
               <Link href={m.route} className="k-btn k-btn--sm" onClick={close}>{m.goLabel ?? "Open"}</Link>

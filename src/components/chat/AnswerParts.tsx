@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { TurnAnswer } from "@/adapters/chat-contract";
 import { INSURER_SOURCE, INSURER_UNCHECKED_LABEL, clipQuote, insurerLine, isInsurerUnchecked } from "@/adapters/insurer-tier";
+import { ClarifyCard } from "./ClarifyCard";
 import s from "./chat.module.css";
 
 export const DOC_LABEL: Record<string, string> = { policy_schedule: "Policy schedule", policy_wording: "Policy terms and conditions", endorsement: "Endorsement", [INSURER_SOURCE]: INSURER_UNCHECKED_LABEL };
@@ -154,13 +155,28 @@ export function ContactActions({ a }: { a: TurnAnswer }) {
   );
 }
 
-/** The v1 answer extras the Ask panel shows under the answer text: unverified-figures line, page chips, insurer contact rows, unsettled-details link. No fact chips. */
-export function AnswerExtras({ a, onNavigate }: { a: TurnAnswer; onNavigate?: () => void }) {
+/** The v1 answer extras the Ask panel shows under the answer text: unverified-figures line, page chips, insurer contact rows, clarification card, unsettled-details link. No fact chips. */
+export function AnswerExtras({
+  a,
+  onNavigate,
+  onClarify,
+  originalQuestion = "",
+  busy,
+}: {
+  a: TurnAnswer;
+  onNavigate?: () => void;
+  onClarify?: (message: string) => void;
+  originalQuestion?: string;
+  busy?: boolean;
+}) {
   return (
     <>
       {a.modelStatus === "numbers_unverified" ? <p className={s.quiet} data-role="numbers-unverified">The figures in this answer are not matched to a fact in your cover.</p> : null}
       <Citations a={a} />
       <ContactActions a={a} />
+      {a.card?.clarifications && onClarify ? (
+        <ClarifyCard clarifications={a.card.clarifications} originalQuestion={originalQuestion} onSubmit={onClarify} disabled={busy} />
+      ) : null}
       {a.openConflicts.length > 0 ? <p className={s.quiet}>Some details in your cover are not settled. <Link href="/covers/review" onClick={onNavigate}>Review them</Link>.</p> : null}
     </>
   );

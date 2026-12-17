@@ -142,11 +142,90 @@ describe("chat BFF stream guard", () => {
     const { text } = await pipe([frame("meta", META)]);
     expect(text).toContain("CHAT_STREAM_FAILED");
   });
+
+  it("preserves valid card.clarifications through sanitiseSse() and drops malformed clarifications without dropping the answer", async () => {
+    const validClarifications = {
+      intro: "A couple of details will help narrow this down.",
+      questions: [
+        {
+          id: "q1",
+          header: "Patient",
+          prompt: "Who is this surgery for?",
+          multiSelect: false,
+          options: [
+            { label: "Self", description: "Primary policyholder" },
+            { label: "Spouse", description: "Covered dependant" },
+          ],
+        },
+      ],
+    };
+    const validRun = await pipe([
+      frame("meta", META),
+      frame("answer", { ...ANSWER, card: { ...CARD, clarifications: validClarifications } }),
+      frame("done", {}),
+    ]);
+    expect(validRun.events.map((e) => e.name)).toEqual(["meta", "answer", "done"]);
+    const validCard = (validRun.events[1]!.data as Record<string, any>).card;
+    expect(validCard.clarifications).toEqual(validClarifications);
+
+    const badRun = await pipe([
+      frame("meta", META),
+      frame("answer", { ...ANSWER, card: { ...CARD, clarifications: { intro: 123, questions: "bad" } } }),
+      frame("done", {}),
+    ]);
+    expect(badRun.events.map((e) => e.name)).toEqual(["meta", "answer", "done"]);
+    const badAnswer = badRun.events[1]!.data as Record<string, any>;
+    expect(badAnswer.answer).toBe("Thirty days.");
+    expect(badAnswer.card.headline).toBe("Room rent is limited");
+    expect(badAnswer.card.clarifications).toBeUndefined();
+  });
 });
 
 describe("answer card schema", () => {
   it("accepts a card with no optional fields", () => {
     expect(cardView.safeParse({ status: "unknown", headline: "Not stated" }).success).toBe(true);
+  });
+
+  it("preserves valid camelCase card.clarifications and drops malformed clarifications via catch(undefined)", () => {
+    const validClarifications = {
+      intro: "Tell us a bit more.",
+      questions: [
+        {
+          id: "q1",
+          header: "Timing",
+          prompt: "When is the procedure planned?",
+          multiSelect: false,
+          options: [
+            { label: "This month", description: "Within 30 days" },
+            { label: "Later", description: "" },
+          ],
+        },
+        {
+          id: "q2",
+          header: "Room",
+          prompt: "Which room types are you considering?",
+          multiSelect: true,
+          options: [
+            { label: "Single private", description: "Standard private room" },
+            { label: "Twin sharing", description: "Shared AC room" },
+          ],
+        },
+      ],
+    };
+    const parsedValid = cardView.parse({ status: "evidence_found", headline: "Depends", clarifications: validClarifications });
+    expect(parsedValid.clarifications).toEqual(validClarifications);
+
+    const parsedBadTypes = cardView.parse({ status: "evidence_found", headline: "Depends", clarifications: { intro: 123, questions: "bad" } });
+    expect(parsedBadTypes.headline).toBe("Depends");
+    expect(parsedBadTypes.clarifications).toBeUndefined();
+
+    const parsedMissingOptions = cardView.parse({
+      status: "evidence_found",
+      headline: "Depends",
+      clarifications: { intro: "Hello", questions: [{ id: "q1", header: "H", prompt: "P", options: [{ label: "Only one" }] }] },
+    });
+    expect(parsedMissingOptions.headline).toBe("Depends");
+    expect(parsedMissingOptions.clarifications).toBeUndefined();
   });
 });
 
