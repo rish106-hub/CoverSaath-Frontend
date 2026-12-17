@@ -10,6 +10,8 @@ vi.mock("next/headers", () => ({
 
 import * as threads from "@/app/api/app/chat/threads/route";
 import { TURN_IDLE_MS } from "@/adapters/chat-timing";
+import { storedTurnsIn } from "@/adapters/chat-contract";
+import storedFixture from "../fixtures/chat-stored-turns.json";
 import * as turns from "@/app/api/app/chat/threads/[id]/turns/route";
 import * as consent from "@/app/api/app/chat/consent/route";
 import { CHAT_RECIPIENTS } from "@/server/backend/documents";
@@ -349,5 +351,95 @@ describe("the backend's per-turn deadline", () => {
   });
   it("keeps the route's maxDuration at 30 s or more", async () => {
     expect(turns.maxDuration).toBeGreaterThanOrEqual(30);
+  });
+});
+
+describe("stored turns read", () => {
+  const get = (after = "start", o: { marker?: boolean } = {}) => turns.GET(req(`/api/app/chat/threads/th-1/turns?after=${after}`, "GET", o), P("th-1"));
+  it("proxies the backend answer as camelCase that passes the schema", async () => {
+    jsonReply = storedFixture.answered;
+    const res = await get("t0");
+    expect(res.status).toBe(200);
+    const data = (await res.json()).data;
+    expect(storedTurnsIn.safeParse(data).success).toBe(true);
+    expect(data.state).toBe("answered");
+    expect(data.turns[0]).toMatchObject({ turnId: "<turnId>", recovered: true, intent: "waiting_period" });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: "GET", url: "/api/v1/chat/threads/th-1/turns?after=t0" });
+    expect(calls[0]?.headers.authorization).toBe("Bearer tok-secret");
+  });
+  it("passes a pending state through", async () => {
+    jsonReply = storedFixture.pending;
+    const res = await get();
+    expect((await res.json()).data).toEqual({ state: "pending", turns: [] });
+  });
+  it("maps a backend thread-not-found to a coded 404", async () => {
+    jsonReply = { status: 404, body: { error: { code: "CHAT_THREAD_NOT_FOUND" } } };
+    const res = await get();
+    expect(res.status).toBe(404);
+  });
+  it("refuses a bad after value without calling the backend", async () => {
+    const res = await get("a%20b");
+    expect(res.status).toBe(400);
+    expect((await turns.GET(req("/api/app/chat/threads/th-1/turns", "GET"), P("th-1"))).status).toBe(400);
+    expect(calls).toHaveLength(0);
+  });
+  it("needs a session", async () => {
+    jar.delete("kv_session");
+    expect((await get()).status).toBe(401);
+    expect(calls).toHaveLength(0);
+  });
+  it("refuses a turn that holds a UIN-shaped string and more than five turns", async () => {
+    const turn = storedFixture.answered.body.turns[0];
+    jsonReply = { status: 200, body: { state: "answered", turns: [{ ...turn, answer: `Plan ${FAKE_UIN} applies.` }] } };
+    expect((await get()).status).toBe(502);
+    jsonReply = { status: 200, body: { state: "answered", turns: Array.from({ length: 6 }, () => turn) } };
+    expect((await get()).status).toBe(502);
+  });
+});
+
+describe("the idle cut log", () => {
+  const META = { thread_id: "th-1", intent: "x", retrieval_mode: "keyword", facts_available: 0, open_conflicts: 0 };
+  it("warns once with only counters after a stall, never the message", async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => new Response(new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new TextEncoder().encode(": heartbeat\n\n"));
+          c.enqueue(new TextEncoder().encode(frame("meta", META)));
+          init.signal?.addEventListener("abort", () => { try { c.error(new Error("aborted")); } catch { /* already closed */ } });
+        },
+      }), { status: 200, headers: { "content-type": "text/event-stream" } }));
+      const res = await turns.POST(req("/x", "POST", { json: { message: "Secret question text here?" } }), P("th-1"));
+      const reading = res.text();
+      await vi.advanceTimersByTimeAsync(TURN_IDLE_MS + 1_000);
+      expect(await reading).toContain('event: error\ndata: {"code":"BACKEND_TIMEOUT"}');
+      const cuts = warn.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("CHAT_BFF_IDLE_CUT"));
+      expect(cuts).toHaveLength(1);
+      const logged = JSON.parse(cuts[0] as string);
+      expect(Object.keys(logged).sort()).toEqual(["answerSeen", "bytes", "chunks", "event", "idleMs", "metaSeen", "sinceStartMs"]);
+      expect(logged).toMatchObject({ event: "CHAT_BFF_IDLE_CUT", metaSeen: true, answerSeen: false, idleMs: TURN_IDLE_MS });
+      expect(Number.isInteger(logged.bytes) && logged.bytes > 0).toBe(true);
+      expect(Number.isInteger(logged.chunks) && logged.chunks >= 2).toBe(true);
+      expect(Number.isInteger(logged.sinceStartMs)).toBe(true);
+      expect(cuts[0]).not.toContain("Secret question");
+      expect(cuts[0]).not.toContain("th-1");
+    } finally {
+      warn.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+  it("does not warn on a normal stream", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      sse = [frame("meta", META), frame("answer", ANSWER), frame("done", {})];
+      const res = await turns.POST(req("/x", "POST", { json: { message: "What is the room rent limit?" } }), P("th-1"));
+      const text = await res.text();
+      expect(text).toContain("event: answer");
+      expect(warn.mock.calls.filter((c) => String(c[0]).includes("CHAT_BFF_IDLE_CUT"))).toHaveLength(0);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });
