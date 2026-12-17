@@ -1,5 +1,5 @@
 import { AdapterError, type PrivacyAdapter } from "../types";
-import { ANALYTICS_CONSENT_EVENT } from "../privacy";
+import { broadcastAnalyticsChoice } from "../privacy";
 import { delay } from "./delay";
 
 // Demo parity for Settings > Your data. Everything here is synthetic. Erasing is refused: the demo household is shared and read only.
@@ -31,6 +31,6 @@ export const mockPrivacy: PrivacyAdapter = {
   setAnalytics: async (choice) => {
     analytics = choice;
     await delay(undefined);
-    window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }));
+    broadcastAnalyticsChoice(choice);
   },
 };
