@@ -37,9 +37,9 @@ export function SetupSteps({ logoFiles = {} }: { logoFiles?: Record<string, stri
   const holdingId = useSearchParams().get("holding");
   if (!holdingId) {
     return (
-      <main className={s.page}>
+      <div className={s.page}>
         <Link href="/covers/add" className={s.linkPrimary}>Add a policy</Link>
-      </main>
+      </div>
     );
   }
   // Keyed by holding: switching policy remounts the flow, so a late reply for the old policy cannot overwrite the new one.
@@ -113,9 +113,14 @@ function SetupFlow({ holdingId, logoFiles }: { holdingId: string; logoFiles: Rec
 
   if (!view) {
     return (
-      <main className={s.page}>
-        {failed ? <Button variant="outline" onClick={() => { setFailed(false); void load(); }}>Reload</Button> : null}
-      </main>
+      <div className={s.page}>
+        {failed ? (
+          <>
+            <p className={s.error} role="alert">We could not load this setup step right now.</p>
+            <Button variant="outline" onClick={() => { setFailed(false); void load(); }}>Reload</Button>
+          </>
+        ) : null}
+      </div>
     );
   }
 
@@ -137,9 +142,10 @@ function SetupFlow({ holdingId, logoFiles }: { holdingId: string; logoFiles: Rec
     body = <InsurerCard view={view} logoFiles={logoFiles} saving={saving} onConfirm={(candidateId) => void send({ step: POLICY_STEP, answers: { choice: "confirm", candidateId }, inputKind: "tap" })} />;
   } else if (peopleDeadEnd(view)) {
     return (
-      <main className={s.page}>
+      <div className={s.page}>
+        <p className={s.error} role="alert">We could not load this setup step right now.</p>
         <Button variant="outline" onClick={reload}>Reload</Button>
-      </main>
+      </div>
     );
   } else if (isPeople(view)) {
     body = (view.consent?.needed || consentForced)
@@ -154,21 +160,22 @@ function SetupFlow({ holdingId, logoFiles }: { holdingId: string; logoFiles: Rec
   } else {
     // Version 1 condition steps are not rendered here: the owner reloads once the backend serves version 2.
     return (
-      <main className={s.page}>
+      <div className={s.page}>
+        <p className={s.error} role="alert">We could not load this setup step right now.</p>
         <Button variant="outline" onClick={() => void load()}>Reload</Button>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className={s.page} data-step={view.step}>
+    <div className={s.page} data-step={view.step}>
       {isWait(view) ? <p className={s.lead} role="status">{view.prompt}</p> : (consentShown(view, consentForced) ? null : heading)}
       {view.step === POLICY_STEP || view.step === "ready" ? null : <JobRows jobs={view.jobs} />}
       {/* Keyed by step and revision: a re-read after a revision conflict starts the step's taps fresh from the new item set. */}
       <Fragment key={`${view.step}:${view.revision}`}>{body}</Fragment>
       {error}
       {retry}
-    </main>
+    </div>
   );
 }
 

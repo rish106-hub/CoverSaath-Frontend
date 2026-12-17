@@ -3,7 +3,10 @@
 .column { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .bar { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 32px; min-width: 0; }
 .tools { display: flex; align-items: center; gap: var(--sw-s1); margin-left: auto; }
-.search { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--sw-s1); flex: 0 1 360px; min-height: var(--ctl-h); padding: 0 12px; border: 0; border-radius: var(--ctl-r); background: var(--ds-panel); color: var(--ds-text-2); font: var(--type-label); cursor: pointer; }
+.search { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--sw-s1); flex: 0 1 360px; min-height: var(--ctl-h); padding: 0 12px; border: 0; border-radius: var(--ctl-r); background: var(--ds-panel); color: var(--ds-text-2); font: var(--type-label); cursor: pointer; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+.search:hover { background: var(--ds-panel-hover); color: var(--ds-text); }
+.search:active { background: var(--ds-border); }
+.search:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
 .kbd { font: var(--type-caption); background: var(--ds-ground); color: var(--ds-text-2); border-radius: 6px; padding: 4px 8px; }
 .askWord { white-space: nowrap; }
 /* Reading column: equal edges on desktop. The scroll area ends above a reserved band for Saathi (64px button + 24px inset + 16px gap) so the fixed button never covers content at any scroll position; padding at the end of the page alone would only help once scrolled to the bottom. */

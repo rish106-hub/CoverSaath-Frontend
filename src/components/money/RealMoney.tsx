@@ -9,13 +9,21 @@ import { codeOf, headlinesOf } from "@/adapters/real-policy";
 import { rupeesOfMoney } from "@/lib/real-cover";
 import { paiseFrom } from "@/components/covers/DeclarationsView";
 import { SwButton, SwChip } from "@/components/sw";
-import { DueRow } from "./DueRow";
+import { DueRow, formatMoneyDate } from "./DueRow";
 import { SectionHeading } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { ErrorBox, Loading } from "@/components/cover-real/parts";
 import styles from "./money.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const PAID_VIA_LABEL: Record<string, string> = {
+  self: "Paid directly",
+  agent: "Through agent",
+  employer: "Employer",
+  bank: "Bank auto-debit",
+  other: "Other",
+};
+const DUE_ORDER: Record<DueView["state"], number> = { overdue: 0, expected: 1, paid: 2 };
 const rs = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-IN")}`;
 
 /** What the policy itself prints for a new due: the period start (as the next anniversary) and the last premium. Either may be absent. */
@@ -189,7 +197,9 @@ export function RealMoney() {
         <SectionHeading title="Premiums due">
           <div className={styles.col}>
             {data.dues.length === 0 ? <div className={styles.dash}><b>No dues yet</b><span>Dues you add for a policy show here.</span></div> : null}
-            {data.dues.map((d) => <DueRow key={d.id} due={d} policyName={nameOf(d.holdingId)} onChanged={reload} />)}
+            {[...data.dues]
+              .sort((a, b) => (DUE_ORDER[a.state] - DUE_ORDER[b.state]) || a.dueOn.localeCompare(b.dueOn))
+              .map((d) => <DueRow key={d.id} due={d} policyName={nameOf(d.holdingId)} onChanged={reload} />)}
             <AddDueForm names={data.names} defaults={data.defaults} onAdded={reload} />
           </div>
         </SectionHeading>
@@ -200,7 +210,7 @@ export function RealMoney() {
             {[...data.premiums].sort((a, b) => b.paidOn.localeCompare(a.paidOn)).map((p) => (
               <div key={p.id} className={styles.exp}>
                 <div className={styles.row2}><b>{nameOf(p.holdingId)}</b><span className={styles.mono}>{rs(p.amountPaise)}</span></div>
-                <div className={styles.row2}><span>{p.paidOn}</span><span>{p.paidVia}</span></div>
+                <div className={styles.row2}><span>{formatMoneyDate(p.paidOn)}</span><span>{PAID_VIA_LABEL[p.paidVia] ?? p.paidVia}</span></div>
               </div>
             ))}
           </div>

@@ -42,7 +42,15 @@
   background: var(--ds-error-soft); color: var(--ds-error-text); filter: none;
 }
 
-/* Disabled and focus. */
+/* Disabled, active and focus. */
+[data-surface="app"] [data-ctl="primary"]:not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--ds-blue-hover); color: var(--ds-on-blue); border-color: var(--ds-blue-hover);
+}
+[data-surface="app"] [data-ctl="primary"]:not(:disabled):not([aria-disabled="true"]):active,
+[data-surface="app"] :is([data-btn], .k-btn):not(:disabled):not([aria-disabled="true"]):active {
+  transform: translateY(1px);
+}
+[data-surface="app"] [data-ctl="primary"]:focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
 [data-surface="app"] :is([data-btn], .k-btn):is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
 [data-surface="app"] :is([data-btn], .k-btn):focus-visible { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
 

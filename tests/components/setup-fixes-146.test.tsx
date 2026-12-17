@@ -43,7 +43,7 @@ describe("A: switching holding", () => {
     await act(async () => { b.resolve(parse(raw("confirm-people.json"))); });
     await screen.findByRole("region", { name: "Sunita Verma" });
     await act(async () => { a.resolve(parse(raw("declared-conditions.json"))); });
-    expect(container.querySelector("main")?.getAttribute("data-step")).toBe("confirm_people");
+    expect(container.querySelector("[data-step]")?.getAttribute("data-step")).toBe("confirm_people");
     expect(screen.getByRole("region", { name: "Sunita Verma" })).toBeTruthy();
   });
 });

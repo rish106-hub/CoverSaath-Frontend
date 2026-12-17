@@ -3,6 +3,9 @@
 .rows { display: flex; flex-direction: column; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1.5px solid var(--line); flex-wrap: wrap; }
 .row:last-child { border-bottom: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0; border-bottom: 1.5px solid var(--line); }
+.chips:last-child { border-bottom: 0; }
+.actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .name { font: var(--type-body-strong); display: block; }
 .small { font: var(--type-body); color: var(--graphite); display: block; margin: 0; }
 .small a { color: var(--harbour); font-weight: 600; }

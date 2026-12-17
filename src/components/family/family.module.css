@@ -5,11 +5,13 @@
 .mono { font: var(--type-label); font-variant-numeric: tabular-nums lining-nums; color: var(--graphite); }
 .note { display: block; font: var(--type-body); color: var(--graphite); }
 
-.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 4px; }
-.person { display: flex; flex-direction: column; gap: 12px; text-align: left; padding: 18px; border-radius: var(--card-r, 22px); border: 0; background: var(--ds-panel); color: var(--ink); cursor: pointer; font-family: var(--font-sans); min-width: 0; }
+.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 0; }
+.personCard { display: flex; flex-direction: column; gap: 8px; min-width: 0; width: 100%; }
+.person { width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; padding: 18px; border-radius: var(--card-r, 22px); border: 0; background: var(--ds-panel); color: var(--ink); cursor: pointer; font-family: var(--font-sans); min-width: 0; transition: background-color var(--t-fast) var(--ease); }
+.person:hover { background: var(--ds-panel-hover); }
 .person[data-on="true"] { border: 2px solid var(--btn-accent); background: var(--btn-tint); padding: 17px; }
 .personTop { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
-.avatar { flex: none; width: 48px; height: 48px; min-width: 40px; min-height: 40px; border-radius: 50%; background: var(--ink); color: var(--paper); display: inline-flex; align-items: center; justify-content: center; font: var(--type-label); }
+.avatar { flex: none; width: 48px; height: 48px; min-width: 40px; min-height: 40px; border-radius: 50%; background: var(--ds-blue-soft); color: var(--ds-blue); display: inline-flex; align-items: center; justify-content: center; font: var(--type-label); }
 .avatar[data-on="true"] { background: var(--harbour); color: var(--marker); }
 .avatarSm { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--sunken); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font: var(--type-label); }
 .badge { font: var(--type-label); padding: 3px 9px; border-radius: 999px; background: var(--sunken); color: var(--graphite); white-space: nowrap; }
