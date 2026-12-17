@@ -19,11 +19,19 @@ export async function exportHousehold(send: Send, session: SessionPayload): Prom
 
 /** Erases the household. The backend needs the household id as the confirmation; the page's own confirmation is the literal DELETE. */
 export async function eraseHousehold(send: Send, session: SessionPayload): Promise<{ status: string; pending: number }> {
-  const out = (await send("POST", `/api/v1/households/${household(session)}/erasure`, { token: session.t, json: { confirm: session.h } })) as
-    | { status?: unknown; documents?: { pending?: unknown } }
-    | null;
-  const pending = out?.documents?.pending;
-  return { status: typeof out?.status === "string" ? out.status : "erased", pending: typeof pending === "number" ? pending : 0 };
+  try {
+    const out = (await send("POST", `/api/v1/households/${household(session)}/erasure`, { token: session.t, json: { confirm: session.h } })) as
+      | { status?: unknown; documents?: { pending?: unknown } }
+      | null;
+    const pending = out?.documents?.pending;
+    return { status: typeof out?.status === "string" ? out.status : "erased", pending: typeof pending === "number" ? pending : 0 };
+  } catch (e) {
+    // A retry after the household or session was already deleted returns 401/404; treat as already erased so cookies still clear.
+    if (e instanceof DataError && (e.status === 401 || e.status === 404)) {
+      return { status: "erased", pending: 0 };
+    }
+    throw e;
+  }
 }
 
 const MEMBER_ID = /^[A-Za-z0-9_.:-]{1,100}$/; // backend data-lifecycle-routes.js reads the id from the path; person-record-service.js pins this shape

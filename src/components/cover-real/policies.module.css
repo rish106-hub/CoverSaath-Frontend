@@ -89,6 +89,16 @@ h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; fo
   .rowsWrap { overflow-y: visible; }
 }
 
+/* Under 640px wide, stack policy cards, headlines, fact rows, and missing tiles into one column. */
+@media (max-width: 639px) {
+  .titleRow { flex-wrap: wrap; gap: 12px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .leftCol .headerCard { padding: 16px; }
+  .headlines { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .factRow { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; min-height: auto; }
+  .missing { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+
 /* Under 640px tall nothing fits without cutting, so every screen takes its natural height and the page scrolls (spec R5b.7 rule 5). */
 @media (max-height: 639px) {
   .page, .grid, .detail, .leftCol, .rightCol, .panel, .rowsWrap { flex: none; min-height: auto; }

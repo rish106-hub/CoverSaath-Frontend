@@ -176,6 +176,20 @@ describe("Y2 erase", () => {
     expect(await res.json()).toEqual({ ok: false, code: "FORBIDDEN", retryable: false });
     expect(jar.get("kv_session")).not.toBe("");
   });
+  it("treats a 401 or 404 retry as already erased and clears session, docs and analytics cookies (#639)", async () => {
+    for (const status of [401, 404] as const) {
+      signIn();
+      jar.set("kv_analytics", `granted.${ANON}`);
+      setDocs(docsState({ g: "g-1" }));
+      routes[`POST /api/v1/households/${H}/erasure`] = { status, body: { error: { code: status === 401 ? "UNAUTHENTICATED" : "NOT_FOUND" } } };
+      const res = await erase();
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true, status: "erased", pending: 0 });
+      expect(jar.get("kv_session")).toBe("");
+      expect(jar.get(DOCS_COOKIE)).toBe("");
+      expect(jar.get("kv_analytics")).toBe("");
+    }
+  });
   it("T3 keeps the blobs and the session when the backend erasure fails", async () => {
     process.env.BLOB_READ_WRITE_TOKEN = "vercel_blob_rw_test_token";
     blob.list.mockResolvedValue({ blobs: [{ url: "https://b.test/1", pathname: "a" }], hasMore: false });

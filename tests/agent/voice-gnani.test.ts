@@ -118,7 +118,7 @@ describe("GnaniVoice", () => {
   });
   it("records, stops, uploads a 16 kHz WAV with headers, releases tracks and returns the transcript", async () => {
     const f = ok("hello there");
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: f as never, getLanguage: async () => "hi" });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(f) as never, getLanguage: async () => "hi" });
     const p = v.listen();
     await tick();
     feed(4800); feed(4800);
@@ -140,7 +140,7 @@ describe("GnaniVoice", () => {
   it("caps recording at 30 seconds on its own", async () => {
     vi.useFakeTimers();
     const f = ok("long");
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: f as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(f) as never });
     const p = v.listen();
     await vi.advanceTimersByTimeAsync(0);
     feed(48000 * 20);
@@ -152,7 +152,7 @@ describe("GnaniVoice", () => {
   });
   it("caps by timer when audio is slow", async () => {
     vi.useFakeTimers();
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: ok("x") as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(ok("x")) as never });
     const p = v.listen();
     await vi.advanceTimersByTimeAsync(0);
     feed(4800);
@@ -163,7 +163,7 @@ describe("GnaniVoice", () => {
   it("does not fall back when the microphone is denied", async () => {
     gum.mockRejectedValueOnce(Object.assign(new Error("no"), { name: "NotAllowedError" }));
     const fallback = fb();
-    const v = createGnaniVoice({ fallback, fetchImpl: ok("x") as never });
+    const v = createGnaniVoice({ fallback, fetchImpl: withConsent(ok("x")) as never });
     await expect(v.listen()).rejects.toMatchObject({ code: "VOICE_MIC_DENIED" });
     expect(fallback.listen).not.toHaveBeenCalled();
   });
@@ -224,7 +224,7 @@ describe("GnaniVoice", () => {
   });
   it("creates the AudioContext synchronously with a 16 kHz request, and resumes a suspended (Safari) context before capture", async () => {
     ctxStartsSuspended = true;
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: ok("safari") as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(ok("safari")) as never });
     const p = v.listen();
     expect(ctxs).toHaveLength(1); // created before any await: still inside the click handler
     expect(ctxs[0]?.opts).toEqual({ sampleRate: 16000 });
@@ -237,7 +237,7 @@ describe("GnaniVoice", () => {
   it("uses the real rate when the context ignores the 16 kHz request (44.1 kHz) and still sends a 16 kHz WAV", async () => {
     ctxRate = 44100;
     const f = ok("x");
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: f as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(f) as never });
     const p = v.listen(); await tick(); feed(44100); v.stop?.();
     await p;
     const body = (f.mock.calls[0] as unknown as [string, RequestInit])[1].body as Uint8Array;
@@ -247,7 +247,7 @@ describe("GnaniVoice", () => {
   it("refuses, with a code and released tracks, when the context rate is below 16 kHz", async () => {
     ctxRate = 8000;
     const f = ok("x");
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: f as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(f) as never });
     await expect(v.listen()).rejects.toMatchObject({ code: "VOICE_RATE_UNSUPPORTED" });
     expect(f).not.toHaveBeenCalled();
     expect(stopped).toBe(1);
@@ -257,8 +257,9 @@ describe("GnaniVoice", () => {
     let grant: (s: unknown) => void = () => {};
     gum.mockImplementationOnce(() => new Promise((r) => { grant = r; }));
     const f = ok("x");
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: f as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(f) as never });
     const p = v.listen();
+    await tick(); // let consent check resolve so getUserMedia is pending
     v.stop?.(); // the person let go before the permission prompt resolved
     expect(stopped).toBe(0);
     grant(stream);
@@ -269,18 +270,45 @@ describe("GnaniVoice", () => {
   });
   it("closes the context when getUserMedia fails", async () => {
     gum.mockRejectedValueOnce(Object.assign(new Error("x"), { name: "NotFoundError" }));
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: ok("x") as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(ok("x")) as never });
     await expect(v.listen()).rejects.toMatchObject({ code: "VOICE_UNSUPPORTED" });
     expect(closed).toBe(1);
   });
   it("returns an empty transcript and uploads nothing when no audio was captured", async () => {
     const f = ok("x");
-    const v = createGnaniVoice({ fallback: fb(), fetchImpl: f as never });
+    const v = createGnaniVoice({ fallback: fb(), fetchImpl: withConsent(f) as never });
     const p = v.listen(); await tick(); v.stop?.();
     expect(await p).toBe("");
     expect(f).not.toHaveBeenCalled();
     expect(stopped).toBe(1);
   });
+  it("checks Gnani consent before calling getUserMedia and fails closed on denial or lookup failure (#637)", async () => {
+    const deniedFetch = vi.fn(async () => new Response(JSON.stringify({ ok: true, gnani: false, browser: false }), { status: 200 }));
+    const vDenied = createGnaniVoice({ fallback: fb(), fetchImpl: deniedFetch as never });
+    await expect(vDenied.listen()).rejects.toMatchObject({ code: "VOICE_CONSENT_REQUIRED" });
+    expect(gum).not.toHaveBeenCalled();
+    expect(closed).toBe(1);
+
+    for (const badLookup of [
+      () => new Response("error", { status: 500 }),
+      () => { throw new Error("network down"); },
+    ]) {
+      const f = vi.fn(async () => badLookup());
+      const v = createGnaniVoice({ fallback: fb(), fetchImpl: f as never });
+      await expect(v.listen()).rejects.toMatchObject({ code: "VOICE_CONSENT_REQUIRED" });
+      expect(gum).not.toHaveBeenCalled();
+    }
+
+    let resolveConsent: (r: Response) => void = () => undefined;
+    const pendingFetch = vi.fn(() => new Promise<Response>((r) => { resolveConsent = r; }));
+    const vStop = createGnaniVoice({ fallback: fb(), fetchImpl: pendingFetch as never });
+    const p = vStop.listen();
+    vStop.stop?.();
+    resolveConsent(new Response(JSON.stringify({ ok: true, gnani: false, browser: false }), { status: 200 }));
+    expect(await p).toBe("");
+    expect(gum).not.toHaveBeenCalled();
+  });
+
   it("when capture is not possible: browser speech only after the consent; unsupported browser speech is coded", async () => {
     (window as unknown as { AudioContext?: unknown }).AudioContext = undefined;
     const fallback = fb();
@@ -318,11 +346,17 @@ describe("voice consent gates", () => {
     expect(starts).toBe(1);
   });
   it("V3: an unreadable consent answer or a failed lookup counts as no consent", async () => {
+    for (const lookup of [() => new Response("nope", { status: 500 }), () => new Response(JSON.stringify({ gnani: "yes", browser: "yes" }), { status: 200 }), () => { throw new Error("offline"); }]) {
+      const f = vi.fn(async (url: string) => (url === "/api/app/voice/consent" ? lookup() : new Response(JSON.stringify({ ok: false, code: "VOICE_NOT_CONFIGURED" }), { status: 503 })));
+      const v = createGnaniVoice({ fallback: webVoice, fetchImpl: f as never });
+      await expect(v.listen()).rejects.toMatchObject({ code: "VOICE_CONSENT_REQUIRED" });
+      expect(gum).not.toHaveBeenCalled();
+    }
+    (window as unknown as { AudioContext?: unknown }).AudioContext = undefined;
     for (const lookup of [() => new Response("nope", { status: 500 }), () => new Response(JSON.stringify({ browser: "yes" }), { status: 200 }), () => { throw new Error("offline"); }]) {
       const f = vi.fn(async (url: string) => (url === "/api/app/voice/consent" ? lookup() : new Response(JSON.stringify({ ok: false, code: "VOICE_NOT_CONFIGURED" }), { status: 503 })));
       const v = createGnaniVoice({ fallback: webVoice, fetchImpl: f as never });
-      const p = v.listen(); await tick(); feed(4800); v.stop?.();
-      await expect(p).rejects.toMatchObject({ code: "VOICE_BROWSER_CONSENT_REQUIRED" });
+      await expect(v.listen()).rejects.toMatchObject({ code: "VOICE_BROWSER_CONSENT_REQUIRED" });
     }
     expect(starts).toBe(0);
   });

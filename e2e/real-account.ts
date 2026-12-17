@@ -146,6 +146,7 @@ export async function asRealAccount(page: Page, opts: RealAccountOptions = {}): 
     const data = (d: unknown): Answer => ({ json: { ok: true, data: d } });
     const get = method === "GET";
     if (get && path === "/api/app/me") return { json: { householdId: "hh-example-01", householdName: "Rao household", owner: { id: "u-asha", displayName: "Asha Rao", email: "asha.rao@example.com" }, source: "backend" } };
+    if (get && path === "/api/app/attestation") return { json: { ok: true, attested: true } };
     if (get && path === "/api/app/preferences") return { json: { ok: true, prefs: null, revision: 0 } };
     if (get && path === "/api/app/onboarding") return { json: { ok: true, state: null, completed: true, revision: 0 } };
     if (get && path === "/api/app/permissions") return { json: { ok: true, permissions: [] } };

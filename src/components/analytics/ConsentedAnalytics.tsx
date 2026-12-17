@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
+import { subscribeAnalyticsChoice, type AnalyticsChoice } from "@/adapters/privacy";
 
 // Vercel Analytics, Speed Insights and the Cloudflare beacon render only while the person's analytics choice is "granted" (DPDP s6).
 // Why a client component: the choice lives in an HttpOnly cookie, and reading it with cookies() in the root layout would make every
@@ -11,7 +12,6 @@ import { Analytics } from "@vercel/analytics/next";
 
 // Cloudflare Web Analytics token: public by design, ships in the page. Cookieless.
 const CF_BEACON = JSON.stringify({ token: "4ca4716292c644ef8ca736a08800b726" }); // gitleaks:allow
-const CONSENT_EVENT = "knowvia:analytics-consent"; // fired by the Your data page (src/adapters/privacy.ts) after the choice is stored
 
 export function ConsentedAnalytics() {
   const [granted, setGranted] = useState(false);
@@ -24,17 +24,19 @@ export function ConsentedAnalytics() {
       .then((res) => (res.ok ? res.json() : null))
       .then((body: { analytics?: unknown } | null) => { if (alive && !deniedSeen.current && body?.analytics === "granted") { rendered.current = true; setGranted(true); } })
       .catch(() => undefined);
-    const onChoice = (e: Event) => {
-      const choice = (e as CustomEvent<unknown>).detail;
+    const onChoice = (choice: AnalyticsChoice) => {
       if (choice === "granted") { deniedSeen.current = false; rendered.current = true; setGranted(true); }
-      else if (choice === "denied") {
+      else {
         deniedSeen.current = true;
+        const wasRendered = rendered.current;
+        rendered.current = false;
+        setGranted(false);
         // A script that already ran cannot be unloaded; a reload is the only way to stop it right now.
-        if (rendered.current) window.location.reload();
+        if (wasRendered) window.location.reload();
       }
     };
-    window.addEventListener(CONSENT_EVENT, onChoice);
-    return () => { alive = false; window.removeEventListener(CONSENT_EVENT, onChoice); };
+    const unsubscribe = subscribeAnalyticsChoice(onChoice);
+    return () => { alive = false; unsubscribe(); };
   }, []);
 
   if (!granted) return null;

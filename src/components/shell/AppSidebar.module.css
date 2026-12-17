@@ -18,7 +18,7 @@
 
 /* Under 1024px the rail is a bottom bar with all six spaces. Every target stays at least 44px. */
 @media (max-width: 1023px) {
-  .aside { position: fixed; inset: auto 0 0 0; width: auto; height: auto; padding: var(--sw-s1); flex-direction: row; z-index: 30; overflow: visible; border-top: 1px solid var(--sw-t3); }
+  .aside { position: fixed; inset: auto 0 0 0; width: auto; height: auto; padding: var(--sw-s1) var(--sw-s1) calc(var(--sw-s1) + env(safe-area-inset-bottom, 0px)); flex-direction: row; z-index: 30; overflow: visible; border-top: 1px solid var(--sw-t3); }
   .brand, .add { display: none; }
   .nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: var(--sw-s-half); }
   .on::after { left: 8px; right: 8px; top: auto; bottom: 2px; width: auto; height: 2px; }

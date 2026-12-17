@@ -124,11 +124,57 @@ describe("N5 app shell card", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(sent).toHaveLength(0);
   });
-  it("does not block the app when the check itself fails", async () => {
+  it("fails closed when the check returns an HTTP error and closes after Continue", async () => {
     me = REAL;
-    vi.stubGlobal("fetch", () => Promise.resolve(new Response("{}", { status: 502 })));
+    let calls = 0;
+    vi.stubGlobal("fetch", (_url: string, init: RequestInit = {}) => {
+      calls += 1;
+      if ((init.method ?? "GET") === "GET") return Promise.resolve(new Response("{}", { status: 502 }));
+      return Promise.resolve(new Response(JSON.stringify({ ok: true, attested: true }), { status: 200 }));
+    });
     render(<AppShell pathname="/home"><p>page</p></AppShell>);
-    await act(async () => undefined);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    fireEvent.click(screen.getByRole("checkbox", { name: "I am 18 or older" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(calls).toBe(2);
+  });
+  it("fails closed when the check rejects due to a network error", async () => {
+    me = REAL;
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
+    render(<AppShell pathname="/home"><p>page</p></AppShell>);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+  });
+  it("traps Tab focus inside the dialog and marks sibling shell content inert until attested", async () => {
+    me = REAL;
+    const { container } = render(<AppShell pathname="/home"><button type="button">Outside</button></AppShell>);
+    const dialog = await screen.findByRole("dialog");
+    const shell = container.firstElementChild as HTMLElement;
+    expect(shell.hasAttribute("inert")).toBe(true);
+
+    const box = screen.getByRole("checkbox", { name: "I am 18 or older" });
+    const cont = screen.getByRole("button", { name: "Continue" });
+    expect(document.activeElement).toBe(box);
+
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(document.activeElement).toBe(box);
+    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(box);
+
+    fireEvent.click(box);
+    expect((cont as HTMLButtonElement).disabled).toBe(false);
+    cont.focus();
+    fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(document.activeElement).toBe(box);
+    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(cont);
+
+    fireEvent.click(cont);
+    await waitFor(() => expect(releasePost).not.toBeNull());
+    await act(async () => releasePost!());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(shell.hasAttribute("inert")).toBe(false);
   });
 });
