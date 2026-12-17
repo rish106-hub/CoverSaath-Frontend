@@ -44,7 +44,7 @@ function PolicyGridCard({ policy, logoFiles }: { policy: PolicyView; logoFiles: 
     <Card as="a" href={`/policies/${encodeURIComponent(policy.id)}`} aria-label={policy.title} data-testid="policy-card" data-enter className={p.card}>
       <div className={p.top}>
         {slug && Object.hasOwn(logoFiles, slug) ? (
-          <span className={p.logo}><InsurerTile slug={slug} name={policy.insurer ?? policy.title} files={logoFiles} size={40} /></span>
+          <span className={p.logo}><InsurerTile slug={slug} name={policy.insurer ?? policy.title} files={logoFiles} size={48} /></span>
         ) : (
           <span className={p.badge} aria-hidden>{initial}</span>
         )}

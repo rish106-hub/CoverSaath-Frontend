@@ -9,6 +9,7 @@ import { SwButton } from "@/components/sw";
 import { FamilyOwner } from "@/components/shell";
 import { ErrorBox, Loading } from "@/components/cover-real/parts";
 import { codeOf } from "@/adapters/real-policy";
+import { formatDisplayName } from "@/lib/format-name";
 import { AddMemberSheet } from "./AddMemberSheet";
 import { EditMemberSheet, type MemberDetails } from "./EditMemberSheet";
 import { MemberRecords } from "./MemberRecords";
@@ -54,16 +55,23 @@ export function RealFamily() {
         {!code && members === null ? <Loading what="your family" /> : null}
         {others.length > 0 ? (
           <div className={styles.people} role="group" aria-label="People in your household">
-            {others.map((m) => (
-              // The card is one button, so the records control sits beside it rather than inside it.
-              <div key={m.id} className={styles.personCard}>
-                <button type="button" className={styles.person} aria-haspopup="dialog" aria-label={`${m.name}${m.relation ? `, ${m.relation}` : ""}. Edit details`} onClick={(e) => { lastCard.current = e.currentTarget; setEditing(m); }}>
-                  <span className={styles.personTop}><span className={styles.avatar}>{m.name.slice(0, 2)}</span></span>
-                  <span><span className={styles.pname}>{m.name}</span><span className={styles.prel}>{[m.relation, m.ageYears !== null ? String(m.ageYears) : null].filter(Boolean).join(", ")}</span></span>
-                </button>
-                <SwButton variant="quiet" aria-haspopup="dialog" aria-label={`Notes and contacts for ${m.name}`} onClick={(e) => { lastCard.current = e.currentTarget; setRecordsFor(m); }}>Notes and contacts</SwButton>
-              </div>
-            ))}
+            {others.map((m) => {
+              const displayName = formatDisplayName(m.name);
+              const meta = [m.relation, m.ageYears !== null ? String(m.ageYears) : null].filter(Boolean).join(", ");
+              return (
+                // The card is one button, so the records control sits inside the shared card container beside it.
+                <div key={m.id} className={styles.personCard}>
+                  <button type="button" className={styles.person} aria-haspopup="dialog" aria-label={`${displayName}${m.relation ? `, ${m.relation}` : ""}. Edit details`} onClick={(e) => { lastCard.current = e.currentTarget; setEditing(m); }}>
+                    <span className={styles.personTop}><span className={styles.avatar}>{displayName.slice(0, 2).toUpperCase()}</span></span>
+                    <span className={styles.personBody}>
+                      <span className={styles.pname}>{displayName}</span>
+                      {meta ? <span className={styles.prel}>{meta}</span> : null}
+                    </span>
+                  </button>
+                  <SwButton variant="quiet" className={styles.personNotes} aria-haspopup="dialog" aria-label={`Notes and contacts for ${displayName}`} onClick={(e) => { lastCard.current = e.currentTarget; setRecordsFor(m); }}>Notes and contacts</SwButton>
+                </div>
+              );
+            })}
           </div>
         ) : null}
       </SectionHeading>

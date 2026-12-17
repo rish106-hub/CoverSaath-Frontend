@@ -44,8 +44,10 @@ html[data-motion="reduced"] .coach { animation: none; }
 .needs { color: var(--signal-ink); }
 @media (max-width: 1100px) { .strip { grid-template-columns: 1fr auto; } .chips { grid-column: 1 / -1; } .chips { justify-content: flex-start; } .doing { border-left: 0; padding-left: 0; grid-column: 1 / -1; } }
 
-.scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding-top: 14vh; background: var(--paper); }
-.panel { width: 560px; max-width: calc(100vw - 32px); max-height: 70vh; overflow: auto; background: var(--ds-panel); color: var(--ink); border: 0; border-radius: var(--card-r, 22px); }
+.scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 16px 24px; background: var(--ds-scrim); }
+.panel { width: 560px; max-width: calc(100vw - 32px); max-height: min(85dvh, 560px); overflow-y: auto; background: var(--ds-panel); color: var(--ink); border: 0; border-radius: var(--card-r, 22px); }
+.panel:focus { outline: none; }
+.panel:focus-visible { outline: 2px solid var(--harbour); outline-offset: 2px; }
 .overlay { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .overlay h2 { margin: 0; font: var(--type-h3); }
 .overlay section { display: flex; flex-direction: column; gap: 6px; }

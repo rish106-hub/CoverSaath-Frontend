@@ -6,6 +6,8 @@ import type { DueView } from "@/adapters/covers-contract";
 import { errorText } from "@/adapters/documents-contract";
 import { codeOf } from "@/adapters/real-policy";
 import { SwButton } from "@/components/sw";
+import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import styles from "./money.module.css";
 
 const DUE_LABEL: Record<DueView["state"], string> = { expected: "Expected", paid: "Paid", overdue: "Overdue" };
@@ -27,9 +29,9 @@ export function formatMoneyDate(iso: string): string {
   return `${day} ${MONEY_MONTHS[month - 1]} ${year}`;
 }
 
-type DueRowProps = { due: DueView; policyName: string; onChanged: () => void };
+type DueRowProps = { due: DueView; policyName: string; insurerName?: string | null; logoFiles?: Record<string, string>; onChanged: () => void };
 
-export function DueRow({ due, policyName, onChanged }: DueRowProps) {
+export function DueRow({ due, policyName, insurerName, logoFiles = {}, onChanged }: DueRowProps) {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   // Set once the payment is stored. If marking the due paid then fails, a retry must reuse this id,
@@ -56,9 +58,17 @@ export function DueRow({ due, policyName, onChanged }: DueRowProps) {
     }
   }
 
+  const slug = insurerSlugForName(insurerName);
+  const showLogo = Boolean(slug && insurerName && Object.hasOwn(logoFiles, slug));
   return (
     <div className={`${styles.exp} ${due.state === "paid" ? styles.expOk : due.state === "overdue" ? styles.expDup : ""}`}>
-      <div className={styles.row2}><b>{policyName}</b><span className={styles.mono}>{rs(due.amountPaise)}</span></div>
+      <div className={styles.row2}>
+        <span className={styles.policyLabel}>
+          {showLogo ? <InsurerTile slug={slug} name={insurerName!} files={logoFiles} size={24} /> : null}
+          <b>{policyName}</b>
+        </span>
+        <span className={styles.mono}>{rs(due.amountPaise)}</span>
+      </div>
       <div className={styles.row2}><span>{formatMoneyDate(due.dueOn)}</span><span className={`${styles.state} ${due.state === "paid" ? styles.stateOk : due.state === "overdue" ? styles.stateDup : ""}`}>{DUE_LABEL[due.state]}</span></div>
       {code ? <p className={styles.toast} role="alert">{storedPaymentId ? "Your payment is saved, but the due is not marked paid yet. " : ""}{errorText(code)}</p> : null}
       {due.state !== "paid" ? (

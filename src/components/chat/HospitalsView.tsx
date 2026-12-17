@@ -7,6 +7,7 @@ import { PINCODE, type HospitalView } from "@/adapters/chat-contract";
 import { readSessionJson, removeSessionJson, writeSessionJson } from "@/lib/session-screen-state";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Button, Card, Field, Signal } from "@/components/ui";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { CashlessPrompt } from "@/components/cover-real/ClaimPrep";
 import { useFit } from "@/components/cover-real/use-fit";
 import { codeOf, useHoldings } from "@/components/covers/use-holdings";
@@ -110,6 +111,7 @@ export function HospitalsView({ holding, pincode }: { holding?: string; pincode?
   const cashlessCount = hospitals.filter((h) => h.cashless).length;
   return (
     <div className={t.page}>
+      {holdings === null && !listError ? <Skeleton shape="list" /> : null}
       {noPolicy ? <EmptyState title="No policy yet" body="Add your policy and we can show the hospitals in its network." cta="Add a policy" href="/covers/add" /> : null}
 
       {!noPolicy && id ? (

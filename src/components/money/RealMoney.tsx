@@ -13,6 +13,8 @@ import { DueRow, formatMoneyDate } from "./DueRow";
 import { SectionHeading } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { ErrorBox, Loading } from "@/components/cover-real/parts";
+import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import styles from "./money.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -28,7 +30,7 @@ const rs = (paise: number) => `₹${Math.round(paise / 100).toLocaleString("en-I
 
 /** What the policy itself prints for a new due: the period start (as the next anniversary) and the last premium. Either may be absent. */
 type DueDefaults = { dueOn: string | null; amount: string | null };
-type Data = { premiums: PremiumView[]; dues: DueView[]; names: Record<string, string>; defaults: Record<string, DueDefaults> };
+type Data = { premiums: PremiumView[]; dues: DueView[]; names: Record<string, string>; insurers: Record<string, string | null>; defaults: Record<string, DueDefaults> };
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 
@@ -116,7 +118,7 @@ function AddDueForm({ names, defaults, onAdded }: { names: Record<string, string
       <div className={styles.remind} role="group" aria-label="Policy">
         {holdingIds.map((id) => <SwChip key={id} selected={holdingId === id} onSelect={() => pick(id)}>{names[id]}</SwChip>)}
       </div>
-      <div className={styles.remind}>
+      <div className={styles.dueForm}>
         <div className={styles.field}>
           <label>Due on <input type="date" value={dueOn} onChange={(e) => { setDueOn(e.target.value); setDueOnEdited(true); }} required /></label>
           {!dueOnEdited && current?.dueOn && dueOn === current.dueOn ? <span className={styles.source}>From your policy</span> : null}
@@ -125,14 +127,14 @@ function AddDueForm({ names, defaults, onAdded }: { names: Record<string, string
           <label>Amount in rupees <input inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setAmountEdited(true); }} autoComplete="off" required /></label>
           {!amountEdited && current?.amount && amount === current.amount ? <span className={styles.source}>Last premium from your policy. The renewal amount can change.</span> : null}
         </div>
-        <SwButton type="submit" disabled={busy || !ready}>Add due date</SwButton>
+        <SwButton type="submit" className={styles.dueSubmit} disabled={busy || !ready}>Add due date</SwButton>
       </div>
     </form>
   );
 }
 
 /** /money for a real account: the stored premium payments and dues in the demo's layout. The inbox scan has no backend, so it is not shown. */
-export function RealMoney() {
+export function RealMoney({ logoFiles = {} }: { logoFiles?: Record<string, string> } = {}) {
   const [data, setData] = useState<Data | null>(null);
   const [code, setCode] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -143,12 +145,14 @@ export function RealMoney() {
       ([premiums, dues, hv]) => {
         if (!live) return;
         const names: Record<string, string> = {};
+        const insurers: Record<string, string | null> = {};
         const defaults: Record<string, DueDefaults> = {};
         for (const h of hv?.holdings ?? []) {
           names[h.id] = [h.summary?.productName, h.summary?.insurerName].filter(Boolean).join(" · ") || "Your policy";
+          insurers[h.id] = h.summary?.insurerName ?? null;
           defaults[h.id] = dueDefaultsOf(h.summary);
         }
-        setData({ premiums, dues, names, defaults });
+        setData({ premiums, dues, names, insurers, defaults });
         setCode(null);
       },
       (e) => { if (live) setCode(codeOf(e)); },
@@ -199,7 +203,7 @@ export function RealMoney() {
             {data.dues.length === 0 ? <div className={styles.dash}><b>No dues yet</b><span>Dues you add for a policy show here.</span></div> : null}
             {[...data.dues]
               .sort((a, b) => (DUE_ORDER[a.state] - DUE_ORDER[b.state]) || a.dueOn.localeCompare(b.dueOn))
-              .map((d) => <DueRow key={d.id} due={d} policyName={nameOf(d.holdingId)} onChanged={reload} />)}
+              .map((d) => <DueRow key={d.id} due={d} policyName={nameOf(d.holdingId)} insurerName={data.insurers[d.holdingId]} logoFiles={logoFiles} onChanged={reload} />)}
             <AddDueForm names={data.names} defaults={data.defaults} onAdded={reload} />
           </div>
         </SectionHeading>
@@ -207,12 +211,23 @@ export function RealMoney() {
         <SectionHeading title="Paid so far">
           <div className={styles.col}>
             {data.premiums.length === 0 ? <div className={styles.dash}><b>No payments recorded</b><span>Premiums you record show here.</span></div> : null}
-            {[...data.premiums].sort((a, b) => b.paidOn.localeCompare(a.paidOn)).map((p) => (
-              <div key={p.id} className={styles.exp}>
-                <div className={styles.row2}><b>{nameOf(p.holdingId)}</b><span className={styles.mono}>{rs(p.amountPaise)}</span></div>
-                <div className={styles.row2}><span>{formatMoneyDate(p.paidOn)}</span><span>{PAID_VIA_LABEL[p.paidVia] ?? p.paidVia}</span></div>
-              </div>
-            ))}
+            {[...data.premiums].sort((a, b) => b.paidOn.localeCompare(a.paidOn)).map((p) => {
+              const ins = data.insurers[p.holdingId];
+              const slug = insurerSlugForName(ins);
+              const showLogo = Boolean(slug && ins && Object.hasOwn(logoFiles, slug));
+              return (
+                <div key={p.id} className={styles.exp}>
+                  <div className={styles.row2}>
+                    <span className={styles.policyLabel}>
+                      {showLogo ? <InsurerTile slug={slug} name={ins!} files={logoFiles} size={24} /> : null}
+                      <b>{nameOf(p.holdingId)}</b>
+                    </span>
+                    <span className={styles.mono}>{rs(p.amountPaise)}</span>
+                  </div>
+                  <div className={styles.row2}><span>{formatMoneyDate(p.paidOn)}</span><span>{PAID_VIA_LABEL[p.paidVia] ?? p.paidVia}</span></div>
+                </div>
+              );
+            })}
           </div>
         </SectionHeading>
       </div>

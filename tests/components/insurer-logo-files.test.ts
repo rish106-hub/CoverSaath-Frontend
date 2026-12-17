@@ -20,7 +20,6 @@ const KNOWN_MISSING: string[] = [
   "icici-life-insurance-limited", // site returned 403; no Commons file found
   "aditya-birla-sun-life-insurance-co-ltd", // website redirects to parked domain; Commons not searched
   "tata-aia-life-insurance-co-ltd", // only logo found carries a 25 years campaign badge
-  "sbi-life-insurance-co-ltd", // only a cropped mini logotype with a stray trailing dash found
   "bajaj-life-insurance-limited", // only logo found is a blank 68x48 GIF conversion
   "pnb-metlife-india-insurance-company-limited", // only logo found carries a 25 years campaign badge
   "sahara-india-life-insurance-co-ltd", // no website on file
@@ -28,9 +27,6 @@ const KNOWN_MISSING: string[] = [
   "star-union-dai-ichi-life-insurance", // site returned 403
   "credit-access-life-insurance-limited", // no website, no Commons file
   "aditya-birla-health-insurance-company-limited", // no Commons file; site header has no svg/png
-  "future-generali-india-insurance-co-ltd", // Commons file old name and JPG; no svg/png site logo found
-  "icici-lombard-general-insurance-company-ltd", // no Commons logo file; no site header logo found
-  "national-insurance-company-ltd", // no website; no Commons logo found
   "raheja-qbe-general-insurance-co-ltd", // only logo found is a JPG with a Great Place to Work badge
   "royal-sundaram-general-insurance-co-ltd", // homepage returned no page content
   "kshema-general-insurance-limited", // only light-on-dark logo found (white text), unreadable on white tiles

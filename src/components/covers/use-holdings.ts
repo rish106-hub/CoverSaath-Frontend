@@ -4,19 +4,21 @@ import { useCallback, useEffect, useState } from "react";
 import { adapters } from "@/adapters";
 import { AdapterError } from "@/adapters/types";
 import type { HoldingView } from "@/adapters/covers-contract";
+import { invalidateCoversCache, isFresh, loadHoldingsDeduped, readHoldingsCache } from "@/components/cover-real/covers-cache";
 
 export const codeOf = (e: unknown): string => (e instanceof AdapterError ? e.code : "BACKEND_UNREACHABLE");
 
 /** The household's holdings, and which one the page is on. `preferred` (from the address) wins when the household has it. */
 export function useHoldings(preferred?: string) {
-  const [holdings, setHoldings] = useState<HoldingView[] | null>(null);
+  const [holdings, setHoldings] = useState<HoldingView[] | null>(() => readHoldingsCache()?.list ?? null);
   const [picked, setPicked] = useState<string | undefined>(preferred);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
+    invalidateCoversCache();
     try {
-      const list = await adapters.covers.holdings();
-      setHoldings(list);
+      const snap = await loadHoldingsDeduped(() => adapters.covers.holdings(), true);
+      setHoldings(snap.list);
       setError(null);
     } catch (e) {
       setError(codeOf(e));
@@ -25,10 +27,12 @@ export function useHoldings(preferred?: string) {
   }, []);
 
   useEffect(() => {
+    const snap = readHoldingsCache();
+    if (snap && isFresh(snap.fetchedAt)) return;
     let live = true;
-    adapters.covers.holdings().then(
-      (list) => { if (live) { setHoldings(list); setError(null); } },
-      (e) => { if (live) { setError(codeOf(e)); setHoldings([]); } },
+    loadHoldingsDeduped(() => adapters.covers.holdings()).then(
+      (res) => { if (live) { setHoldings(res.list); setError(null); } },
+      (e) => { if (live && !readHoldingsCache()) { setError(codeOf(e)); setHoldings([]); } },
     );
     return () => { live = false; };
   }, []);

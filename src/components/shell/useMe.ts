@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { adapters, type Me } from "@/adapters";
+import { invalidateCoversCache } from "@/components/cover-real/covers-cache";
 
 export type MeState = { status: "loading" } | { status: "ready"; me: Me } | { status: "signed-out" } | { status: "down" };
 
@@ -75,6 +76,7 @@ export function invalidateMe() {
   inflight = false;
   fetchedAt = 0;
   attemptedAt = 0;
+  invalidateCoversCache();
   emit(LOADING);
 }
 

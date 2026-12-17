@@ -23,7 +23,7 @@ function HomePolicyCard({ policy, more, logoFiles = {} }: { policy: PolicyView; 
       <div className={rows.group}>
         <div className={rows.top}>
           {slug && Object.hasOwn(logoFiles, slug) ? (
-            <span className={rows.logo}><InsurerTile slug={slug} name={policy.insurer ?? policy.title} files={logoFiles} size={40} /></span>
+            <span className={rows.logo}><InsurerTile slug={slug} name={policy.insurer ?? policy.title} files={logoFiles} size={44} /></span>
           ) : (
             <span className={rows.badge} aria-hidden>{initial}</span>
           )}

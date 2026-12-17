@@ -103,18 +103,22 @@ describe("MemoryDocument view of policy.md", () => {
     expect(document.body.textContent).not.toMatch(/FOR LEGAL REVIEW/i);
     expect(document.body.textContent).toContain("Generated 25 Nov 2026.");
   });
-  it("strips internal review markers and humanizes valid ISO generation dates", () => {
+  it("strips internal review markers, humanizes inline ISO dates, normalizes INR, and collapses stray double periods", () => {
     expect(cleanMemoryNote("Shown only to you. (Draft wording, FOR LEGAL REVIEW.)")).toBe("Shown only to you.");
-    expect(cleanMemoryNote("Generated 2026-12-17. Policy number shown by its last 4 characters only.")).toBe("Generated 17 Dec 2026. Policy number shown by its last 4 characters only.");
+    expect(cleanMemoryNote("Shown only to you. Draft wording, for legal review.")).toBe("Shown only to you.");
+    expect(cleanMemoryNote("Generated 2026-12-17. Next renewal: 2027-06-17. Policy number shown by its last 4 characters only.")).toBe("Generated 17 Dec 2026. Next renewal: 17 Jun 2027. Policy number shown by its last 4 characters only.");
     expect(cleanMemoryNote("Generated 2026-02-31. Invalid date stays raw.")).toBe("Generated 2026-02-31. Invalid date stays raw.");
+    expect(cleanMemoryNote("Company Ltd.. Sum insured INR 15,00,000...")).toBe("Company Ltd. Sum insured ₹15,00,000...");
     const withInternalNote = [
       "# Memory", "",
-      "> Built from your own documents and answers. (Draft wording, FOR LEGAL REVIEW.)", "",
-      "Generated 2026-12-17. Policy number shown by its last 4 characters only.", "",
-      "## Policy", "", "- Product: Example Plan [owner statement]",
+      "> Built from your own documents and answers. Draft wording, for legal review.", "",
+      "Generated 2026-12-17. Next renewal: 2027-06-17.", "",
+      "## Policy", "", "- Insurer: Example Company Ltd.. Sum insured INR 15,00,000 [owner statement]",
     ].join("\n");
     render(<MemoryDocumentBody markdown={withInternalNote} />);
-    expect(document.body.textContent).not.toMatch(/FOR LEGAL REVIEW/i);
+    expect(document.body.textContent).not.toMatch(/FOR LEGAL REVIEW|Draft wording/i);
     expect(document.body.textContent).toContain("Generated 17 Dec 2026.");
+    expect(document.body.textContent).toContain("Next renewal: 17 Jun 2027.");
+    expect(document.body.textContent).toContain("Example Company Ltd. Sum insured ₹15,00,000");
   });
 });

@@ -1,4 +1,5 @@
 .card { background: var(--ds-panel); border: 0; border-radius: var(--card-r, 22px); padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.topUp { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: stretch; }
 .intro { font: var(--type-body); color: var(--graphite); max-width: 640px; margin-top: 8px; }
 .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }

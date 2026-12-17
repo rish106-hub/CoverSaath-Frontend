@@ -9,7 +9,7 @@
 .card { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; overflow: hidden; color: inherit; text-decoration: none; padding: 20px; }
 .top { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .badge { flex: none; width: 48px; height: 48px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--tide); color: var(--on-harbour); font-size: 24px; font-weight: 600; }
-.logo { flex: none; width: 48px; height: 48px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--sheet); }
+.logo { flex: none; width: auto; min-width: 48px; max-width: 120px; height: 48px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: transparent; }
 .names { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 /* Names are one line with an ellipsis; the element holds the full text in its title attribute (spec R5b.7 rule 3). */
 .title { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -37,8 +37,10 @@
 .leftCol, .rightCol { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
 
 .leftCol .headerCard { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 28px; flex: none; width: 100%; }
+.headerTop { display: flex; align-items: center; gap: 16px; min-width: 0; width: 100%; }
+.headerMeta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; flex: 1; }
 h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; font-weight: 500; margin: 0; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
-.headlines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.headlines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; width: 100%; }
 .headItem { display: flex; flex-direction: column; gap: 4px; min-width: 0; align-items: flex-start; }
 .headLabel { font-size: 16px; font-weight: 500; }
 .headValue { font-family: var(--font-sans); font-size: 24px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
@@ -62,7 +64,7 @@ h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; fo
 .factValue { display: flex; align-items: center; flex-wrap: wrap; column-gap: 12px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .factValueText { font-size: 16px; font-weight: 600; }
 .factStatus { font-size: 16px; font-weight: 600; color: var(--graphite); }
-.factSource { display: flex; align-items: center; line-height: 1.25; font-size: 16px; font-weight: 600; color: var(--graphite); text-align: left; overflow-wrap: anywhere; }
+.factSource { display: flex; align-items: center; justify-content: flex-end; line-height: 1.25; font-size: 16px; font-weight: 600; color: var(--graphite); text-align: right; overflow-wrap: anywhere; }
 
 .missing { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; font-size: 16px; font-weight: 500; }
 .note { margin: 0; font-size: 16px; font-weight: 500; }
@@ -96,6 +98,7 @@ h1.name { font-family: var(--font-serif); font-size: 32px; line-height: 1.05; fo
   .leftCol .headerCard { padding: 16px; }
   .headlines { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .factRow { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; min-height: auto; }
+  .factSource { justify-content: flex-start; text-align: left; }
   .missing { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 

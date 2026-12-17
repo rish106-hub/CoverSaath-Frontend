@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { PageTitle } from "@/components/type";
 import { EmptyState } from "@/components/shell/EmptyState";
 import { Signal, Switch } from "@/components/ui";
+import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import type { PolicyView } from "@/adapters/real-policy";
 import { readSessionJson, writeSessionJson } from "@/lib/session-screen-state";
 import t from "./tools.module.css";
@@ -33,7 +35,7 @@ export function compareRows(policies: PolicyView[]): Row[] {
 }
 
 /** /compare for a real account: the household's own policies side by side, from what was read from them. */
-export function RealCompare() {
+export function RealCompare({ logoFiles = {} }: { logoFiles?: Record<string, string> } = {}) {
   const { state, issues, reload } = usePolicies();
   return (
     <div className={t.page}>
@@ -43,12 +45,12 @@ export function RealCompare() {
       {state.kind === "error" ? <ErrorBox code={state.code} onRetry={reload} /> : null}
       {state.kind === "empty" && issues.length > 0 ? <CreationIssues issues={issues} onRetry={reload} /> : null}
       {state.kind === "empty" && issues.length === 0 ? <EmptyState title="Add a policy to compare" body="Knowvia reads it, then compares section by section." /> : null}
-      {state.kind === "ready" ? <Ready policies={state.policies} /> : null}
+      {state.kind === "ready" ? <Ready policies={state.policies} logoFiles={logoFiles} /> : null}
     </div>
   );
 }
 
-function Ready({ policies }: { policies: PolicyView[] }) {
+function Ready({ policies, logoFiles }: { policies: PolicyView[]; logoFiles: Record<string, string> }) {
   const readable = policies.filter((p) => p.stage === "ready" || p.stage === "needs_review");
   if (readable.length === 0) {
     return (
@@ -66,11 +68,11 @@ function Ready({ policies }: { policies: PolicyView[] }) {
       </>
     );
   }
-  return <SideBySide readable={readable} />;
+  return <SideBySide readable={readable} logoFiles={logoFiles} />;
 }
 
 /** Two or three policies as columns. Only the first three are shown: a fourth column would be too narrow to read on a laptop. */
-function SideBySide({ readable }: { readable: PolicyView[] }) {
+function SideBySide({ readable, logoFiles }: { readable: PolicyView[]; logoFiles: Record<string, string> }) {
   const [onlyDiff, setOnlyDiff] = useState(() => readSessionJson<{ onlyDiff?: boolean }>("compare")?.onlyDiff === true);
   const [page, setPage] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -95,12 +97,19 @@ function SideBySide({ readable }: { readable: PolicyView[] }) {
       <div className={t.table} role="table" aria-label="Policies side by side" data-testid="compare-table" style={{ ["--cols" as string]: shown.length }}>
         <div className={`${t.trow} ${t.thead}`} role="row">
           <span role="columnheader" />
-          {shown.map((p) => (
-            <span key={p.id} role="columnheader" className={t.policyHead}>
-              <span className={t.policyName} data-truncate title={p.title}>{p.title}</span>
-              {p.insurer ? <span className={t.policyInsurer} data-truncate title={p.insurer}>{p.insurer}</span> : null}
-            </span>
-          ))}
+          {shown.map((p) => {
+            const slug = insurerSlugForName(p.insurer);
+            const showLogo = Boolean(slug && p.insurer && Object.hasOwn(logoFiles, slug));
+            return (
+              <span key={p.id} role="columnheader" className={t.policyHead}>
+                <span className={t.policyLogoRow}>
+                  {showLogo ? <InsurerTile slug={slug} name={p.insurer!} files={logoFiles} size={28} /> : null}
+                  <span className={t.policyName} data-truncate title={p.title}>{p.title}</span>
+                </span>
+                {p.insurer ? <span className={t.policyInsurer} data-truncate title={p.insurer}>{p.insurer}</span> : null}
+              </span>
+            );
+          })}
         </div>
         <div ref={bodyRef} className={t.body}>
           {visible.length === 0 ? <p className={t.line}>These policies match on everything Knowvia read.</p> : null}

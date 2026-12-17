@@ -52,16 +52,24 @@ export function PassageSearch({ holdingId }: { holdingId: string }) {
     setError(null);
     try { setResult(await adapters.evidence.holdingPassages(holdingId, q.trim(), 5)); } catch (e) { setResult(null); setError(e instanceof AdapterError ? e.code : "BACKEND_UNREACHABLE"); } finally { setBusy(false); }
   };
-  if (error === "NOT_FOUND") return null;
+  const unavailable = error === "NOT_FOUND";
   return (
     <SectionHeading title="Search your policy wording">
       <form className={s.row} onSubmit={(e) => { e.preventDefault(); void run(); }}>
         <span className={s.field} style={{ flex: "1 1 160px", minWidth: 0 }}>
-          <input aria-label="Search the policy wording" placeholder="e.g. waiting period" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} />
+          <input aria-label="Search the policy wording" placeholder="e.g. waiting period" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} disabled={unavailable} />
         </span>
-        <button type="submit" className="k-btn k-btn--secondary" disabled={!valid || busy}>Search</button>
+        <button type="submit" className="k-btn k-btn--secondary" disabled={!valid || busy || unavailable}>Search</button>
       </form>
-      {error ? <p className={s.quiet} role="status">{error === "READBACK_DISABLED" ? "Searching the wording is not available right now." : "Could not search. Try again."}</p> : null}
+      {error ? (
+        <p className={s.quiet} role="status">
+          {unavailable
+            ? "Word search isn't ready for this policy yet."
+            : error === "READBACK_DISABLED"
+              ? "Searching the wording is not available right now."
+              : "Could not search. Try again."}
+        </p>
+      ) : null}
       {result ? <PassageResults result={result} /> : null}
     </SectionHeading>
   );

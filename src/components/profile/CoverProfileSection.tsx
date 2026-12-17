@@ -7,7 +7,9 @@ import Link from "next/link";
 import { adapters } from "@/adapters";
 import type { CoverProfile } from "@/adapters/setup-contract";
 import { InsurerTile } from "@/components/logos";
+import { insurerSlugForName } from "@/components/logos/insurer-names";
 import { labelOf, rupees } from "@/components/covers/format";
+import { formatDisplayName } from "@/lib/format-name";
 import { Skeleton } from "@/components/ui/Skeleton";
 import s from "./Profile.module.css";
 
@@ -41,10 +43,11 @@ const shown = (fact: Fact) => fact.factKey !== "purchase_channel";
 
 function HoldingCard({ holding, logoFiles }: { holding: Holding; logoFiles: Record<string, string> }) {
   const title = holding.productName ?? holding.insurerName ?? "Your policy";
+  const slug = holding.insurerSlug ?? insurerSlugForName(holding.insurerName);
   return (
     <li className={s.coverCard} aria-label={title}>
       <div className={s.coverHead}>
-        <InsurerTile slug={holding.insurerSlug} name={holding.insurerName ?? title} files={logoFiles} />
+        <InsurerTile slug={slug} name={holding.insurerName ?? title} files={logoFiles} size={36} />
         <h3 className={s.coverTitle}>{title}</h3>
       </div>
       <dl className={s.factList}>
@@ -61,7 +64,7 @@ function HoldingCard({ holding, logoFiles }: { holding: Holding; logoFiles: Reco
       {holding.people.length > 0 ? (
         <ul className={s.peopleList} aria-label="People covered">
           {holding.people.map((p) => (
-            <li key={p.rowId} className={s.cardText}>{p.line}</li>
+            <li key={p.rowId} className={s.cardText}>{formatDisplayName(p.line)}</li>
           ))}
         </ul>
       ) : null}
