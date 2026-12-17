@@ -144,7 +144,7 @@ function memoryMarkdown(state: State): string {
   sections.set("Open questions", state.facts.length > 0 ? ["- Co-payment [unknown]"] : []);
   return [
     "# Memory", "",
-    "> Built from your own documents and answers, shown only to you. Values read from your documents are not verified. The insurer's wording governs; check with the insurer before relying on any line. (Draft wording, FOR LEGAL REVIEW.)", "",
+    "> Built from your own documents and answers, shown only to you. Values read from your documents are not verified. The insurer's wording governs; check with the insurer before relying on any line.", "",
     "Generated 2026-11-25. Policy number shown by its last 4 characters only.",
     ...MEMORY_SECTIONS.flatMap((name) => ["", `## ${name}`, "", ...((sections.get(name)?.length ?? 0) > 0 ? sections.get(name) ?? [] : ["- None recorded. [unknown]"])]),
     "",

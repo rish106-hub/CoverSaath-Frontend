@@ -113,6 +113,24 @@ export function MemoryLineView({ item }: { item: string }) {
   );
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+/** Strips internal draft/legal review markers and formats ISO generation dates as "D Mon YYYY" for user-facing summary notes. */
+export function cleanMemoryNote(text: string): string {
+  return text
+    .replace(/\s*\([^)]*FOR LEGAL REVIEW[^)]*\)/gi, "")
+    .replace(/\bGenerated (\d{4})-(\d{2})-(\d{2})\b/g, (raw, ys: string, ms: string, ds: string) => {
+      const y = Number(ys);
+      const m = Number(ms);
+      const d = Number(ds);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return raw;
+      return `Generated ${d} ${MONTHS[m - 1]} ${y}`;
+    })
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 /** The sections as headed blocks, in the order written. The document's own `# title` line is not shown twice: the page has its own heading. */
 export function MemoryDocumentBody({ markdown }: { markdown: string }) {
   const blocks = parseMemoryMarkdown(markdown).filter((b) => b.kind !== "title");
@@ -129,7 +147,7 @@ export function MemoryDocumentBody({ markdown }: { markdown: string }) {
       {out.map((sec, i) => {
         const body = sec.blocks.map((b, j) => b.kind === "list"
           ? <ul key={j} style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>{b.items.map((it, k) => <MemoryLineView key={k} item={it} />)}</ul>
-          : <p key={j} className={b.kind === "note" ? s.quiet : s.src} style={wrap}>{b.text}</p>);
+          : <p key={j} className={b.kind === "note" ? s.quiet : s.src} style={wrap}>{cleanMemoryNote(b.text)}</p>);
         return sec.title ? <SectionHeading key={i} title={sec.title}>{body}</SectionHeading> : <div key={i}>{body}</div>;
       })}
     </div>

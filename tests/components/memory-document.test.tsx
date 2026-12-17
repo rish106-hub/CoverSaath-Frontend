@@ -9,7 +9,7 @@ import { AdapterError } from "@/adapters/types";
 const memoryDocument = vi.fn();
 vi.mock("@/adapters", () => ({ adapters: { covers: { memoryDocument: (id: string) => memoryDocument(id) } } }));
 
-import { MemoryDocument, MemoryDocumentBody, parseMemoryLine } from "@/components/cover-real/MemoryDocument";
+import { MemoryDocument, MemoryDocumentBody, cleanMemoryNote, parseMemoryLine } from "@/components/cover-real/MemoryDocument";
 import { mockCovers } from "@/adapters/mock/covers";
 
 const BACKEND_ORDER = ["Policy", "People covered", "Cover and limits", "Waiting periods", "Exclusions", "Insurer terms your document doesn't state", "Declared conditions", "Premiums and dues", "Conflicts to resolve", "Open questions"];
@@ -100,5 +100,21 @@ describe("MemoryDocument view of policy.md", () => {
     render(<MemoryDocumentBody markdown={md} />);
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(BACKEND_ORDER);
     expect(document.body.textContent).not.toMatch(/\bUIN\b/);
+    expect(document.body.textContent).not.toMatch(/FOR LEGAL REVIEW/i);
+    expect(document.body.textContent).toContain("Generated 25 Nov 2026.");
+  });
+  it("strips internal review markers and humanizes valid ISO generation dates", () => {
+    expect(cleanMemoryNote("Shown only to you. (Draft wording, FOR LEGAL REVIEW.)")).toBe("Shown only to you.");
+    expect(cleanMemoryNote("Generated 2026-12-17. Policy number shown by its last 4 characters only.")).toBe("Generated 17 Dec 2026. Policy number shown by its last 4 characters only.");
+    expect(cleanMemoryNote("Generated 2026-02-31. Invalid date stays raw.")).toBe("Generated 2026-02-31. Invalid date stays raw.");
+    const withInternalNote = [
+      "# Memory", "",
+      "> Built from your own documents and answers. (Draft wording, FOR LEGAL REVIEW.)", "",
+      "Generated 2026-12-17. Policy number shown by its last 4 characters only.", "",
+      "## Policy", "", "- Product: Example Plan [owner statement]",
+    ].join("\n");
+    render(<MemoryDocumentBody markdown={withInternalNote} />);
+    expect(document.body.textContent).not.toMatch(/FOR LEGAL REVIEW/i);
+    expect(document.body.textContent).toContain("Generated 17 Dec 2026.");
   });
 });
