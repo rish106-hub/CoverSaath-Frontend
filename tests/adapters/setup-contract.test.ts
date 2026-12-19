@@ -204,6 +204,8 @@ describe("answer body (POST)", () => {
       { step: "confirm_people", answers: { members: [{ rowId: "r1", action: "confirm", relationToOwner: "self" }, { rowId: "r2", action: "not_on_policy" }], added: [{ name: "Meera", relationToOwner: "mother" }] }, ...env },
       { step: "confirm_people", answers: { members: [{ rowId: "r1", action: "confirm", relationToOwner: "son", nameFix: "Kabir Verma" }] }, inputKind: "typed", ifMatch: 2 },
       { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: ["diabetes"], added: ["asthma", "other"], otherLabel: "Migraine" }, { rowId: "r2", keptListed: [], added: ["none"] }, { rowId: "r3", keptListed: [], added: ["thyroid"], notSure: true }] }, ...env },
+      // A kept printed chip answers the row on its own (CoverSaath #751, FE #230): an empty `added` passes the BFF too.
+      { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: ["other:fernitis"], added: [] }, { rowId: "r2", keptListed: ["diabetes"], added: [] }] }, ...env },
       { step: "other_conditions", answers: { choice: "skip" }, ...env },
       { step: "other_conditions", answers: { choice: "save", members: [{ rowId: "r1", conditions: [] }, { rowId: "r2", conditions: ["asthma", "other"], otherLabel: "Gout" }] }, ...env },
       { step: "declare_conditions", answers: { members: [{ rowId: "r1", conditions: ["none"] }] }, ...env },
@@ -221,6 +223,9 @@ describe("answer body (POST)", () => {
       { step: "confirm_people", answers: { members: [{ rowId: "r1", action: "confirm", relationToOwner: "cousin" }] }, ...env },
       { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: [], added: [], otherLabel: "ab" }] }, ...env },
       { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: [], added: ["other"], otherLabel: "x" }] }, ...env },
+      // No kept chip and no tap is still an unanswered row.
+      { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: [], added: [] }] }, ...env },
+      { step: "declared_conditions", answers: { members: [{ rowId: "r1", keptListed: ["diabetes"], added: [] }, { rowId: "r2", keptListed: [], added: [] }] }, ...env },
     ];
     for (const body of bad) expect(answerIn.safeParse(body).success, JSON.stringify(body)).toBe(false);
   });

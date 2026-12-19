@@ -188,10 +188,12 @@ const answersByStep = {
     added: z.array(z.object({ name: z.string().trim().min(1).max(80), relationToOwner: relation }).strict()).max(10).optional(),
   }).strict(),
   declared_conditions: z.object({
+    // A row with a kept listed chip is answered on its own, so `added` may be empty; a row with no kept chip still needs one tap
+    // (a condition or "none"). Same rule as the backend (CoverSaath #751).
     members: z.array(z.object({
-      rowId: sid, keptListed: z.array(listedKey).max(20), added: z.array(z.union([condition, z.literal("none")])).min(1).max(10),
+      rowId: sid, keptListed: z.array(listedKey).max(20), added: z.array(z.union([condition, z.literal("none")])).max(10),
       otherLabel: otherLabel.optional(), notSure: z.boolean().optional(),
-    }).strict()).max(50),
+    }).strict().refine((m) => m.added.length > 0 || m.keptListed.length > 0, { message: "row_unanswered" })).max(50),
   }).strict(),
   other_conditions: z.union([
     z.object({ choice: z.literal("skip") }).strict(),
