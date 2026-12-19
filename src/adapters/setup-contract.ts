@@ -89,11 +89,17 @@ export const personItem = z.object({
 export type PersonItem = z.infer<typeof personItem>;
 
 const conditionChoiceEdge = z.object({ value: z.string().min(1).max(80), label, typedInput: z.string().max(60).optional() });
+// A listed condition the policy prints is keyed by its condition id, or by `other:<words>` for printed text that maps to no known id.
+const otherKey = z.string().regex(/^other:[a-z0-9][a-z0-9 ]{0,39}$/);
+const listedKey = z.union([condition, otherKey]);
 export const declaredItem = z.object({
   rowId: sid, memberId: sid, displayName: z.string().max(200), relationToOwner: relation,
   question: z.string().max(400),
   kind: z.literal("choose_many"),
-  listed: z.array(z.object({ conditionId: condition, label, page })).max(20),
+  listed: z.array(z.object({ conditionId: condition, key: listedKey.optional(), kept: z.boolean().optional(), label, page })).max(20),
+  listedDetail: z.array(z.object({ code: z.string().max(40), text: z.string().max(300) })).max(20).optional(),
+  alreadyTold: z.array(z.object({ conditionId: condition, label })).max(20).optional(),
+  alreadyToldLabel: z.string().max(60).optional(),
   buttons: z.array(button).max(20),
   edgeOptions: z.array(conditionChoiceEdge).max(4),
 });
@@ -109,7 +115,7 @@ export type OtherItem = z.infer<typeof otherItem>;
 /** `ped.inputs` is rule-internal and dropped here (zod strips it). `ruleResultId` is kept for a later "why". */
 const ped = z.object({ ruleResultId: z.string().max(128), state: z.string().max(60), verdict: z.string().max(60), coveredFrom: z.string().max(20).nullable(), waitingDays: z.number().int().nullable() });
 export const readyPerson = z.object({
-  rowId: sid, memberId: sid, displayName: z.string().max(200), relationToOwner: relation, line: z.string().max(1000),
+  rowId: sid, memberId: sid, displayName: z.string().max(200), relationToOwner: relation, line: z.string().max(1000), reviewLabel: z.string().max(60).optional(),
   conditions: z.array(z.object({ conditionId: condition, label, listedInPolicy: z.boolean(), declaredToInsurer: z.boolean().nullable(), line: z.string().max(1000), ped })).max(20),
 });
 export const readySummary = z.object({
@@ -183,7 +189,7 @@ const answersByStep = {
   }).strict(),
   declared_conditions: z.object({
     members: z.array(z.object({
-      rowId: sid, keptListed: z.array(condition).max(20), added: z.array(z.union([condition, z.literal("none")])).min(1).max(10),
+      rowId: sid, keptListed: z.array(listedKey).max(20), added: z.array(z.union([condition, z.literal("none")])).min(1).max(10),
       otherLabel: otherLabel.optional(), notSure: z.boolean().optional(),
     }).strict()).max(50),
   }).strict(),
@@ -196,6 +202,8 @@ const answersByStep = {
   }).strict(),
   check_declared: z.object({ items: z.array(z.object({ declarationId: sid, answer: z.enum(["yes", "no", "unsure"]) }).strict()).max(50) }).strict(),
 } as const;
+/** Reopens a ready person's conditions step. `ifMatch` is the view revision the person saw. */
+export const reopenIn = z.object({ rowId: sid, ifMatch: z.number().int().min(0).max(1_000_000_000) }).strict();
 /** `ready` takes no answer (a POST there is SETUP_STEP_INVALID), so it is not an input step. */
 export const ANSWER_STEPS = Object.keys(answersByStep) as Array<keyof typeof answersByStep>;
 const envelope = { inputKind: z.enum(INPUT_KINDS), ifMatch: z.number().int().min(0).max(1_000_000_000) };

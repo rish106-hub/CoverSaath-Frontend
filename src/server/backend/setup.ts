@@ -1,7 +1,7 @@
 import "server-only";
 import { AppError } from "./errors";
 import { need, type Ctx } from "./documents";
-import { answerIn, containsUinOutsideConfirmItem, consentGrantedIn, setupConsentBody, setupView, type SetupView } from "@/adapters/setup-contract";
+import { answerIn, containsUinOutsideConfirmItem, consentGrantedIn, reopenIn, setupConsentBody, setupView, type SetupView } from "@/adapters/setup-contract";
 
 // BFF for the holding setup wizard (CoverSaath GET /api/v1/holdings/{id}/setup, POST .../setup/answers, and POST /api/v1/consents for
 // the profile_intake grant). Server only: the bearer token stays in the sealed session cookie. The backend owns every step, every
@@ -38,6 +38,15 @@ export async function answerSetup(ctx: Ctx, holdingId: string, body: unknown): P
   const parsed = answerIn.safeParse(body);
   if (!parsed.success) throw new AppError(400, "INVALID_INPUT");
   const r = await ctx.client.send("POST", `/api/v1/holdings/${enc(holdingId)}/setup/answers`, ctx.session.t, { json: parsed.data, timeoutMs: SETUP_TIMEOUT_MS });
+  return out(shapeView(r.body));
+}
+
+/** Reopens one person's declared-conditions step from the ready view. Backend POST .../setup/reopen with `{ rowId, ifMatch }`; answers the declared step. */
+export async function reopenSetup(ctx: Ctx, holdingId: string, body: unknown): Promise<{ data: unknown }> {
+  need(ctx.session);
+  const parsed = reopenIn.safeParse(body);
+  if (!parsed.success) throw new AppError(400, "INVALID_INPUT");
+  const r = await ctx.client.send("POST", `/api/v1/holdings/${enc(holdingId)}/setup/reopen`, ctx.session.t, { json: parsed.data, timeoutMs: SETUP_TIMEOUT_MS });
   return out(shapeView(r.body));
 }
 
