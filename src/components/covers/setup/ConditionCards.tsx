@@ -17,6 +17,8 @@ import s from "./setup.module.css";
 type DeclaredStep = Extract<SetupView, { step: typeof DECLARED_STEP }>;
 type Row = { kept: string[]; added: string[]; other: string; notSure: boolean };
 const isCondition = (v: string): v is Condition => (CONDITIONS as readonly string[]).includes(v);
+/** A listed chip is keyed by the backend `key` (an id, or `other:<words>` so two printed "other" lines stay apart); an older backend sends none. */
+const keyOf = (l: { key?: string; conditionId: string }): string => l.key ?? l.conditionId;
 const labelOk = (v: string) => v.trim().length >= 2 && v.trim().length <= 60;
 
 /** None is exclusive: ticking it clears the rest, ticking anything else clears it. */
@@ -27,7 +29,7 @@ export function nextAdded(before: string[], after: string[]): string[] {
 
 export function ConditionCards({ view, saving, saveLabel, onSend }: { view: DeclaredStep; saving: boolean; saveLabel: string; onSend: (draft: Draft) => void }) {
   const [rows, setRows] = useState<Record<string, Row>>(() =>
-    Object.fromEntries(view.items.map((i) => [i.rowId, { kept: i.listed.map((l) => l.conditionId), added: [], other: "", notSure: false }])));
+    Object.fromEntries(view.items.map((i) => [i.rowId, { kept: i.listed.filter((l) => l.kept !== false).map(keyOf), added: [], other: "", notSure: false }])));
   const patch = (rowId: string, p: Partial<Row>) => setRows((r) => ({ ...r, [rowId]: { ...r[rowId], ...p } }));
   const answered = (r: Row) => r.added.length > 0 && (!r.added.includes("other") || labelOk(r.other));
   const ready = view.items.every((i) => answered(rows[i.rowId]));
@@ -40,7 +42,8 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
       if (withOther) typed = true;
       return {
         rowId: i.rowId,
-        keptListed: r.kept.filter(isCondition),
+        // Listed order, not tap order, and only keys this item listed: the backend rejects a key it did not print.
+        keptListed: i.listed.map(keyOf).filter((k) => r.kept.includes(k)),
         added: r.added.filter((v): v is Condition | "none" => v === "none" || isCondition(v)),
         ...(withOther ? { otherLabel: r.other.trim() } : {}),
         ...(r.notSure ? { notSure: true } : {}),
@@ -53,16 +56,25 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
     <div className={s.stack}>
       {view.items.map((i) => {
         const r = rows[i.rowId];
-        const listedIds = i.listed.map((l) => l.conditionId as string);
+        // An `other:` chip must not hide the typed "Other" button, so only id-keyed chips are removed from the add list.
+        const listedIds = i.listed.filter((l) => !l.key?.startsWith("other:")).map((l) => l.conditionId as string);
         const otherEdge = i.edgeOptions.find((e) => e.value === "other");
         const notSureEdge = i.edgeOptions.find((e) => e.value === "not_sure");
         return (
           <section key={i.rowId} className={s.card} aria-label={i.displayName}>
             <h2 className={s.cardTitle}>{i.question}</h2>
             {i.listed.length > 0 ? (
-              <ChipGroup legend={i.displayName} name={`listed-${i.rowId}`} mode="many" selected={r.kept} options={i.listed.map((l) => ({ value: l.conditionId, label: l.label }))} onChange={(next) => patch(i.rowId, { kept: next })} />
+              <ChipGroup legend={i.displayName} name={`listed-${i.rowId}`} mode="many" selected={r.kept} options={i.listed.map((l) => ({ value: keyOf(l), label: l.label }))} onChange={(next) => patch(i.rowId, { kept: next })} />
             ) : null}
             {i.listed[0]?.page ? <p className={s.muted}>{SETUP_CARD_COPY.listedPage(i.listed[0].page)}</p> : null}
+            {/* Detail lines show the backend wording only; `code` is a machine id and never reaches the page. */}
+            {i.listedDetail?.map((d, n) => <p key={n} className={s.muted}>{d.text}</p>)}
+            {i.alreadyTold && i.alreadyTold.length > 0 ? (
+              <div>
+                <h3 className={s.muted}>{i.alreadyToldLabel ?? "Already told us"}</h3>
+                <ul>{i.alreadyTold.map((a) => <li key={a.conditionId}>{a.label}</li>)}</ul>
+              </div>
+            ) : null}
             <ChipGroup
               legend={i.displayName} name={`added-${i.rowId}`} mode="many" selected={r.added}
               options={i.buttons.filter((b) => !listedIds.includes(b.value) && (b.value !== "other" || otherEdge))}

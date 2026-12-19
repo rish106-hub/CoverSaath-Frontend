@@ -8,7 +8,8 @@ import { useSearchParams } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { adapters } from "@/adapters";
 import type { z } from "zod";
-import type { SetupAnswer, SetupView, peopleView } from "@/adapters/setup-contract";
+import { setupView, type SetupAnswer, type SetupView, type peopleView } from "@/adapters/setup-contract";
+import { coverOut } from "@/adapters/covers-contract";
 import { Button } from "@/components/ui";
 import { POLL_MAX, POLL_MS } from "@/components/covers/wizard-copy";
 import { ConditionCards } from "./ConditionCards";
@@ -101,6 +102,35 @@ function SetupFlow({ holdingId, logoFiles }: { holdingId: string; logoFiles: Rec
     }
   };
 
+  // Reopens one person's conditions from the ready step. Same error handling as an answer: a stale revision re-reads the step.
+  const review = async (rowId: string) => {
+    if (!view) return;
+    setSaving(true);
+    setSaveFailed(false);
+    try {
+      const res = await fetch(`/api/app/covers/holdings/${encodeURIComponent(holdingId)}/setup/reopen`, {
+        method: "POST", cache: "no-store",
+        headers: { "x-knowvia-app": "1", "content-type": "application/json" },
+        body: JSON.stringify({ rowId, ifMatch: view.revision }),
+      });
+      const body: unknown = await res.json().catch(() => null);
+      if (!res.ok) {
+        const code = (body as { code?: unknown } | null)?.code;
+        if (code === "SETUP_REVISION_CONFLICT" || code === "SETUP_STEP_INVALID") await load();
+        else if (live.current) setSaveFailed(true);
+        return;
+      }
+      const outer = coverOut.safeParse(body);
+      const next = outer.success ? setupView.safeParse(outer.data.data) : null;
+      if (!next?.success) { setView(null); await load(); return; }
+      if (live.current) setView(next.data);
+    } catch {
+      if (live.current) setSaveFailed(true);
+    } finally {
+      if (live.current) setSaving(false);
+    }
+  };
+
   const allow = async (key: string) => {
     try {
       await adapters.setup.grantConsent(holdingId, key);
@@ -156,7 +186,7 @@ function SetupFlow({ holdingId, logoFiles }: { holdingId: string; logoFiles: Rec
   } else if (view.step === OTHER_STEP) {
     body = <OptionalConditions view={view} saving={saving} onSend={(d) => void send(d)} />;
   } else if (view.step === "ready") {
-    body = <ReadySummary view={view} holdingId={holdingId} />;
+    body = <ReadySummary view={view} holdingId={holdingId} onReview={saving ? undefined : (rowId) => void review(rowId)} />;
   } else {
     // Version 1 condition steps are not rendered here: the owner reloads once the backend serves version 2.
     return (
