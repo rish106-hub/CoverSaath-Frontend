@@ -2,8 +2,8 @@
 
 // ConditionCards: the declared conditions step. Conditions printed in the policy arrive pre-ticked (keptListed); the owner adds the
 // rest from the backend's buttons (added). "None" stands alone among the added chips, "Not sure" is a flag that only qualifies a real condition (the backend rejects it with None), and "Other" needs a 2-60
-// character label. Rejected alternative: letting a pre-ticked chip count as the answer, because the backend needs an explicit
-// added list per person, so each row still needs one tap.
+// character label. A row with a kept pre-ticked chip is answered on its own (an empty added list means "nothing else", backend #751);
+// a row with nothing kept still needs one tap, so an untouched empty row is never saved.
 import { useState } from "react";
 import type { SetupView } from "@/adapters/setup-contract";
 import { CONDITIONS, type Condition } from "@/adapters/setup-contract";
@@ -31,7 +31,7 @@ export function ConditionCards({ view, saving, saveLabel, onSend }: { view: Decl
   const [rows, setRows] = useState<Record<string, Row>>(() =>
     Object.fromEntries(view.items.map((i) => [i.rowId, { kept: i.listed.filter((l) => l.kept !== false).map(keyOf), added: [], other: "", notSure: false }])));
   const patch = (rowId: string, p: Partial<Row>) => setRows((r) => ({ ...r, [rowId]: { ...r[rowId], ...p } }));
-  const answered = (r: Row) => r.added.length > 0 && (!r.added.includes("other") || labelOk(r.other));
+  const answered = (r: Row) => (r.added.length > 0 || r.kept.length > 0) && (!r.added.includes("other") || labelOk(r.other));
   const ready = view.items.every((i) => answered(rows[i.rowId]));
 
   const send = () => {
