@@ -26,7 +26,7 @@ const FIX = join(__dirname, "../../src/adapters/mock/fixtures/holding-setup/v2")
 const fixture = (name: string) => JSON.parse(readFileSync(join(FIX, name), "utf8")) as { status: number; body: any };
 type Call = { url: string; method: string; body: unknown };
 let calls: Call[];
-let reply: { status: number; body: unknown };
+let reply: { status: number; body: any };
 
 const post = (json: unknown) =>
   new Request("http://app.test/api/app/covers/holdings/holding-1/setup/reopen", {
