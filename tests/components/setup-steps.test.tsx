@@ -117,11 +117,12 @@ describe("answers are one POST with the contract's shape", () => {
   it("keeps the main button disabled while a row is unanswered", async () => {
     await mountDeclared();
     expect(main().disabled).toBe(true);
-    for (const who of PEOPLE.slice(0, 3)) {
+    // Sunita's policy-printed chip arrives kept, so her row is answered without a tap (#230); the other three each need one.
+    for (const who of PEOPLE.slice(0, 2)) {
       none(who);
       expect(main().disabled).toBe(true);
     }
-    none("Sunita Verma");
+    none(PEOPLE[2]!);
     expect(main().disabled).toBe(false);
   });
 

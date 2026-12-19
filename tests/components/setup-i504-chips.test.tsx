@@ -57,6 +57,28 @@ describe("E37 keyed chips", () => {
     expect(sent.answers.members[0].keptListed).toEqual(["other:psoriasis"]);
   });
 
+  it("#230: a kept pre-ticked chip alone enables Save and sends an empty added list", async () => {
+    h.view.mockResolvedValue(parsed(declaredWithOthers()));
+    h.answer.mockResolvedValue(parsed(body("ready.json")));
+    render(<SetupSteps />);
+    await screen.findByRole("checkbox", { name: "Gout" });
+    const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(false);
+    fireEvent.click(save);
+    await waitFor(() => expect(h.answer).toHaveBeenCalled());
+    const sent = h.answer.mock.calls[0]![1];
+    expect(sent.answers.members[0].keptListed).toEqual(["other:gout", "other:psoriasis"]);
+    expect(sent.answers.members[0].added).toEqual([]);
+  });
+
+  it("#230: with every pre-ticked chip unticked and no tap, Save stays off", async () => {
+    h.view.mockResolvedValue(parsed(declaredWithOthers()));
+    render(<SetupSteps />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Gout" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Psoriasis" }));
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("shows detail text and the already-told list, never the detail code", async () => {
     h.view.mockResolvedValue(parsed(declaredWithOthers()));
     const { container } = render(<SetupSteps />);
