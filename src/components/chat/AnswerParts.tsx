@@ -19,7 +19,7 @@ export const isInsurerCite = (c: Cite): boolean => c.documentKind === INSURER_SO
 /** Document and page for each source the answer rests on, from the answer's own citations and those on its facts. Deduplicated.
  *  The insurer's wording is its own line, "From the insurer's wording, not checked" (FOR LEGAL REVIEW), never "Your document". */
 export function citationLines(a: TurnAnswer): string[] {
-  const fromSources: Cite[] = (a.sources ?? []).map((x) => ({ documentKind: x.kind === "wording" ? "policy_wording" : x.kind, page: x.page }));
+  const fromSources: Cite[] = (a.sources ?? []).map((x) => ({ documentKind: x.documentKind === "policy_schedule" ? "policy_schedule" : x.kind === "wording" ? "policy_wording" : x.kind, page: x.page }));
   // The card's insurer-tier sources (ida_wording, not checked) read the same as the stream's insurer sources.
   const fromCard: Cite[] = (a.card?.sources ?? []).filter((c) => isInsurerUnchecked(c.tier, c.status)).map((c) => ({ documentKind: INSURER_SOURCE, page: c.page }));
   const all: Cite[] = [...fromSources, ...fromCard, ...(a.citations ?? []), ...a.factsUsed.map((f) => f.citation).filter((c): c is NonNullable<typeof c> => Boolean(c))];

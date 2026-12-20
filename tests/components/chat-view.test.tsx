@@ -475,4 +475,16 @@ describe("citationLines", () => {
     const a = { sources: [{ kind: "wording", document_id: "d-1", page: 7, ref: "4.2" }, { kind: "wording", document_id: "d-1", page: 7, ref: "4.3" }], factsUsed: [] } as unknown as import("@/adapters/chat-contract").TurnAnswer;
     expect(citationLines(a)).toEqual(["Policy terms and conditions, page 7"]);
   });
+
+  it("labels a schedule source as the policy schedule", async () => {
+    const { citationLines } = await import("@/components/chat/ChatView");
+    const a = { sources: [{ kind: "wording", documentKind: "policy_schedule", documentId: "d-2", page: 6, ref: "r" }], factsUsed: [] } as unknown as import("@/adapters/chat-contract").TurnAnswer;
+    expect(citationLines(a)).toEqual(["Policy schedule, page 6"]);
+  });
+
+  it("ignores any other documentKind on a wording source", async () => {
+    const { citationLines } = await import("@/components/chat/ChatView");
+    const a = { sources: [{ kind: "wording", documentKind: "policy_wording_x", documentId: "d-1", page: 7, ref: "r" }], factsUsed: [] } as unknown as import("@/adapters/chat-contract").TurnAnswer;
+    expect(citationLines(a)).toEqual(["Policy terms and conditions, page 7"]);
+  });
 });
