@@ -161,7 +161,6 @@ Recent changes (RM3 setup screens, issue #346):
 - [`docs/deploy.md`](docs/deploy.md): deploy and operate (Vercel). Written before the backend moved to AWS, so check backend host names against the backend repo.
 - [`docs/persistence-matrix.md`](docs/persistence-matrix.md): which fields are saved through the BFF and where.
 - [`docs/mock-in-production.md`](docs/mock-in-production.md): inventory of mock data that production can reach (older than the per-session adapter switch).
-- [`docs/backend-screen-plan-2026-12.md`](docs/backend-screen-plan-2026-12.md): screen plan against the backend.
 - [`docs/analytics.md`](docs/analytics.md): analytics proxy.
 - [`docs/cookie-inventory.md`](docs/cookie-inventory.md): cookies the app sets.
 - [`docs/voice-and-chat.md`](docs/voice-and-chat.md): voice and chat.
