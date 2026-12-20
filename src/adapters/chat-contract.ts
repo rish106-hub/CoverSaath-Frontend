@@ -46,6 +46,8 @@ export type Citation = z.infer<typeof citationView>;
  */
 export const sourceView = z.object({
   kind: z.string().max(40),
+  /** Backend marks a wording source quoted from the policy schedule ("policy_schedule"). */
+  documentKind: z.string().max(40).nullish(),
   documentId: z.string().max(128).nullish(),
   page: z.number().int().min(1).max(10_000).nullish(),
   ref: z.string().max(200).nullish(),
