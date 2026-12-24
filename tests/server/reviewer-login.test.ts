@@ -12,6 +12,7 @@ vi.mock("next/headers", () => ({
 
 import * as route from "@/app/api/app/auth/reviewer/route";
 import { verifyPassword } from "@/server/backend/reviewer-login";
+import { demoResetLimits } from "@/server/backend/demo";
 
 const PASSWORD = "synthetic-pass";
 const EMAIL = "reviewer@example.test";
@@ -22,11 +23,12 @@ type Call = { url: string; method: string; body: string };
 let calls: Call[];
 let identityStatus: number;
 
-const post = (fields: Record<string, string>) =>
-  route.POST(new Request("http://app.test/api/app/auth/reviewer", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fields).toString() }));
+const post = (fields: Record<string, string>, headers: Record<string, string> = {}) =>
+  route.POST(new Request("http://app.test/api/app/auth/reviewer", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", ...headers }, body: new URLSearchParams(fields).toString() }));
 
 beforeEach(() => {
   jar.clear();
+  demoResetLimits();
   calls = [];
   identityStatus = 201;
   vi.stubEnv("REVIEWER_LOGIN_ENABLED", "true");
@@ -97,6 +99,21 @@ describe("reviewer login", () => {
   });
   it("E9 GET: 404", async () => {
     expect(route.GET().status).toBe(404);
+  });
+  it("E11 and E12 eight wrong tries pause that address only, even for the right password", async () => {
+    const from = { "x-real-ip": "203.0.113.7" };
+    for (let i = 0; i < 8; i++) expect((await post({ email: EMAIL, password: "wrong-pass" }, from)).headers.get("location")).toBe("/reviewer?error=1");
+    expect((await post({ email: EMAIL, password: PASSWORD }, from)).headers.get("location")).toBe("/reviewer?error=2");
+    expect(calls).toHaveLength(0);
+    expect(jar.size).toBe(0);
+    expect((await post({ email: EMAIL, password: PASSWORD }, { "x-real-ip": "203.0.113.8" })).headers.get("location")).toBe("/covers/add");
+  });
+  it.each(["https://evil.example", "null"])("E13 and E15 a post from origin %s is refused", async (origin) => {
+    expect((await post({ email: EMAIL, password: PASSWORD }, { origin, host: "app.test" })).status).toBe(404);
+    expect(calls).toHaveLength(0);
+  });
+  it("E14 a same-origin post signs in", async () => {
+    expect((await post({ email: EMAIL, password: PASSWORD }, { origin: "http://app.test", host: "app.test" })).headers.get("location")).toBe("/covers/add");
   });
   it("E10 verifyPassword is false on malformed hashes and true on a good one", () => {
     expect(verifyPassword(PASSWORD, HASH)).toBe(true);

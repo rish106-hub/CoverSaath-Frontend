@@ -3,6 +3,7 @@ import { scryptSync, timingSafeEqual } from "node:crypto";
 import { AppError, runtime, writeSession } from "./index";
 import { GOOGLE_ISSUER } from "./google";
 import { isSecureRequest } from "./cookie-policy";
+import { clientIp, demoNoteFailure, demoRateLimited } from "./demo";
 
 /**
  * Email + password sign-in for one fixed reviewer account (payment-gateway domain review).
@@ -10,6 +11,7 @@ import { isSecureRequest } from "./cookie-policy";
  * It is off unless REVIEWER_LOGIN_ENABLED is exactly "true" and the e-mail and password hash are set; it then
  * issues a normal session through the same backend identity-session call as Google sign-in, so the backend
  * (not this file) decides what the reviewer account can see. Only a scrypt hash is configured, never the password.
+ * Eight wrong tries from one address in ten minutes pause sign-in there, best effort per server process.
  */
 
 const REVIEWER_SUBJECT = "knowvia-reviewer-razorpay";
@@ -46,10 +48,28 @@ export function verifyPassword(password: string, hash: string): boolean {
 const go = (location: string): Response => new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
 const notFound = (): Response => new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
 
+/** True when a form on another site posted here: the browser names its origin and it is not this host. */
+function crossSite(req: Request): boolean {
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host !== host;
+  } catch {
+    return true;
+  }
+}
+
 /** POST /api/app/auth/reviewer: check the form credentials, then start a normal session. */
 export async function handleReviewerLogin(req: Request): Promise<Response> {
   const setup = reviewerEnabled();
   if (!setup) return notFound();
+  if (crossSite(req)) return notFound();
+
+  // Checked before the password hash, which is slow by design and would otherwise run on every guess.
+  const ip = clientIp(req.headers);
+  const limitKey = ip ? `reviewer:${ip}` : null;
+  if (demoRateLimited(limitKey)) return go("/reviewer?error=2");
 
   let email = "";
   let password = "";
@@ -67,7 +87,10 @@ export async function handleReviewerLogin(req: Request): Promise<Response> {
   // Both checks always run so a wrong e-mail and a wrong password cost the same time.
   const passwordOk = verifyPassword(password, setup.passwordHash);
   const emailOk = normalizeEmail(email) === setup.email;
-  if (!passwordOk || !emailOk) return go("/reviewer?error=1");
+  if (!passwordOk || !emailOk) {
+    demoNoteFailure(limitKey);
+    return go("/reviewer?error=1");
+  }
 
   try {
     const { config, client } = runtime();
@@ -82,4 +105,3 @@ export async function handleReviewerLogin(req: Request): Promise<Response> {
     return go("/reviewer?error=2");
   }
 }
-
